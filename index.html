@@ -16303,7 +16303,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/562})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/563})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -19583,6 +19583,59 @@ window.pdSplit=function(g){const d=document.createElement('div');d.innerHTML=g;c
   return{goal:d.innerHTML,time:`${bar}<p class="hint" style="margin:2px 0 6px">위에서 정한 목표에 맞게 기둥별로 한 주 168시간을 나눕니다. 시간은 매주 이어집니다.</p>${rows}`,tot}};
 document.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.classList||!d.classList.contains('tap'))return;let S;try{S=new Set(JSON.parse(LS('gj-tap')||'[]'))}catch(_){S=new Set()}d.open?S.add(d.dataset.tap):S.delete(d.dataset.tap);LS('gj-tap',JSON.stringify([...S]))},true);
 const st=document.createElement('style');st.textContent=`.tabar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:4px 0}.tabar i{display:block;height:100%;background:var(--pen)}.tap{border-top:1px solid var(--line)}.tap>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;min-height:40px;font-size:.9rem}.tap>summary::-webkit-details-marker{display:none}.tap>summary::before{content:'▸';color:var(--muted);font-size:.72rem}.tap[open]>summary::before{content:'▾'}.tap>summary span{flex:none;font-weight:700}.tap>summary small{flex:1;min-width:0;color:var(--muted);font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tap>summary small i{font-style:normal;opacity:.7}.tap>summary b{flex:none;font-variant-numeric:tabular-nums}.tapb{padding:2px 0 8px 14px}.tapb label{display:flex;align-items:center;gap:8px;margin:4px 0}.tapb label span{flex:1}.tapb label input{width:6em!important;flex:none}`;document.head.appendChild(st);
+})();
+</script>
+<script id="ach-js">
+/* v563: 이번 주·이번 달 성취 — 목표 달성 · 시간 배분 · 매일 기록 · 기간 끝 판정과 넘기기 */
+(function(){
+const LS='gj-achm';const lsG=()=>{try{return localStorage.getItem(LS)}catch(e){return null}};const lsS=v=>{try{localStorage.setItem(LS,v)}catch(e){}};
+const dayO=d=>d===D.date?D:(typeof cacheAll!=='undefined'&&cacheAll&&cacheAll.get(d))||null;
+const weekOf=()=>{try{return mondayOf((WKC&&WKC.a)||today())}catch(e){return mondayOf(today())}};
+const pg=g=>{try{return g.done?1:Math.max(0,Math.min(1,+prog(g)||0))}catch(e){return 0}};
+function rng(m){const T=today();if(m==='m'){const a0=(typeof WKC!=='undefined'&&WKC.lv==='m'&&WKC.a)?WKC.a:weekOf();const A=a0.slice(0,7)+'-01';const d=parseD(A);const B=ymd(new Date(d.getFullYear(),d.getMonth()+1,0));const pA=ymd(new Date(d.getFullYear(),d.getMonth()-1,1));const pB=addD(A,-1);return{m,A,B,pA,pB,per:perKey('m',A),nper:perKey('m',addD(B,1)),lab:`${d.getMonth()+1}월`,nlab:'다음 달'}}
+  const A=weekOf(),B=addD(A,6);return{m,A,B,pA:addD(A,-7),pB:addD(A,-1),per:perOf('w',A),nper:perOf('w',addD(A,7)),lab:`${md(A)}~${md(B)}`,nlab:'다음 주'}}
+function days(a,b){const L=[];const T=today();for(let d=a;d<=b&&d<=T;d=addD(d,1))L.push(d);return L}
+function dayStat(L){const sc=[],cr=[];let rec=0;L.forEach(d=>{const o=dayO(d);if(!o)return;let any=false;try{any=hasAny(o)}catch(e){}const s=scoreOf(o);if(s!=null){sc.push(s);any=true}
+    const rs=[];SCORE.forEach(([k])=>{try{const e=crEval(o,k);if(e&&!e.na)rs.push(e.raw)}catch(_){}});if(rs.length&&rs.some(v=>v>0)){cr.push(rs.reduce((x,y)=>x+y,0)/rs.length);any=true}if(any)rec++});
+  const av=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*(a===cr?100:1)):null;return{sc:av(sc),cr:av(cr),rec}}
+function timeStat(L){const P={},A={};const w=SET.w168||{};Object.entries(w).forEach(([c,h])=>{const k=catArea(c)||'';P[k]=(P[k]||0)+(+h||0)*L.length/7});
+  L.forEach(d=>{const o=dayO(d);if(!o)return;(o.time||[]).forEach(t=>{if(!t||!t.cat)return;const k=catArea(t.cat)||'';A[k]=(A[k]||0)+mins(t.s,t.e)/60})});
+  const R=SCORE.map(([k,l])=>({k,l,p:P[k]||0,a:A[k]||0})).filter(x=>x.p||x.a);const sp=R.reduce((s,x)=>s+x.p,0);if(!sp)return null;
+  const pct=Math.round(R.reduce((s,x)=>s+Math.min(x.a,x.p),0)/sp*100);const sh=R.filter(x=>x.p-x.a>=1).sort((a,b)=>(b.p-b.a)-(a.p-a.a))[0];const ov=R.filter(x=>x.a-x.p>=1).sort((a,b)=>(b.a-b.p)-(a.a-a.p))[0];
+  const r1=v=>Math.round(v*10)/10;return{pct,sh:sh&&{l:sh.l,k:sh.k,d:r1(sh.p-sh.a)},ov:ov&&{l:ov.l,k:ov.k,d:r1(ov.a-ov.p)}}}
+function weeks(R){if(R.m!=='m')return'';const T=today();const L=[];for(let w=mondayOf(R.A),i=1;w<=R.B;w=addD(w,7),i++){const a=w<R.A?R.A:w,b=addD(w,6)>R.B?R.B:addD(w,6);if(a>T){L.push({i,s:null,r:`${+a.slice(8)}~${+b.slice(8)}`});continue}const st=dayStat(days(a,b));L.push({i,s:st.sc,c:st.cr,r:`${+a.slice(8)}~${+b.slice(8)}`})}
+  if(!L.some(x=>x.s!=null||x.c!=null))return'';
+  return`<div class="achw">${L.map(x=>{const v=x.s??x.c;return`<div><i style="height:${v==null?0:Math.max(4,v)}%"></i><b>${v??'·'}</b><small>${x.r}</small></div>`}).join('')}</div>`}
+const vd=p=>p>=1?['✓','ok','달성']:p>=.5?['△','mid','일부']:['✕','no','미달'];
+function achHTML(){let m=lsG();if(m!=='w'&&m!=='m')m=(typeof WKC!=='undefined'&&WKC.lv==='m')?'m':'w';const R=rng(m);const T=today();if(R.A>T)return'';
+  const L=days(R.A,R.B);const end=T>=R.B;const G=goalsAt(m,R.per).filter(g=>g.title);const ps=G.map(pg);const dn=ps.filter(p=>p>=1).length;const ga=ps.length?Math.round(ps.reduce((a,b)=>a+b,0)/ps.length*100):null;
+  const ts=timeStat(L);const ds=dayStat(L),pd=dayStat(days(R.pA,R.pB));const dl=(a,b)=>a!=null&&b!=null&&a!==b?` <i class="${a>b?'up':'dn'}">${a>b?'↗':'↘'}${Math.abs(a-b)}</i>`:'';
+  const NG=goalsAt(m,R.nper).map(g=>g.title);
+  const rows=G.map((g,i)=>{const p=ps[i];const[s,c,t]=vd(p);const car=p<1?(NG.includes(g.title)?`<span class="achn">${R.nlab}에 있음</span>`:`<button type="button" class="crqc" data-glcarry="${g.id}|${R.nper}">↪ ${R.nlab}로</button>`):'';
+    return`<div class="achg"><span class="achv ${end?c:''}">${end?s:Math.round(p*100)+'%'}</span><span class="achgt">${esc(g.title)}${end?` <small>${Math.round(p*100)}% · ${t}</small>`:''}</span>${end?car:''}</div>`}).join('');
+  return`<div class="achc"><div class="achh"><b>🏆 ${m==='m'?'이번 달':'이번 주'} 성취</b><small>${R.lab}${end?' · 결산':` · ${L.length}일째`}</small><span class="achsw"><button type="button" data-achm="w" class="${m==='w'?'on':''}">주</button><button type="button" data-achm="m" class="${m==='m'?'on':''}">월</button></span></div>
+   <div class="achk"><div><b>${G.length?`${dn}/${G.length}`:'—'}</b><small>목표 달성${ga!=null?` · 평균 ${ga}%`:''}</small></div><div><b>${ts?ts.pct+'%':'—'}</b><small>시간 배분대로</small></div><div><b>${ds.cr??'—'}${ds.cr!=null?'%':''}</b><small>챙길 것${dl(ds.cr,pd.cr)}</small></div><div><b>${ds.sc??'—'}</b><small>평균 점수${dl(ds.sc,pd.sc)}</small></div></div>
+   ${ts&&(ts.sh||ts.ov)?`<p class="achl">${ts.sh?`⬇ 모자람 ${AREA_E[ts.sh.k]||''}${esc(ts.sh.l)} −${ts.sh.d}h`:''}${ts.sh&&ts.ov?' · ':''}${ts.ov?`⬆ 넘침 ${AREA_E[ts.ov.k]||''}${esc(ts.ov.l)} +${ts.ov.d}h`:''}</p>`:''}
+   ${weeks(R)}
+   ${G.length?`<details class="achd"${end?' open':''}><summary>${end?'목표별 판정':'목표별 진행'} <small>${G.length}개</small></summary>${rows}</details>`:`<p class="achl">${m==='m'?'이번 달':'이번 주'} 목표가 없습니다.</p>`}
+   <p class="achl">기록한 날 ${ds.rec}/${L.length}일 · 비교는 ${m==='m'?'지난달':'지난주'} 기준</p></div>`}
+function achPaint(force){try{document.querySelectorAll('#wkcard').forEach(C=>{const ln=C.querySelector('#wkcline');const old=C.querySelector('.achc');if(!ln){if(old)old.remove();return}
+  const h=achHTML();if(old&&old._h===h&&!force)return;if(old)old.remove();if(!h)return;const t=document.createElement('template');t.innerHTML=h;const el=t.content.firstElementChild;el._h=h;
+  const ref=C.querySelector('.glrev')||ln.closest('label')||ln;ref.before(el)})}catch(e){console.warn('ach',e)}}
+window.achPaint=achPaint;
+DECO.add('이번 주·달 성취',{root:'body',deep:true,wait:300,run:()=>achPaint(),now:true});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-achm]');if(!b)return;e.preventDefault();e.stopPropagation();lsS(b.dataset.achm);achPaint(true)},true);
+const st=document.createElement('style');st.textContent=`.achc{border:1px solid var(--line);border-radius:10px;padding:10px;margin:10px 0;background:var(--paper)}
+.achh{display:flex;align-items:center;gap:6px}.achh b{font-size:.9rem}.achh small{color:var(--muted);font-size:.74rem}.achsw{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.achsw button{border:0;background:none;padding:3px 10px;font-size:.78rem;color:var(--muted);min-height:0}.achsw button.on{background:var(--ink);color:var(--bg)}
+.achk{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0 4px;text-align:center}.achk>div{background:var(--bg);border-radius:8px;padding:6px 2px}.achk b{display:block;font-size:1.05rem}.achk small{font-size:.68rem;color:var(--muted);line-height:1.2;display:block}
+.achk i,.achk i.up,.achk i.dn{font-style:normal;font-size:.66rem}.achk i.up{color:#1a9b5b}.achk i.dn{color:#d1453b}
+.achl{margin:4px 0 0;font-size:.76rem;color:var(--muted)}
+.achw{display:flex;gap:6px;align-items:flex-end;height:70px;margin:8px 0 2px}.achw>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+.achw i{display:block;width:70%;background:var(--pen,#13b5b1);border-radius:4px 4px 0 0;opacity:.75;max-height:46px}.achw b{font-size:.68rem}.achw small{font-size:.64rem;color:var(--muted)}
+.achd{margin-top:6px}.achd>summary{font-size:.8rem;cursor:pointer;list-style:none}.achd>summary::-webkit-details-marker{display:none}.achd>summary::marker{content:''}.achd small{color:var(--muted)}
+.achg{display:flex;align-items:center;gap:6px;padding:4px 0;border-top:1px dashed var(--line);font-size:.82rem}.achgt{flex:1;min-width:0}.achv{min-width:2.6em;text-align:center;font-weight:700;font-size:.78rem}
+.achv.ok{color:#1a9b5b}.achv.mid{color:#d18a1b}.achv.no{color:#d1453b}.achg .crqc{margin:0;font-size:.72rem;padding:3px 8px;min-height:0;line-height:1.3}.achn{font-size:.7rem;color:var(--muted)}`;document.head.appendChild(st);
 })();
 </script>
 </body></html>
