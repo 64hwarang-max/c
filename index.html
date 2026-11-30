@@ -16303,7 +16303,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/560})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/561})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -19553,6 +19553,18 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let 
   if(b=t.closest('[data-rvx]')){e.preventDefault();e.stopPropagation();RVK='';paint(true);return}
   if(b=t.closest('[data-rvw]')){e.preventDefault();e.stopPropagation();const w=b.dataset.rvw;mode='pm';sec='growth';try{renderDay()}catch(_){}setTimeout(()=>{const x=[...document.querySelectorAll('#dayBody .jgrid .tgi')].find(y=>(y.textContent||'').includes(w));if(x){x.click();setTimeout(()=>{const o=document.querySelector('#dayBody .jgrid');if(o)o.scrollIntoView({block:'start',behavior:'smooth'})},120)}},250)}},true);
 const st=document.createElement('style');st.textContent=`.crqt.rvpoly .crev,.crqt.rvpoly .crev+.xevp,.crqt.rvpoly .xevhint,.crqt.rvpoly [data-xrad],.crqt.rvpoly .xrad{display:none!important}.rvp{margin:4px 0 10px}.rvp .xradt{display:flex;align-items:baseline;justify-content:center;gap:6px;flex-wrap:wrap;text-align:center}.rvp .xradt b{font-size:1.7rem;color:var(--pen)}.rvp .xradt small{color:var(--muted);font-size:.72rem}.rvbox{max-width:330px;margin:0 auto;touch-action:none}.rvbox svg{width:100%;height:auto;display:block}.rvbox text.rl{cursor:pointer;text-decoration:underline dotted}.rvsel{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 2px;padding-top:6px;border-top:1px dashed var(--line)}.rvsel b{margin-right:auto;font-size:.9rem}.rvw{display:flex;gap:6px;justify-content:center;margin-top:8px}.rvw .crqc,.rvsel .crqc{font-size:.8rem;padding:5px 12px;min-height:32px}`;document.head.appendChild(st);
+})();
+</script>
+<script id="navh-js">
+/* v561: 아래쪽 탭 막대 높이를 재서 1일·맞춤 보기 막대가 탭을 가리지 않게 */
+(function(){
+function fit(){try{const n=document.querySelector('nav.main');let h=0;if(n&&getComputedStyle(n).display!=='none'&&getComputedStyle(n).position==='fixed'){const r=n.getBoundingClientRect();h=Math.max(0,Math.round(window.innerHeight-r.top))}
+  document.documentElement.style.setProperty('--mnavh',h+'px');const z=document.getElementById('zmbar');const zh=z&&getComputedStyle(z).display!=='none'?Math.round(z.getBoundingClientRect().height):0;document.documentElement.style.setProperty('--zmh',zh+'px')}catch(e){}}
+let t=null;const soon=()=>{clearTimeout(t);t=setTimeout(fit,60)};
+window.addEventListener('resize',soon);if(window.visualViewport)visualViewport.addEventListener('resize',soon);
+try{const ro=new ResizeObserver(soon);const go=()=>{const n=document.querySelector('nav.main');if(n)ro.observe(n);const z=document.getElementById('zmbar');if(z)ro.observe(z)};go();setTimeout(go,1500)}catch(e){}
+new MutationObserver(soon).observe(document.body,{attributes:true,attributeFilter:['class']});setInterval(fit,4000);fit();
+const st=document.createElement('style');st.textContent=`html body #zmbar.zmbar{bottom:var(--mnavh,calc(60px + env(safe-area-inset-bottom,0px)))!important}html body .wrap{padding-bottom:calc(var(--mnavh,60px) + var(--zmh,0px) + 24px)!important}html body #zmbar.zmbar.zmhide{transform:translateY(calc(100% + var(--mnavh,60px) + 12px))!important;opacity:0;pointer-events:none}html body #zmbar.zmbar{transition:transform .2s,opacity .2s}`;document.head.appendChild(st);
 })();
 </script>
 </body></html>
