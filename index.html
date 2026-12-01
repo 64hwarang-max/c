@@ -16303,7 +16303,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/567})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/568})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -19707,6 +19707,22 @@ body.nread #v-note .ntitle{pointer-events:none}
 body.nbfull nav.main,body.nbfull #zmbar,body.nbfull #navbk,body.nbfull .fab,body.nbfull #fab,body.nbfull .top,body.nbfull #subnav,body.nbfull #v-note #nmode{display:none!important}
 body.nbfull .wrap{padding-top:6px;padding-bottom:24px!important}
 body.nbfull #v-note .nbbar{position:sticky;top:0;z-index:6;background:var(--bg);padding:6px 0}`;document.head.appendChild(st);
+})();
+</script>
+<script id="zmq-js">
+/* v568: 계획 — 조그 대신 버튼으로 기간 고르기(하루·한 주·한 달·3개월·1년) */
+(function(){
+const Q=[[0,'하루'],[9,'한 주'],[13,'한 달'],[15,'3개월'],[17,'1년']];
+function cur(){const r=document.getElementById('zmr');return r?+r.value:-1}
+function paint(){const P=document.querySelector('#v-plan .ptop');if(!P)return;let b=P.querySelector('.zmq');const c=cur();
+  const h=Q.map(([i,l])=>`<button type="button" data-zmq="${i}" class="${c===i?'on':''}">${l}</button>`).join('');
+  if(!b){b=document.createElement('div');b.className='zmq seg';P.prepend(b)}if(b._h!==h){b.innerHTML=h;b._h=h}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-zmq]');if(!b)return;e.preventDefault();e.stopPropagation();try{zmSet(+b.dataset.zmq)}catch(x){}setTimeout(paint,80)},true);
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='zmr')setTimeout(paint,80)},true);
+DECO.add('계획 기간 버튼',{root:'#v-plan',deep:true,wait:120,run:paint,now:true});
+const st=document.createElement('style');st.textContent=`.zmq{display:flex;gap:4px;margin:8px 0 2px;padding:3px;background:var(--line);border-radius:10px}
+.zmq button{flex:1;border:0;background:none;border-radius:8px;padding:8px 0;font-size:.86rem;color:var(--muted);min-height:0}
+.zmq button.on{background:var(--paper);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}`;document.head.appendChild(st);
 })();
 </script>
 </body></html>
