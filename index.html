@@ -16303,7 +16303,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/568})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/569})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -19650,7 +19650,13 @@ const st=document.createElement('style');st.textContent=`.achc{border:1px solid 
 /* v564: 오늘 챙길 것 — 기둥마다 한 줄(옆으로 밀기) · 기둥 점수 크게, 점수대별 색 */
 (function(){
 const cls=v=>v<=25?'k':v<=50?'r':v<=75?'y':'g';
-window.crqRow=function(k,L){let sub='',jj='';try{sub=crmSub(k,L)}catch(e){}try{jj=typeof crqjHTML==='function'?crqjHTML(k):''}catch(e){}
+const lsC=()=>{try{return new Set(JSON.parse(localStorage.getItem('gj-crsd')||'[]'))}catch(e){return new Set()}};
+function subLine(k,L){const gs=[];L.forEach(r=>{const m=((r.it&&r.it.m)||'').trim();let g=gs.find(x=>x.m===m);if(!g){g={m,a:[]};gs.push(g)}g.a.push(r)});
+  if(!gs.some(g=>g.m))return null;gs.sort((a,b)=>(a.m?1:0)-(b.m?1:0));const C=lsC();
+  return gs.map(g=>{const ch=g.a.map(r=>crqChip(k,r)).join('');if(!g.m)return ch;const key=k+'|'+g.m;const d=g.a.filter(r=>r.v>=1&&!r.rev).length,n=g.a.filter(r=>r.man!==-1&&!r.rev).length;const cl=C.has(key);
+    return`<button type="button" class="crsl${cl?' cl':''}" data-crsl="${esc(key)}" title="${cl?'펼치기':'접기'}">${cl?'▸':'▾'} ${esc(g.m)} <small>${d}/${n}</small></button>${cl?'':ch}<button type="button" class="crmr" data-crmr="${esc(key)}" aria-label="중분류 이름 바꾸기">✎</button><button type="button" class="crmr" data-crma="${esc(key)}" aria-label="이 중분류에 항목 추가">＋</button>`}).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-crsl]');if(!b)return;e.preventDefault();e.stopPropagation();const C=lsC();const k=b.dataset.crsl;C.has(k)?C.delete(k):C.add(k);try{localStorage.setItem('gj-crsd',JSON.stringify([...C]))}catch(x){}try{crqPaint()}catch(x){}},true);
+window.crqRow=function(k,L){let sub='',jj='';try{sub=subLine(k,L);if(sub==null)sub=crmSub(k,L)}catch(e){try{sub=crmSub(k,L)}catch(_){}}try{jj=typeof crqjHTML==='function'?crqjHTML(k):''}catch(e){}
   const i=jj.indexOf('<div class="crqb"');const chips=i<0?jj:jj.slice(0,i),board=i<0?'':jj.slice(i);
   const v=Math.max(0,Math.min(100,Math.round((+((D&&D.score)||{})[k]||0)*10)));
   return`<b class="crsc crsc-${cls(v)}" title="${esc(areaName(k))} 점수">${v}</b><div class="crql">${sub}${chips}</div>${board}`};
@@ -19663,7 +19669,7 @@ const st=document.createElement('style');st.textContent=`
 .crqt .crql::-webkit-scrollbar{display:none}
 .crqt .crql>*,.crqt .crql .crqj>*{flex:0 0 auto}.crqt .crql .crqc{white-space:nowrap}
 .crqt .crql .crmb{display:contents}.crqt .crql .crsd{flex:0 0 auto;align-self:center;font-size:.72rem;color:var(--muted);white-space:nowrap}
-.crqt .crqg>.crqb,.crqt .crqg>.crqwk{flex-basis:100%}`;document.head.appendChild(st);
+.crqt .crqg>.crqb,.crqt .crqg>.crqwk{flex-basis:100%}.crqt .crql .crsl{flex:0 0 auto;border:0;background:none;padding:0 2px 0 6px;font-size:.78rem;font-weight:700;color:var(--ink);white-space:nowrap;min-height:0;border-left:2px solid var(--line);margin-left:2px}.crqt .crql .crsl small{font-weight:400;color:var(--muted)}.crqt .crql .crsl.cl{color:var(--muted)}.crqt:not(.crqed) .crql .crmr{display:none!important}.crqt .crql .crmr{margin-left:0;flex:0 0 auto}`;document.head.appendChild(st);
 })();
 </script>
 <script id="nfoc-js">
