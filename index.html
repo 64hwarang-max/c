@@ -16303,7 +16303,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/565})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/566})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -19659,28 +19659,46 @@ const st=document.createElement('style');st.textContent=`
 })();
 </script>
 <script id="nfoc-js">
-/* v565: 노트 집중 모드 — 위쪽 메뉴·도구·하단 탭을 모두 접고 본문만 */
+/* v566: 노트 펼치기(⛶) — 위쪽 메뉴·도구·하단 탭 모두 접고 본문만 · 👁 보기도 펼친 화면 · 노트북은 굿노트처럼 전체 화면 */
 (function(){
-const K='gj-nfoc';const on=()=>{try{return localStorage.getItem(K)==='1'}catch(e){return false}};const set=v=>{try{localStorage.setItem(K,v?'1':'0')}catch(e){}};
-function paint(){const ed=document.querySelector('#v-note #nbw');const bar=document.querySelector('#v-note .edbar');const act=!!(ed&&bar&&ed.offsetParent!==null||ed&&bar&&document.querySelector('#v-note:not([hidden])'));
-  document.body.classList.toggle('nfoc',!!(ed&&bar&&on()));if(!ed)document.body.classList.remove('nfoct');
-  if(bar&&!bar.querySelector('#nfocb')){const x=bar.querySelector('.nedx')||bar;const b=document.createElement('button');b.type='button';b.id='nfocb';b.className='del';x.prepend(b);
-    const t=document.createElement('button');t.type='button';t.id='nfoct';t.className='del';t.textContent='가 도구';x.prepend(t)}
-  const b=document.getElementById('nfocb');if(b){const v=on();const tx=v?'↩ 메뉴 보기':'🎯 집중';if(b.textContent!==tx)b.textContent=tx;b.title=v?'접은 메뉴를 다시 보입니다':'위쪽 메뉴를 모두 접고 본문만 봅니다'}}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#nfocb,#nfoct');if(!b)return;e.preventDefault();e.stopPropagation();
-  if(b.id==='nfocb'){set(!on());document.body.classList.remove('nfoct')}else document.body.classList.toggle('nfoct');paint()},true);
-DECO.add('노트 집중 모드',{root:'body',deep:true,wait:120,run:paint,now:true});
+const B=document.body;
+function rt(){return document.getElementById('bded')}
+function setRead(v){B.classList.toggle('nread',v);const e=rt();if(e){if(v){e.dataset.nce=e.getAttribute('contenteditable')||'true';e.setAttribute('contenteditable','false')}else if(e.getAttribute('contenteditable')==='false')e.setAttribute('contenteditable','true')}
+  if(!e){const mv=document.getElementById('nmdv');const V=document.getElementById('nmdview');if(mv&&(!!V)!==v)mv.click()}}
+function setFull(v){B.classList.toggle('nfocus',v);if(!v){B.classList.remove('nfoct');if(B.classList.contains('nread'))setRead(false)}
+  const fc=document.getElementById('nfoc');if(fc)fc.innerHTML=v?'↙<span class="lb"> 작게</span>':'⛶<span class="lb"> 크게</span>';try{nTlFit()}catch(e){}if(v)window.scrollTo(0,0)}
+function paint(){const V=document.getElementById('v-note');const ed=V&&V.querySelector('#nbw');const bar=V&&V.querySelector('.edbar');
+  const book=!!(V&&V.querySelector('.nbbk')&&!ed);B.classList.toggle('nbfull',book);
+  if(!ed){if(B.classList.contains('nfocus')&&!book&&V&&V.querySelector('#nbody,.nbbk,#nmode'))B.classList.remove('nfocus','nfoct','nread');return}
+  if(!rt()&&B.classList.contains('nread')&&!document.getElementById('nmdview'))B.classList.remove('nread');
+  if(bar&&!bar.querySelector('#nfx')){const x=bar.querySelector('.nedx')||bar;const mk=(id,t)=>{const b=document.createElement('button');b.type='button';b.id=id;b.className='del';b.textContent=t;return b};
+    x.prepend(mk('nfx',''));x.prepend(mk('nfview',''));x.prepend(mk('nfoct','가 도구'))}
+  const fu=B.classList.contains('nfocus'),rd=B.classList.contains('nread');
+  const L=(id,t)=>{const b=document.getElementById(id);if(b&&b.textContent!==t)b.textContent=t};L('nfx',fu?'↙ 접기':'⛶ 펼치기');L('nfview',rd?'✏️ 쓰기':'👁 보기')}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#nfx,#nfoct,#nfview,#nmdv,[data-nbp]');if(!t)return;
+  if(t.matches('[data-nbp]')){B.classList.add('nfocus');return}
+  if(t.id==='nmdv'){if(!document.getElementById('nmdview')){B.classList.add('nfocus','nread')}else B.classList.remove('nread');setTimeout(paint,50);return}
+  e.preventDefault();e.stopPropagation();
+  if(t.id==='nfx')setFull(!B.classList.contains('nfocus'));
+  else if(t.id==='nfoct')B.classList.toggle('nfoct');
+  else{const v=!B.classList.contains('nread');if(v&&!B.classList.contains('nfocus'))setFull(true);setRead(v)}
+  paint()},true);
+DECO.add('노트 펼치기',{root:'body',deep:true,wait:120,run:paint,now:true});
 const st=document.createElement('style');st.textContent=`
-#nfoct{display:none}
-body.nfoc #nfoct{display:inline-flex}
-body.nfoc #v-note #nmode,body.nfoc #v-note .dycs,body.nfoc #v-note .nmeta,body.nfoc #v-note #nxtra,body.nfoc #v-note .bdtools,body.nfoc #v-note #nlbox,body.nfoc #v-note .paper>.row,body.nfoc #v-note #ndel,body.nfoc #v-note .nphint,
-body.nfoc nav.main,body.nfoc #zmbar,body.nfoc #navbk,body.nfoc .fab,body.nfoc #fab,body.nfoc header,body.nfoc .topbar{display:none!important}
-body.nfoc.nfoct #v-note .bdtools{display:flex!important;position:sticky;top:0;z-index:5;background:var(--paper)}
-body.nfoc #v-note .edbar{position:sticky;top:0;z-index:6;background:var(--bg);margin:0 0 4px;padding:4px 0}
-body.nfoc #v-note .edbar .del{font-size:.8rem}
-body.nfoc #v-note .ntitle{font-size:1.05rem;padding:4px 2px;margin:0}
-body.nfoc .wrap{padding-bottom:24px!important}
-body.nfoc #v-note .paper{margin-top:0}`;document.head.appendChild(st);
+#nfoct,#nfview{display:none}
+body.nfocus #nfoct,body.nfocus #nfview{display:inline-flex}body.nread #nfoct{display:none!important}
+body.nfocus #v-note #nmode,body.nfocus #v-note .dycs,body.nfocus #v-note .nmeta,body.nfocus #v-note #nxtra,body.nfocus #v-note .bdtools,body.nfocus #v-note #nlbox,body.nfocus #v-note .paper>.row,body.nfocus #v-note #ndel,body.nfocus #v-note .nphint,body.nfocus #v-note .edtools,body.nfocus #v-note #nopts,
+body.nfocus nav.main,body.nfocus #zmbar,body.nfocus #navbk,body.nfocus .fab,body.nfocus #fab,body.nfocus .top,body.nfocus #subnav{display:none!important}
+body.nfocus.nfoct:not(.nread) #v-note .bdtools{display:flex!important;position:sticky;top:42px;z-index:5;background:var(--paper)}
+body.nfocus #v-note .edbar{position:sticky;top:0;z-index:6;background:var(--bg);margin:0 0 4px;padding:6px 0}
+body.nfocus #v-note .edbar .del{font-size:.8rem}
+body.nfocus #v-note .ntitle{font-size:1.05rem;padding:4px 2px;margin:0}
+body.nfocus .wrap{padding-bottom:24px!important}
+body.nread #v-note #bded{caret-color:transparent}
+body.nread #v-note .ntitle{pointer-events:none}
+body.nbfull nav.main,body.nbfull #zmbar,body.nbfull #navbk,body.nbfull .fab,body.nbfull #fab,body.nbfull .top,body.nbfull #subnav,body.nbfull #v-note #nmode{display:none!important}
+body.nbfull .wrap{padding-top:6px;padding-bottom:24px!important}
+body.nbfull #v-note .nbbar{position:sticky;top:0;z-index:6;background:var(--bg);padding:6px 0}`;document.head.appendChild(st);
 })();
 </script>
 </body></html>
