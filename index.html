@@ -9475,7 +9475,7 @@ function crToMand(k,L){try{const M=GOALS.mand=mandInit(GOALS.mand);let sb=subOf(
   items.forEach((t,j)=>{sb.acts[j].t=t});for(let j=items.length;j<8;j++)if(!sb.acts[j].tid)sb.acts[j].t='';
   if(sb.gid&&typeof mandSync==='function')try{mandSync(sb)}catch(e){}
   L.forEach((it,i)=>{if(i<8)it.mand=1;else delete it.mand});return true}catch(e){console.error(e);return false}}
-const CR_SEED={rel:[['meet','만남·대화',30],['call','연락·통화',30],['kw:가족','가족과 시간',40]],fin:[['finrec','가계부 기록',30],['spend','하루 예산 지키기',50],['kw:나눔','나눔·저축',20]],work:[['planex','계획 실행',50],['pri','우선순위 완료',30],['workmin','업무 시간',20]],grow:[['read','독서·공부',50],['write','글쓰기·정리',30],['kw:배움','배운 것 나누기',20]],habit:[['habitsAll','습관 전체',100]],mind:[['grat','감사 기록',30],['emo','감정 기록',30],['thought','생각 기록',20],['step','한 걸음',20]]};
+const CR_SEED={rel:[['meet','만남·대화',50],['call','연락·통화',50]],home:[['kw:가족','가족과 시간',60]],fin:[['finrec','가계부 기록',30],['spend','하루 예산 지키기',50],['kw:나눔','나눔·저축',20]],work:[['planex','계획 실행',50],['pri','우선순위 완료',30],['workmin','업무 시간',20]],grow:[['read','독서·공부',50],['write','글쓰기·정리',30],['kw:배움','배운 것 나누기',20]],habit:[['habitsAll','습관 전체',100]],mind:[['grat','감사 기록',30],['emo','감정 기록',30],['thought','생각 기록',20],['step','한 걸음',20]]};
 const crList=k=>{crAll();try{crFromMand()}catch(e){}SET.critS=SET.critS||{};
   if(CR_SEED[k]&&!(SET.crit[k]||[]).length&&!(SET.critT||{})[k]&&!SET.critS[k]&&SCORE.some(x=>x[0]===k)){SET.critS[k]=1;SET.crit[k]=CR_SEED[k].map(([src,n,w])=>({id:'cr'+uid(),n,w,src,g:crSrc(src)[3]||0}));try{Promise.resolve(saveSet()).catch(()=>{})}catch(e){}}
   if(k==='body'&&!SET.critHc&&(SET.crit.body||[]).length){SET.critHc=1;if(!SET.crit.body.some(x=>x.src==='steps')){SET.crit.body.push({id:'cr'+uid(),n:'걸음',w:15,src:'steps',g:8000});try{Promise.resolve(saveSet()).catch(()=>{})}catch(e){}}}
@@ -16304,7 +16304,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/574})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/575})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -20044,6 +20044,35 @@ function paint(){document.querySelectorAll('#v-plan .zgrid').forEach(g=>{const c
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-zmsg]');if(!b)return;e.preventDefault();e.stopPropagation();SET.zmShow=b.dataset.zmsg;saveSet().catch(()=>{});try{zmBarSync()}catch(x){}try{renderPlan()}catch(x){}setTimeout(paint,60)},true);
 DECO.add('주간 시간표 보기 버튼',{root:'#v-plan',deep:true,wait:120,run:paint,now:true});
 const st=document.createElement('style');st.textContent=`.zmsg{display:flex;gap:4px;margin:8px 0 4px;padding:3px;background:var(--line);border-radius:10px}.zmsg button{flex:1;border:0;background:none;border-radius:8px;padding:7px 0;font-size:.82rem;color:var(--muted);min-height:0}.zmsg button.on{background:var(--paper);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}`;document.head.appendChild(st);
+})();
+</script>
+<script id="dedup-js">
+/* v575: 체크 항목 중복 점검 — 관계의 가족 항목은 가정으로, 같은 기록이 두 기둥에서 점수 나는 것 찾기 */
+(function(){
+const FAM=/가족|아내|남편|배우자|자녀|아이들|아들|딸|부모님|가정/;
+const nm=s=>String(s||'').replace(/[\s·・\-_()]/g,'').toLowerCase();
+const GEN=new Set(['','note','kw']);
+function find(){const C=crAll();const out=[];const has=k=>SCORE.some(x=>x[0]===k);
+  if(has('home')&&has('rel'))(C.rel||[]).forEach(it=>{if(FAM.test(it.n||''))out.push({t:'fam',k:'rel',it,msg:`관계의 ‘${it.n}’은 가족 항목입니다 — 가정에서 챙기므로 관계에서 뺍니다`})});
+  const bySrc={};Object.entries(C).forEach(([k,L])=>{if(!has(k)||!Array.isArray(L))return;L.forEach(it=>{const s=String(it.src||'');if(!s||s.startsWith('kw:')||GEN.has(s))return;(bySrc[s]=bySrc[s]||[]).push({k,it})})});
+  Object.values(bySrc).forEach(A=>{if(A.length<2)return;const ks=[...new Set(A.map(a=>a.k))];if(ks.length<2)return;out.push({t:'src',A,msg:`같은 기록이 ${ks.map(k=>areaName(k)).join('·')}에서 함께 점수가 납니다 — ${A.map(a=>`${areaName(a.k)} ‘${a.it.n}’`).join(', ')}`})});
+  const byN={};Object.entries(C).forEach(([k,L])=>{if(!has(k)||!Array.isArray(L))return;L.forEach(it=>{const n=nm(it.n);if(n.length<2)return;(byN[n]=byN[n]||[]).push({k,it})})});
+  Object.values(byN).forEach(A=>{const ks=[...new Set(A.map(a=>a.k))];if(ks.length<2)return;if(out.some(o=>o.t==='src'&&o.A.some(a=>A.some(b=>b.it.id===a.it.id))))return;out.push({t:'name',A,msg:`같은 이름 ‘${A[0].it.n}’이 ${ks.map(k=>areaName(k)).join('·')}에 있습니다`})});
+  return out}
+function drop(k,id){const C=crAll();if(!Array.isArray(C[k]))return;C[k]=C[k].filter(x=>x.id!==id);saveSet().catch(()=>{});try{crqPaint()}catch(e){}}
+window.crDupFind=find;
+/* 한 번만: 관계 › 가족 항목 빼기, 건강·생활에 같은 ‘잠’이 있으면 건강에서 빼기 */
+function migrate(){try{if(!SET||SET.dedup1||!SET.crit)return;const msgs=[];
+  find().forEach(o=>{if(o.t==='fam'){drop('rel',o.it.id);msgs.push(`관계 › ${o.it.n}`)}else if(o.t==='src'&&o.A[0].it.src==='sleep'){const b=o.A.find(a=>a.k==='body');if(b&&o.A.some(a=>a.k==='life')){drop('body',b.it.id);msgs.push(`건강 › ${b.it.n}`)}}});
+  SET.dedup1=today();saveSet().catch(()=>{});if(msgs.length)setTimeout(()=>toast(`🧹 중복 정리: ${msgs.join(', ')}을 뺐습니다 (가정·생활에서 챙김)`),1500)}catch(e){console.warn('dedup',e)}}
+let tries=0;const iv=setInterval(()=>{tries++;if(typeof SET!=='undefined'&&SET&&SET.crit){clearInterval(iv);migrate()}else if(tries>40)clearInterval(iv)},500);
+/* 체크리스트 관리 맨 위에 중복 점검 */
+function paint(){const S=document.getElementById('sheet');const M=S&&!S.hidden&&S.querySelector('.crmgr');if(!M)return;const L=find();const h=L.length?`<div class="crdup"><b>⚠ 중복 점검 ${L.length}건</b>${L.map((o,i)=>`<div class="crdr"><span>${esc(o.msg)}</span><span class="crdb">${o.t==='fam'?`<button type="button" class="crqc" data-crdx="rel|${o.it.id}">관계에서 빼기</button>`:o.A.map(a=>`<button type="button" class="crqc" data-crdx="${a.k}|${a.it.id}">${esc(areaName(a.k))}에서 빼기</button>`).join('')}</span></div>`).join('')}<small class="hint">뺀 뒤에는 관리 화면을 다시 엽니다(저장하지 않은 수정은 사라집니다).</small></div>`:'';
+  let d=M.querySelector(':scope>.crdup');if(!h){if(d)d.remove();return}if(d&&d._h===h)return;const t=document.createElement('template');t.innerHTML=h;const el=t.content.firstElementChild;el._h=h;if(d)d.replaceWith(el);else M.prepend(el)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-crdx]');if(!b)return;e.preventDefault();e.stopPropagation();const[k,id]=b.dataset.crdx.split('|');drop(k,id);toast(`${areaName(k)}에서 뺐습니다.`);try{const S=$('#sheet');S.hidden=true;setTimeout(()=>openCrMgr(k),80)}catch(x){}},true);
+DECO.add('체크 항목 중복 점검',{root:'body',deep:true,wait:200,run:paint,now:true});
+const st=document.createElement('style');st.textContent=`.crdup{border:1px solid #f2b200;background:#fff8e1;border-radius:10px;padding:8px 10px;margin:0 0 10px;color:#5a4500}.crdup>b{font-size:.85rem}.crdr{display:flex;flex-direction:column;gap:4px;padding:6px 0;border-top:1px dashed #e8d58a;font-size:.8rem}.crdb{display:flex;gap:4px;flex-wrap:wrap}.crdb .crqc{margin:0;font-size:.74rem}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .crdup{background:#3a3110;color:#f5e2a0;border-color:#8a6d00}}:root[data-theme="dark"] .crdup{background:#3a3110;color:#f5e2a0;border-color:#8a6d00}`;document.head.appendChild(st);
 })();
 </script>
 </body></html>
