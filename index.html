@@ -16304,7 +16304,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/584})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/585})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -20084,7 +20084,7 @@ const LSg=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e
 /* 계획 위 탭: 루틴·습관·짜투리는 오늘 화면 위 버튼(🎯 몰입·루틴, ⏱️ 짜투리)에서 */
 const HID=[];
 function exTagSafe(){try{exTag()}catch(e){}}
-try{SUB2L.td='📋 할 일';SUBL.gap='⏱️ 짜투리';SUBL.vision='✨ 비전'}catch(e){}
+try{SUB2L.td='📋 할 일';SUBL.gap='⏱️ 짜투리';SUBL.vision='✨ 비전·중장기'}catch(e){}
 window.simpleHid=k=>on()&&HID.includes(k)&&(typeof curSection==='undefined'||curSection!==k);
 /* 나 › 기둥 탭 7개 → 3개 */
 const PR0=PRTABS.map(x=>x.slice());const PRS=[['now','📊 현황'],['pg','🎯 원칙·목표'],['rec','📒 기록']];
@@ -20148,6 +20148,24 @@ window.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('
   try{saveGoalsSoon()}catch(x){try{saveGoals()}catch(_){}}try{crqPaint()}catch(x){}try{wkcPaint(true)}catch(x){}},true);
 const st=document.createElement('style');st.textContent=`.gmr2{display:flex;align-items:stretch;gap:4px}.gmr2 .gmr{flex:1;min-width:0}.gmh{border:0;background:none;min-height:0;padding:0 6px;font-size:1rem;opacity:.6;cursor:pointer}
 .crqbx{display:block;margin:4px 0 0 auto;border:0;background:none;color:var(--muted);font-size:.78rem;min-height:0;padding:4px 6px;cursor:pointer}.crqt .crqg>.crqbx{flex-basis:100%;text-align:right}`;document.head.appendChild(st);
+})();
+</script>
+<script id="note2-js">
+/* v585: 비전·중장기는 나에만(계획의 비전 줄·되돌아가기 숨김) · 노트 화면 넘침 고침 · 노트 도구는 한 줄 밀기 + 주요 것만(⋯로 나머지) */
+(function(){
+const MAIN_T=['mic','nrbtn','ntcam','ntpic','nfoc'];
+const MAIN_B=['undo','redo','size','bold','color','h2','ul','chk'];
+function paint(){if(!document.body.classList.contains('simp'))return;
+  const T=document.querySelector('#v-note .edtools');if(T&&!T.dataset.sm2){T.dataset.sm2=1;[...T.children].forEach(b=>{const k=b.id||(b.classList.contains('mic')?'mic':'');if(!MAIN_T.includes(k))b.classList.add('smx2')});const m=document.createElement('button');m.type='button';m.className='btn small ghost smmore2';m.textContent='⋯';m.title='도구 더 보기';m.onclick=()=>{T.classList.toggle('open2');m.textContent=T.classList.contains('open2')?'◂':'⋯'};T.appendChild(m)}
+  const B=document.querySelector('#v-note .bdtools');if(B&&!B.dataset.sm2){B.dataset.sm2=1;[...B.children].forEach(b=>{const k=b.dataset&&b.dataset.bdc;if(!k||!MAIN_B.includes(k))b.classList.add('smx2')});const m=document.createElement('button');m.type='button';m.className='smmore2';m.textContent='⋯';m.title='서식 더 보기';m.onclick=e=>{e.preventDefault();B.classList.toggle('open2');m.textContent=B.classList.contains('open2')?'◂':'⋯'};B.appendChild(m)}}
+DECO.add('노트 도구 정리',{root:'body',deep:true,wait:120,run:paint,now:true});
+const st=document.createElement('style');st.textContent=`
+#v-note .paper{grid-template-columns:minmax(0,1fr)}#v-note .paper>*{min-width:0;max-width:100%}#v-note .paper select,#v-note .nmeta select{max-width:100%;min-width:0}#v-note .nmeta>summary{overflow:hidden;text-overflow:ellipsis}
+#v-note .edtools,#v-note .bdtools{flex-wrap:nowrap!important;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}#v-note .edtools::-webkit-scrollbar,#v-note .bdtools::-webkit-scrollbar{display:none}
+#v-note .edtools>*,#v-note .bdtools>*{flex:0 0 auto;white-space:nowrap}
+body.simp #v-note .edtools:not(.open2)>.smx2,body.simp #v-note .bdtools:not(.open2)>.smx2{display:none!important}body:not(.simp) .smmore2{display:none!important}
+body.simp #npick,body.simp #ncam,body.simp #v-note .nphint,body.simp #visback,body.simp #visln{display:none!important}
+body.simp #v-note .dycs{font-size:0;gap:6px}body.simp #v-note .dycs select{font-size:.9rem}body.simp #v-note .dycs::before{content:'📁';font-size:1rem}`;document.head.appendChild(st);
 })();
 </script>
 </body></html>
