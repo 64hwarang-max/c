@@ -16303,7 +16303,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/570})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/571})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -19897,6 +19897,49 @@ const st=document.createElement('style');st.textContent=`
 .pacec{margin:10px 0 4px;padding:8px 10px;border-radius:10px;background:var(--bg)}.pcch{margin:2px 0;font-size:.82rem}.pcm>b{font-size:.82rem}.pcr{display:flex;justify-content:space-between;gap:6px;font-size:.8rem;padding:3px 0}.pcr small.ok{color:#1a9b5b}.pcr small.lag{color:#d1453b}
 .howl{display:flex;flex-direction:column;gap:6px;margin:6px 0}.howl>button{text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:10px;font-size:.88rem;color:var(--ink)}.howl>button.on{border-color:var(--pen);background:var(--pen);color:#fff;font-weight:700}.bcr{display:flex;gap:8px;align-items:center;padding:4px 0}
 #wkcard .wkch [data-wkcn]{display:none!important}`;document.head.appendChild(st);
+})();
+</script>
+<script id="prin-js">
+/* v571: 💎 나의 원칙 — 기둥별 원칙(예: 재정 › 투자 원칙)을 적고 고치고 고정 */
+(function(){
+const uid=()=>Math.random().toString(36).slice(2,11);
+const CAT={fin:['투자','소비','저축','부채','나눔'],work:['업무','보고','리더십'],rel:['대화','갈등','만남'],body:['운동','식단','수면'],spirit:['말씀','기도','섬김'],home:['자녀','부부','가사'],grow:['공부','독서'],mind:['감정','습관'],life:['정리','시간']};
+const P=()=>(SET.prins=Array.isArray(SET.prins)?SET.prins:[]);
+const ED={};const F={};
+const sv=()=>saveSet().catch(()=>{});
+try{if(!PRTABS.some(x=>x[0]==='prin'))PRTABS.splice(2,0,['prin','💎 원칙'])}catch(e){}
+function listHTML(k){const L=P().filter(x=>(x.k||'')===k);const cs=[...new Set(L.map(x=>x.c).filter(Boolean))];const f=F[k]||'';const V=L.filter(x=>!f||x.c===f).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||(a.at||'').localeCompare(b.at||''));const e=ED[k];const cur=e&&e!=='new'?P().find(x=>x.id===e):null;
+  const sug=[...new Set([...(CAT[k]||[]),...cs])];
+  const form=e?`<div class="prf" data-prfk="${k}"><input type="text" class="prc" list="prcl-${k}" value="${esc(cur?cur.c||'':f)}" placeholder="분류 (예: ${esc((CAT[k]||['일반'])[0])})"><datalist id="prcl-${k}">${sug.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+     <input type="text" class="prt" value="${esc(cur?cur.t:'')}" placeholder="원칙 한 문장 (예: 이해하지 못하는 곳에는 투자하지 않는다)"><input type="text" class="prw" value="${esc(cur?cur.w||'':'')}" placeholder="이유·계기 (선택)">
+     <div class="row"><button type="button" class="btn small" data-prsave="${k}|${cur?cur.id:''}">저장</button><button type="button" class="del" data-prcan="${k}">취소</button>${cur?`<button type="button" class="del" data-prdel="${cur.id}" style="margin-left:auto">삭제</button>`:''}</div></div>`:'';
+  return`${cs.length>1?`<div class="chips prfl"><button class="chip ${f?'':'on'}" data-prfil="${k}|">전체 ${L.length}</button>${cs.map(c=>`<button class="chip ${f===c?'on':''}" data-prfil="${k}|${esc(c)}">${esc(c)} ${L.filter(x=>x.c===c).length}</button>`).join('')}</div>`:''}
+   ${V.length?`<ol class="prl">${V.map(x=>`<li class="${x.pin?'pin':''}"><div class="prx"><b>${esc(x.t)}</b>${x.c||x.w?`<small>${x.c?`<span class="prtag">${esc(x.c)}</span>`:''}${x.w?esc(x.w):''}</small>`:''}</div><span class="prb"><button type="button" data-prpin="${x.id}" title="맨 위에 고정">${x.pin?'📌':'📍'}</button><button type="button" data-predit="${k}|${x.id}" title="고치기">✎</button></span></li>`).join('')}</ol>`:(e?'':`<p class="hint">아직 적은 원칙이 없습니다.${k==='fin'?' 예: 투자 원칙, 소비 원칙':''}</p>`)}
+   ${form}${e?'':`<button type="button" class="btn small ghost" data-prnew="${k}">＋ 원칙 적기</button>`}`}
+function paint(){const R=document.getElementById('pilbody');if(!R)return;const pr=R.querySelector('.proom');
+  if(pr){const k=pilSel||'';let s=pr.querySelector('.prs[data-prs="prin"]');const h=listHTML(k),hk=h+'|'+P().length;if(!s){s=document.createElement('div');s.className='prs';s.dataset.prs='prin';const after=pr.querySelector('.prtabs');if(after)after.after(s);else pr.appendChild(s)}
+    if(s._h!==hk){const keep=s.querySelector('.prf');const kv=keep?[keep.querySelector('.prc').value,keep.querySelector('.prt').value,keep.querySelector('.prw').value]:null;const oth=SCORE.map(([q])=>[q,P().filter(x=>x.k===q).length]).filter(([q,n])=>q!==k&&n);s.innerHTML=`<h4 class="prh4">💎 ${esc(areaName(k))} 원칙</h4>`+h+(oth.length?`<p class="hint prot">다른 기둥 원칙: ${oth.map(([q,n])=>`<button type="button" class="chip" data-pils="${q}">${AREA_E[q]||''} ${esc(areaName(q))} ${n}</button>`).join(' ')}</p>`:'');s._h=hk;if(kv&&s.querySelector('.prf')){const f=s.querySelector('.prf');[f.querySelector('.prc').value,f.querySelector('.prt').value,f.querySelector('.prw').value]=kv}}}
+  else{let o=R.querySelector('.prall');const L=P();const h=L.length?`<details class="card nocol prall" style="--k:#7e57c2"${o&&o.open?' open':''}><summary><b>💎 나의 원칙</b> <small>${L.length}개</small></summary>${SCORE.map(([k])=>{const X=L.filter(x=>x.k===k);return X.length?`<div class="pra"><b>${AREA_E[k]||''} ${esc(areaName(k))}</b><ol class="prl">${X.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)).map(x=>`<li><div class="prx"><b>${esc(x.t)}</b>${x.c?`<small><span class="prtag">${esc(x.c)}</span></small>`:''}</div></li>`).join('')}</ol></div>`:''}).join('')}<p class="hint">기둥을 눌러 💎 원칙 탭에서 적고 고칩니다.</p></details>`:'';
+    if(o&&o._h===h)return;if(o)o.remove();if(!h)return;const t=document.createElement('template');t.innerHTML=h;const el=t.content.firstElementChild;el._h=h;const m=R.querySelector('#mnow');if(m)m.after(el);else R.prepend(el)}}
+function rp(){const R=document.getElementById('pilbody');const s=R&&R.querySelector('.prs[data-prs="prin"]');if(s)s._h='';paint()}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-prnew],[data-predit],[data-prcan],[data-prsave],[data-prdel],[data-prpin],[data-prfil]');if(!b)return;e.preventDefault();e.stopPropagation();const d=b.dataset;
+  if(d.prnew){ED[d.prnew]='new'}
+  else if(d.predit){const[k,id]=d.predit.split('|');ED[k]=id}
+  else if(d.prcan){delete ED[d.prcan]}
+  else if(d.prfil!=null){const[k,c]=d.prfil.split('|');F[k]=c}
+  else if(d.prpin){const x=P().find(y=>y.id===d.prpin);if(x){x.pin=!x.pin;sv()}}
+  else if(d.prdel){const i=P().findIndex(y=>y.id===d.prdel);if(i>=0&&confirm('이 원칙을 지울까요?')){const k=P()[i].k;P().splice(i,1);delete ED[k];sv();toast('원칙을 지웠습니다.')}}
+  else if(d.prsave){const[k,id]=d.prsave.split('|');const f=b.closest('.prf');const t=f.querySelector('.prt').value.trim();if(!t){toast('원칙을 한 문장으로 적어 주십시오.');return}const c=f.querySelector('.prc').value.trim().slice(0,12),w=f.querySelector('.prw').value.trim().slice(0,120);
+    if(id){const x=P().find(y=>y.id===id);if(x)Object.assign(x,{t,c,w,up:today()})}else P().push({id:uid(),k,c,t:t.slice(0,200),w,at:today()});delete ED[k];sv();toast('💎 원칙을 저장했습니다.')}
+  rp()},true);
+DECO.add('나의 원칙',{root:'body',deep:true,wait:150,run:paint,now:true});
+const st=document.createElement('style');st.textContent=`.proom[data-tab="prin"] .prs[data-prs="prin"]{display:block}.prs[data-prs="prin"]{display:none}
+.prh4{margin:4px 0 6px;font-size:.92rem}.prl{margin:4px 0 8px;padding-left:1.4em}.prl li{padding:6px 0;border-bottom:1px dashed var(--line);display:flex;gap:6px;align-items:flex-start}.prl li::marker{color:var(--muted);font-size:.8rem}
+.prl li.pin .prx b{color:var(--pen)}.prx{flex:1;min-width:0}.prx b{display:block;font-weight:600;font-size:.9rem;line-height:1.45}.prx small{display:block;color:var(--muted);font-size:.74rem;margin-top:2px}
+.prtag{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:0 6px;margin-right:4px;font-size:.7rem}
+.prb{display:flex;gap:2px;flex:none}.prb button{border:0;background:none;min-height:0;padding:2px 4px;font-size:.9rem;opacity:.7;cursor:pointer}
+.prf{display:flex;flex-direction:column;gap:6px;margin:6px 0;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}.prf textarea,.prf input{width:100%}
+.prfl{margin:2px 0 4px}.prall>summary{cursor:pointer;list-style:none}.pra{margin-top:8px}.pra>b{font-size:.84rem}`;document.head.appendChild(st);
 })();
 </script>
 </body></html>
