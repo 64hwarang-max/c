@@ -16304,7 +16304,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/578})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/579})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -20082,9 +20082,9 @@ const st=document.createElement('style');st.textContent=`.crdup{border:1px solid
 const on=()=>{try{return SET.simple!==false}catch(e){return true}};
 const LSg=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 /* 계획 위 탭: 루틴·습관·짜투리는 오늘 화면 위 버튼(🎯 몰입·루틴, ⏱️ 짜투리)에서 */
-const HID=['routine','habit','gap'];
+const HID=[];
 function exTagSafe(){try{exTag()}catch(e){}}
-try{SUB2L.td='📋 할 일'}catch(e){}
+try{SUB2L.td='📋 할 일';SUBL.gap='⏱️ 짜투리'}catch(e){}
 window.simpleHid=k=>on()&&HID.includes(k)&&(typeof curSection==='undefined'||curSection!==k);
 /* 나 › 기둥 탭 7개 → 3개 */
 const PR0=PRTABS.map(x=>x.slice());const PRS=[['now','📊 현황'],['pg','🎯 원칙·목표'],['rec','📒 기록']];
