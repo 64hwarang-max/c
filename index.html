@@ -4344,6 +4344,7 @@ async function renderBudget(){
   R.innerHTML=`<div class="seg fvseg" id="fview" style="--k:var(--c-fin);margin:14px 0 10px">${[['today','📝 오늘'],['ledger','💸 내역'],['budget','📊 대비'],['rec','🔁 반복'],['edit','✏️ 편성'],['tree','🌳 트리'],['assets','🏦 재산']].map(([k,l])=>`<button data-fv="${k}" class="${fView===k?'on':''}">${l}</button>`).join('')}</div><div id="fbody"></div>`;
   R.querySelectorAll('[data-fv]').forEach(b=>b.onclick=()=>{fView=b.dataset.fv;bEdit=fView==='edit';renderBudget()});
   if(fView==='assets')return renderAssets();
+  if(fView==='invest'&&typeof renderInvest==='function')return renderInvest();
   if(fView==='ledger')return renderLedger();
   if(fView==='rec')return renderRecur();
   if(fView==='edit')return renderBudgetEdit();
@@ -16303,7 +16304,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/571})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/572})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -19940,6 +19941,52 @@ const st=document.createElement('style');st.textContent=`.proom[data-tab="prin"]
 .prb{display:flex;gap:2px;flex:none}.prb button{border:0;background:none;min-height:0;padding:2px 4px;font-size:.9rem;opacity:.7;cursor:pointer}
 .prf{display:flex;flex-direction:column;gap:6px;margin:6px 0;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}.prf textarea,.prf input{width:100%}
 .prfl{margin:2px 0 4px}.prall>summary{cursor:pointer;list-style:none}.pra{margin-top:8px}.pra>b{font-size:.84rem}`;document.head.appendChild(st);
+})();
+</script>
+<script id="inv-js">
+/* v572: 재정 › 자산 › 📈 투자 — 종목별 원금·평가액·수익률, 비중, 월별 추이, 투자 원칙 */
+(function(){
+const KIND=['주식','ETF','펀드','채권','연금(IRP·연금저축)','ISA','코인','기타'];
+let INV={items:[],snaps:[],sync:null},iEdit=null,loaded=false,tmr=null;
+const uidL=()=>Math.random().toString(36).slice(2,11);
+const amt=v=>{v=String(v||'').trim();if(!v)return 0;try{const a=parseAmt(v);if(a)return a}catch(e){}return +v.replace(/[^\d.-]/g,'')||0};
+const pct=(a,b)=>b?Math.round((a-b)/b*1000)/10:0;
+const sg=n=>(n>0?'+':'')+n;
+async function load(){if(loaded)return;try{const d=await store.getDoc('invest');if(d&&Array.isArray(d.items))INV=Object.assign({items:[],snaps:[],sync:null},d)}catch(e){}loaded=true}
+function tot(){const c=INV.items.reduce((s,x)=>s+(+x.cost||0),0),v=INV.items.reduce((s,x)=>s+(+x.val||0),0);return{c,v,p:v-c,r:pct(v,c)}}
+function syncOn(){if(INV.sync==null){try{return !ASSET.items.some(x=>x.type==='asset'&&/투자/.test(x.cat)&&x.id!=='inv-auto')}catch(e){return false}}return !!INV.sync}
+function save(){const t=tot(),m=today().slice(0,7);INV.snaps=(INV.snaps||[]).filter(x=>x.m!==m);if(INV.items.length)INV.snaps.push({m,c:t.c,v:t.v});INV.snaps.sort((a,b)=>a.m<b.m?-1:1);
+  try{const i=ASSET.items.findIndex(x=>x.id==='inv-auto');if(syncOn()){const it={id:'inv-auto',type:'asset',cat:'투자(주식·펀드)',name:'📈 투자 현황 (자동)',amt:t.v,memo:'재정 › 자산 › 투자에서 자동 반영',updated:today()};if(i>=0)ASSET.items[i]=it;else ASSET.items.push(it)}else if(i>=0)ASSET.items.splice(i,1);saveAssets()}catch(e){}
+  clearTimeout(tmr);tmr=setTimeout(async()=>{try{await store.putDoc('invest',INV)}catch(e){toast('투자 현황을 저장하지 못했습니다.')}},500)}
+function form(x){return`<div class="aform ivf"><div class="g2"><select id="iv-k">${KIND.map(k=>`<option ${x.k===k?'selected':''}>${k}</option>`).join('')}</select><input type="text" id="iv-n" value="${esc(x.n||'')}" placeholder="종목·상품 이름 (예: S&P500 ETF)"></div>
+  <div class="g2"><label><small>투자 원금</small><input type="text" id="iv-c" inputmode="numeric" value="${x.cost||''}" placeholder="예: 500만"></label><label><small>지금 평가액</small><input type="text" id="iv-v" inputmode="numeric" value="${x.val||''}" placeholder="예: 560만"></label></div>
+  <input type="text" id="iv-m" value="${esc(x.memo||'')}" placeholder="메모 (계좌, 매수 이유, 목표 비중 등)">
+  <div class="row"><button class="btn small" id="iv-save">저장</button><button class="del" id="iv-can">취소</button>${x.id&&!String(x.id).startsWith('new')?'<button class="del" id="iv-del" style="margin-left:auto">삭제</button>':''}</div></div>`}
+window.renderInvest=async function(){const F=$('#fbody');if(!F)return;if(!loaded){F.innerHTML='<p class="hint">불러오는 중…</p>';await load()}const t=tot();const L=INV.items.slice().sort((a,b)=>(+b.val||0)-(+a.val||0));
+  const up=INV.items.map(x=>x.upd).filter(Boolean).sort().pop();const byK={};L.forEach(x=>byK[x.k||'기타']=(byK[x.k||'기타']||0)+(+x.val||0));
+  const sn=(INV.snaps||[]).slice(-12);const mx=Math.max(1,...sn.map(x=>Math.max(x.v,x.c)));
+  const prin=(SET.prins||[]).filter(x=>x.k==='fin'&&(!x.c||/투자/.test(x.c))).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));
+  let h=`<div class="card nocol" style="--k:var(--c-fin)"><small class="hint">투자 평가액</small><div class="big">${won(t.v)}</div>
+   <div class="tri" style="margin-top:8px"><div><small>원금</small><b>${won(t.c)}</b></div><div><small>수익</small><b class="${t.p>=0?'ivup':'ivdn'}">${t.p>=0?'+':''}${won(t.p)}</b></div><div><small>수익률</small><b class="${t.r>=0?'ivup':'ivdn'}">${sg(t.r)}%</b></div></div>
+   <p class="hint" style="margin:6px 0 0">${up?'마지막 갱신 '+md(up)+' · ':''}평가액은 직접 고칩니다. 고칠 때마다 그달 기록이 남습니다.</p>
+   <label class="ivsy"><input type="checkbox" id="iv-sync"${syncOn()?' checked':''}> 🏦 자산(순자산)에 투자 합계 자동 반영</label></div>`;
+  if(sn.length>1)h+=`<div class="card nocol" style="--k:var(--c-fin)"><h3>월별 평가액 <small class="hint">막대 = 평가액 · 선 = 원금</small></h3><div class="trend ivtr">${sn.map(x=>`<div><i style="height:${x.v/mx*100}%;${x.v<x.c?'background:var(--c-mis)':''}" title="${won(x.v)}"></i><b class="ivc" style="bottom:${x.c/mx*100}%"></b><small>${+x.m.slice(5)}월</small></div>`).join('')}</div></div>`;
+  if(Object.keys(byK).length>1&&t.v)h+=`<div class="card nocol" style="--k:var(--c-fin)"><h3>종류별 비중</h3>${bars(byK,v=>`${won(v)} · ${Math.round(v/t.v*100)}%`,'--c-fin')}</div>`;
+  h+=`<h2 style="margin-top:18px">보유 종목</h2>`;
+  h+=L.length?L.map(x=>iEdit===x.id?form(x):`<button class="arow" data-ive="${x.id}"><span>${esc(x.n||x.k)} <span class="hint">${esc(x.k||'')}${t.v?` · ${Math.round((+x.val||0)/t.v*100)}%`:''}</span>${x.memo?`<br><span class="hint">${esc(x.memo)}</span>`:''}</span><span><b>${won(+x.val||0)}</b><br><span class="${pct(x.val,x.cost)>=0?'ivup':'ivdn'}">${sg(pct(+x.val||0,+x.cost||0))}% · ${(+x.val||0)-(+x.cost||0)>=0?'+':''}${won((+x.val||0)-(+x.cost||0))}</span></span></button>`).join(''):'<p class="empty">주식·ETF·펀드·연금 등 투자한 것을 추가하십시오.</p>';
+  h+=iEdit==='new'?form({id:'new',k:KIND[1]}):`<button class="add" data-ivnew="1" style="--k:var(--c-fin);margin-top:6px">종목 추가</button>`;
+  h+=`<div class="card nocol ivpr" style="--k:#7e57c2;margin-top:16px"><h3>💎 나의 투자 원칙</h3>${prin.length?`<ol class="prl">${prin.map(x=>`<li><div class="prx"><b>${esc(x.t)}</b>${x.w?`<small>${esc(x.w)}</small>`:''}</div></li>`).join('')}</ol>`:'<p class="hint">아직 적은 투자 원칙이 없습니다.</p>'}<button class="btn small ghost" data-ivpr="1">${prin.length?'원칙 고치기':'＋ 투자 원칙 적기'} ›</button></div>`;
+  F.innerHTML=h;
+  F.querySelectorAll('[data-ive]').forEach(b=>b.onclick=()=>{iEdit=b.dataset.ive;renderInvest()});
+  const nb=F.querySelector('[data-ivnew]');if(nb)nb.onclick=()=>{iEdit='new';renderInvest();setTimeout(()=>{const i=$('#iv-n');i&&i.focus()},50)};
+  const sy=F.querySelector('#iv-sync');if(sy)sy.onchange=()=>{INV.sync=sy.checked;save();toast(sy.checked?'🏦 자산에 투자 합계를 반영합니다.':'자산 반영을 껐습니다.')};
+  const pr=F.querySelector('[data-ivpr]');if(pr)pr.onclick=()=>{try{pilSel='fin';prTab='prin';go('pillar')}catch(e){}};
+  const sv=$('#iv-save');if(sv){const id=iEdit;sv.onclick=()=>{const v={k:$('#iv-k').value,n:$('#iv-n').value.trim(),cost:amt($('#iv-c').value),val:amt($('#iv-v').value),memo:$('#iv-m').value.trim(),upd:today()};if(!v.n&&!v.val){toast('이름이나 금액을 넣어 주십시오.');return}if(!v.val)v.val=v.cost;
+      if(id==='new')INV.items.push({id:uidL(),...v});else Object.assign(INV.items.find(x=>x.id===id),v);iEdit=null;save();renderInvest()};
+    $('#iv-can').onclick=()=>{iEdit=null;renderInvest()};const dl=$('#iv-del');if(dl)dl.onclick=async()=>{if(!await uiConfirm('이 종목을 삭제할까요?'))return;INV.items=INV.items.filter(x=>x.id!==id);iEdit=null;save();renderInvest()}}};
+try{const g=FVG.find(x=>x[0]==='assets');if(g&&!g[2].some(x=>x[0]==='invest'))g[2].push(['invest','📈 투자'])}catch(e){}
+const st=document.createElement('style');st.textContent=`.ivup{color:#d1453b}.ivdn{color:#2f6fdf}.ivsy{display:flex;gap:6px;align-items:center;font-size:.8rem;margin-top:8px;color:var(--muted)}
+.ivf label small{display:block;font-size:.72rem;color:var(--muted)}.ivf label input{width:100%}.ivtr>div{position:relative}.ivc{position:absolute;left:10%;right:10%;height:2px;background:var(--ink);opacity:.6}`;document.head.appendChild(st);
 })();
 </script>
 </body></html>
