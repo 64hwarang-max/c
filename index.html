@@ -16304,7 +16304,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/575})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/576})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -20065,7 +20065,8 @@ window.crDupFind=find;
 function migrate(){try{if(!SET||SET.dedup1||!SET.crit)return;const msgs=[];
   find().forEach(o=>{if(o.t==='fam'){drop('rel',o.it.id);msgs.push(`관계 › ${o.it.n}`)}else if(o.t==='src'&&o.A[0].it.src==='sleep'){const b=o.A.find(a=>a.k==='body');if(b&&o.A.some(a=>a.k==='life')){drop('body',b.it.id);msgs.push(`건강 › ${b.it.n}`)}}});
   SET.dedup1=today();saveSet().catch(()=>{});if(msgs.length)setTimeout(()=>toast(`🧹 중복 정리: ${msgs.join(', ')}을 뺐습니다 (가정·생활에서 챙김)`),1500)}catch(e){console.warn('dedup',e)}}
-let tries=0;const iv=setInterval(()=>{tries++;if(typeof SET!=='undefined'&&SET&&SET.crit){clearInterval(iv);migrate()}else if(tries>40)clearInterval(iv)},500);
+function migrate2(){try{if(!SET||SET.dedup2||!SET.crit)return;const L=crAll().fin;let n=0;if(Array.isArray(L))L.forEach(it=>{if(it.src==='read'){it.src='kw:재정';it.g=0;n++}});SET.dedup2=today();saveSet().catch(()=>{});if(n){try{crqPaint()}catch(e){}setTimeout(()=>toast('💰 재정 공부를 독서와 따로 셉니다 — 직접 체크하거나 시간표·기록에 ‘재정’을 적으면 체크됩니다'),4200)}}catch(e){console.warn('dedup2',e)}}
+let tries=0;const iv=setInterval(()=>{tries++;if(typeof SET!=='undefined'&&SET&&SET.crit){clearInterval(iv);migrate();migrate2()}else if(tries>40)clearInterval(iv)},500);
 /* 체크리스트 관리 맨 위에 중복 점검 */
 function paint(){const S=document.getElementById('sheet');const M=S&&!S.hidden&&S.querySelector('.crmgr');if(!M)return;const L=find();const h=L.length?`<div class="crdup"><b>⚠ 중복 점검 ${L.length}건</b>${L.map((o,i)=>`<div class="crdr"><span>${esc(o.msg)}</span><span class="crdb">${o.t==='fam'?`<button type="button" class="crqc" data-crdx="rel|${o.it.id}">관계에서 빼기</button>`:o.A.map(a=>`<button type="button" class="crqc" data-crdx="${a.k}|${a.it.id}">${esc(areaName(a.k))}에서 빼기</button>`).join('')}</span></div>`).join('')}<small class="hint">뺀 뒤에는 관리 화면을 다시 엽니다(저장하지 않은 수정은 사라집니다).</small></div>`:'';
   let d=M.querySelector(':scope>.crdup');if(!h){if(d)d.remove();return}if(d&&d._h===h)return;const t=document.createElement('template');t.innerHTML=h;const el=t.content.firstElementChild;el._h=h;if(d)d.replaceWith(el);else M.prepend(el)}
