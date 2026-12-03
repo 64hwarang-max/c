@@ -16304,7 +16304,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/579})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/580})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -18592,7 +18592,7 @@ function gMeas(g,asOf){const m=gMT(g);if(!m)return null;const r=perRange(g.lv,g.
   else{cur=g.done?1:0;tg=1;lab=g.done?'달성':'아직'}
   const pct=Math.min(1,cur/tg),exp=tg*f;return{t:m.t,cur,tg,pct,lab,f,el,ratio:exp?cur/exp:1}}
 function gmBar(g){const M=gMeas(g);if(!M)return'<small class="gmn">📏 측정 기준 없음 — 눌러서 정하기</small>';const st=M.t==='done'?'':` · 경과 ${Math.round(M.f*100)}% 대비 ${M.ratio>=1?'순조':M.ratio>=.6?'조금 느림':'뒤처짐'}`;return`<div class="gmb"><i style="width:${Math.round(M.pct*100)}%"></i></div><small class="gmn">📏 ${M.lab}${st}</small>`}
-function gmBlockHTML(){try{const per=perKey('w',D.date);const L=GOALS.list.filter(g=>g.title&&g.lv==='w'&&g.per===per);if(!L.length)return'';return`<div class="gmk"><b>🎯 이번 주 목표 달성</b>${L.map(g=>`<button type="button" class="gmr" data-gmo="${g.id}"><span>${esc(g.title)}</span>${gmBar(g)}</button>`).join('')}</div>`}catch(e){return''}}
+function gmBlockHTML(){try{const per=perKey('w',D.date);const L=GOALS.list.filter(g=>g.title&&g.lv==='w'&&g.per===per);if(!L.length)return'';return`<div class="gmk"><b>🎯 이번 주 목표 달성</b>${L.map(g=>`<div class="gmr2"><button type="button" class="gmr" data-gmo="${g.id}"><span>${esc(g.title)}</span>${gmBar(g)}</button>${typeof gMT==='function'&&gMT(g)?'':`<button type="button" class="gmh" data-gho="${g.id}" aria-label="재는 방법">📏</button>`}</div>`).join('')}</div>`}catch(e){return''}}
 function gMeasOpen(id){const g=GOALS.list.find(x=>x.id===id);if(!g)return;const S=$('#sheet');S.hidden=false;const m=Object.assign({t:'',n:3},g.meas||{});
   const draw=()=>{S.innerHTML=`<div class="sheetbox" role="dialog" aria-label="성과 측정"><div class="shead"><b>📏 성과 측정</b><button class="del" id="gmx">닫기</button></div><p class="fl" style="margin-top:0">${esc(g.title)}</p>
    <div class="seg" style="--k:var(--pen)">${Object.entries(GMT).map(([k,v])=>`<button data-gmt="${k}" class="${m.t===k?'on':''}">${v[0]}</button>`).join('')}</div>
@@ -19305,7 +19305,7 @@ function jOpts(k){const o=[];if(k==='body')o.push(['ex','🏋️ 운동']);
 function jVis(k){const V=(SET.crqjV||{})[k];const O=jOpts(k);if(Array.isArray(V))return O.filter(x=>V.includes(x[0]));const def=O.filter(x=>x[0]!=='n');return def.length?def:O}
 function boardRaw(k){if(k==='life'){const h=lifeHTML('body')||'';const d=document.createElement('div');d.innerHTML=h;const p=[...d.querySelectorAll('.panel')].find(x=>/잠|수면/.test((x.querySelector('h2')||{}).textContent||''));return p?p.outerHTML:''}
   const d=document.createElement('div');d.innerHTML=areaExtraHTML(k);xUnwrap(d);d.querySelectorAll('.crbox').forEach(x=>x.remove());d.querySelectorAll('.panel').forEach(x=>{if(/노트\s*$/.test(((x.querySelector('h2')||{}).textContent||'').replace(/[⠿▸▾]/g,'').trim()))x.remove()});d.querySelectorAll('.panel').forEach(x=>{if(x.querySelector('[data-gocare],[data-xadd]'))x.remove()});if(k==='body')d.querySelectorAll('.panel').forEach(x=>{if(/잠|수면/.test((x.querySelector('h2')||{}).textContent||'')&&false)x.remove()});return d.innerHTML}
-const JO=()=>LS('gj-crqjo')||'';
+let JOV='',JOD='';const JO=()=>{try{if(JOD!==D.date){JOD=D.date;JOV=''}}catch(e){}return JOV};try{localStorage.removeItem('gj-crqjo')}catch(e){}
 function finToday(){const L=(D.fin||[]).filter(f=>f&&(+f.amt>0)&&(f.item||f.cat));if(!L.length)return'<p class="fint">오늘 적은 지출이 아직 없습니다.</p>';const out=L.filter(f=>f.type!=='수입'),inc=L.filter(f=>f.type==='수입');const sum=a=>a.reduce((s,f)=>s+(+f.amt||0),0).toLocaleString();return`<div class="fint"><b>오늘 쓴 돈 ${sum(out)}원</b>${inc.length?` · 수입 ${sum(inc)}원`:''}<ul>${L.slice(-8).map(f=>`<li><span>${esc(f.item||f.cat||'')}</span><i>${f.type==='수입'?'+':''}${(+f.amt).toLocaleString()}원</i></li>`).join('')}</ul></div>`}
 window.crqjHTML=function(k){try{const out=[];const op=JO();
   jVis(k).forEach(([id,l])=>{let ok=false,badge='';if(id==='ex'){const n=(()=>{try{return wkList(D).length}catch(e){return 0}})();if(n){ok=true;badge=' '+n}}
@@ -19314,7 +19314,7 @@ window.crqjHTML=function(k){try{const out=[];const op=JO();
     if(k==='fin'&&id==='b'){const L=(D.fin||[]).filter(f=>f&&f.type!=='수입'&&+f.amt>0);if(L.length){badge=' '+L.reduce((s,f)=>s+(+f.amt||0),0).toLocaleString()+'원';ok=true}}
     const on=op===k+'|'+id;out.push(`<button type="button" class="crqc${ok?' ok':''}${on?' on':''}" data-crqj="${k}|${id}">${esc(l)}${badge}${ok&&!badge?' ✓':''}</button>`)});
   const op2=op.startsWith(k+'|')&&(op.endsWith('|ex')||op.endsWith('|b'));
-  return`<div class="crqj">${out.join('')}</div>${op2?`<div class="crqb" data-b="${esc(op)}"></div>`:''}`}catch(e){return''}};
+  return`<div class="crqj">${out.join('')}</div>${op2?`<div class="crqb" data-b="${esc(op)}"></div>${op&&op.split('|')[0]===k?'<button type="button" class="crqbx" data-crqbx="1">▴ 접기</button>':''}`:''}`}catch(e){return''}};
 function jPaint(){try{if(curSection!=='day'||!D)return;const X=document.querySelector('#dayBody .crqt .crqb');if(!X||X._d===D.date+X.dataset.b&&X.firstChild)return;X._d=D.date+X.dataset.b;const[k,id]=X.dataset.b.split('|');
   if(id==='ex'&&typeof wkPanelHTML==='function'){X.innerHTML=wkPanelHTML();const P=X.querySelector('.wkp');if(P)wkBind(P,()=>{const y=scrollY;X.innerHTML='';X._d='';jPaint();scrollTo(0,y);try{crqPaint()}catch(e){}})}
   else if(id==='b'){X.innerHTML=(k==='fin'?finToday():'')+boardRaw(k);try{bindAll(X)}catch(e){console.warn('crqb bind',e)}}}catch(e){console.warn('crqb',e)}}
@@ -19322,7 +19322,7 @@ DECO.add('챙길 것 기록판',{root:'#dayBody',deep:true,wait:200,run:jPaint,n
 function tagNote(k,tg){let n=[...NOTES.values()].find(x=>x.date===D.date&&(x.tags||[]).includes(tg));if(!n){const tp=noteTopicFor(k);const id='note-'+uid();n={kind:'note',id,date:D.date,topic:tp&&tp.id,title:tg,body:'',photos:[],tags:[tg],area:k,created:Date.now(),updated:Date.now()};NOTES.set(id,n);saveNote(n,true)}NLH=[];nEdit=n.id;nReturn='day';go('note',true)}
 function openJt(id){let n=jtToday(id);if(!n){const J=JT[id];const nid='note-'+uid();n={kind:'note',id:nid,date:D.date,topic:ensureTopic(J.n),title:'',body:'',photos:[],tags:[J.n],jt:id,jf:{},created:Date.now(),updated:Date.now()};if(J.area)n.area=J.area;NOTES.set(nid,n);saveNote(n,true)}NLH=[];nEdit=n.id;nReturn='day';go('note',true)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-crqj]');if(!b)return;e.preventDefault();e.stopPropagation();const[k,id]=b.dataset.crqj.split('|');
-  if(id==='ex'||id==='b'){const v=k+'|'+id;LS('gj-crqjo',JO()===v?'':v);try{crqPaint()}catch(_){}return}
+  if(id==='ex'||id==='b'){const v=k+'|'+id;JOV=(JO()===v?'':v);try{crqPaint()}catch(_){}return}
   if(id.startsWith('jt:')){openJt(id.slice(3));return}
   const tg=(TAGN[k]||[]).find(t=>t[0]===id);if(tg){tagNote(k,tg[2]);return}
   if(id==='n'){const ex=[...NOTES.values()].find(n=>n&&n.kind==='note'&&!n.jt&&n.date===D.date&&(()=>{try{return noteArea(n)===k}catch(_){return false}})());if(ex){NLH=[];nEdit=ex.id;nReturn='day';go('note',true)}else{const tp=noteTopicFor(k);nReturn='day';go('note');newNote(tp&&tp.id,D.date,k)}}},true);
@@ -20131,6 +20131,22 @@ body.simp #pilbody .tgrid{grid-template-columns:repeat(5,minmax(0,1fr))!importan
 #subnav button,#nmode>button,.prtabs button,.fvseg button,.wbsteps button,.zmq button,.zmsg button,.ivgm button,.crqt .seg button{white-space:nowrap;word-break:keep-all}
 body.simp #subnav button,body.simp #nmode>button,body.simp .prtabs button,body.simp .fvseg button{font-size:.78rem;padding-left:8px;padding-right:8px}
 body.simp #nmode,body.simp #subnav .sn2,body.simp .prtabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}details.smfix>summary{cursor:pointer;color:var(--muted);font-size:.86rem;padding:6px 0}`;document.head.appendChild(st);
+})();
+</script>
+<script id="gmtap-js">
+/* v580: 이번 주 목표 달성 — 누르면 바로 ✓ 달성(한 번)·＋1(횟수), 기록 연동은 진행률 알림 · 오늘 쓴 돈 칸 접기 */
+(function(){
+window.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-crqbx]');if(x){e.preventDefault();e.stopPropagation();const c=x.closest('.crqg')&&x.closest('.crqg').querySelector('[data-crqj$="|ex"].on,[data-crqj$="|b"].on,[data-crqj].on');if(c)c.click();else{try{const ch=document.querySelector('[data-crqj].on');ch&&ch.click()}catch(_){}}return}
+  const b=e.target.closest&&e.target.closest('[data-gmo]');if(!b)return;const g=GOALS.list.find(x=>x.id===b.dataset.gmo);if(!g)return;
+  if(typeof gMT==='function'&&gMT(g))return; /* 예전 측정 방식은 그대로 */
+  e.preventDefault();e.stopImmediatePropagation();const k=g.kind||'proj';const M=window.gMeasure?gMeasure(g):null;
+  const plain=k==='once'||(k==='proj'&&!(g.tasks||[]).length&&!GOALS.list.some(x=>x.parent===g.id));
+  if(k==='tap'){g.tc=g.tc||[];const n=+g.tn||1;if(g.tc.length<n){g.tc.push(today());toast(`${g.title} ${g.tc.length}/${n}회${g.tc.length>=n?' — 달성!':''}`)}else{toast(`이미 ${n}/${n}회 달성 — 줄이려면 📏`);return}}
+  else if(plain){g.done=!g.done;g.doneAt=g.done?today():'';toast(g.done?'🎯 달성!':'달성을 취소했습니다.')}
+  else{toast(`${g.title} · ${window.gLab?gLab(g):''}${M?` (${Math.round(Math.min(1,M.c/M.t)*100)}%)`:''}`);return}
+  try{saveGoalsSoon()}catch(x){try{saveGoals()}catch(_){}}try{crqPaint()}catch(x){}try{wkcPaint(true)}catch(x){}},true);
+const st=document.createElement('style');st.textContent=`.gmr2{display:flex;align-items:stretch;gap:4px}.gmr2 .gmr{flex:1;min-width:0}.gmh{border:0;background:none;min-height:0;padding:0 6px;font-size:1rem;opacity:.6;cursor:pointer}
+.crqbx{display:block;margin:4px 0 0 auto;border:0;background:none;color:var(--muted);font-size:.78rem;min-height:0;padding:4px 6px;cursor:pointer}.crqt .crqg>.crqbx{flex-basis:100%;text-align:right}`;document.head.appendChild(st);
 })();
 </script>
 </body></html>
