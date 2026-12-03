@@ -25,6 +25,30 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: Gradle 캐시 (부품을 매번 새로 받지 않도록)
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: gradle-${{ runner.os }}-
+      - name: Maven 미러 (Maven Central 429 대비 · 구글 미러를 먼저)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/mirror.gradle <<'GR'
+          def M = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          settingsEvaluated { st ->
+            st.pluginManagement.repositories { maven { url M } }
+            try { st.dependencyResolutionManagement.repositories { maven { url M } } } catch (ignored) {}
+          }
+          allprojects {
+            buildscript { repositories { maven { url M } } }
+            repositories { maven { url M } }
+          }
+          GR
+          sed -i 's/^          //' ~/.gradle/init.d/mirror.gradle
+          cat ~/.gradle/init.d/mirror.gradle
       - name: 프로젝트 준비
         run: |
           mkdir -p www && cp index.html www/index.html && cp bible-text.txt bible-meta.txt www/
@@ -5139,6 +5163,7 @@ jobs:
               exit 0
             fi
             cp build.log "build-fail-$try.log"
+            if grep -qE "status code 429|Too Many Requests|Read timed out|Connection reset" build.log; then echo "::warning::부품 저장소가 잠시 막혔습니다(429 등) → 60초 쉬고 부품을 빼지 않고 다시 시도합니다"; sleep 60; continue; fi
             echo "----- 빌드 오류 요약 -----"
             { echo "## 빌드 오류 요약 (시도 $try)"; echo '```'; grep -E "error:|What went wrong|Execution failed|Unresolved|cannot find|Could not" -A3 build.log | head -40; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
             grep -E "error:|What went wrong" -A4 build.log | head -60 || true
