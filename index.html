@@ -7949,7 +7949,7 @@ const FEAT=[['bible','📖 성경·기도','개역개정 읽기·어성경·기�
 const FEATK=FEAT.map(x=>x[0]);
 const LVL={mid:['work','care','cycle','stuff','years','review','lines','score','me'],easy:['short','report','work','pillar','people','budget','care','routine','habit','cycle',/*BIBLE{*/'bible',/*}BIBLE*/'stuff','vision','goal','years','lines','review','me','score']};
 const lvNow=()=>{try{return SET.lvl==='mid'||SET.lvl==='easy'?SET.lvl:'full'}catch(e){return'full'}};const LVH=()=>LVL[lvNow()]||[];
-const isHid=k=>{try{return !!((SET.hide&&SET.hide.includes(k))||LVH().includes(k))}catch(e){return false}};
+const isHid=k=>{try{return !!((SET.hide&&SET.hide.includes(k))||LVH().includes(k)||(typeof simpleHid==='function'&&simpleHid(k)))}catch(e){return false}};
 const PTOOL={spirit:'bible',rel:'people',fin:'budget',body:'care',work:'work',habit:'habit',mind:'lines'};
 const PILT=['pillar',/*BIBLE{*/'bible',/*}BIBLE*/'people','budget','care','cycle','work','habit','lines','export'];
 const pilTools=()=>{const o=[];const GP=PILT.filter(t=>!isHid(t)&&t!=='habit'&&t!=='work'&&t!=='lines');SCORE.forEach(([k])=>{const t=PTOOL[k];if(t&&GP.includes(t)&&!o.includes(t))o.push(t)});GP.forEach(t=>{if(t!=='pillar'&&t!=='export'&&!o.includes(t))o.push(t)});['cycle','habit'].forEach(t=>{const i=o.indexOf(t);if(i>=0){o.splice(i,1);o.push(t)}});return o};
@@ -16304,7 +16304,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/576})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/577})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -20074,6 +20074,50 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 DECO.add('체크 항목 중복 점검',{root:'body',deep:true,wait:200,run:paint,now:true});
 const st=document.createElement('style');st.textContent=`.crdup{border:1px solid #f2b200;background:#fff8e1;border-radius:10px;padding:8px 10px;margin:0 0 10px;color:#5a4500}.crdup>b{font-size:.85rem}.crdr{display:flex;flex-direction:column;gap:4px;padding:6px 0;border-top:1px dashed #e8d58a;font-size:.8rem}.crdb{display:flex;gap:4px;flex-wrap:wrap}.crdb .crqc{margin:0;font-size:.74rem}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .crdup{background:#3a3110;color:#f5e2a0;border-color:#8a6d00}}:root[data-theme="dark"] .crdup{background:#3a3110;color:#f5e2a0;border-color:#8a6d00}`;document.head.appendChild(st);
+})();
+</script>
+<script id="simple-js">
+/* v577: 🪶 간단히 보기 — 계획·기록·나·설정을 '탭 3개 + 주 카드 하나, 나머지는 접기'로 (기능은 지우지 않고 숨김) */
+(function(){
+const on=()=>{try{return SET.simple!==false}catch(e){return true}};
+const LSg=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+/* 계획 위 탭: 루틴·습관·짜투리는 오늘 화면 위 버튼(🎯 몰입·루틴, ⏱️ 짜투리)에서 */
+const HID=['routine','habit','gap'];
+window.simpleHid=k=>on()&&HID.includes(k)&&(typeof curSection==='undefined'||curSection!==k);
+/* 나 › 기둥 탭 7개 → 3개 */
+const PR0=PRTABS.map(x=>x.slice());const PRS=[['now','📊 현황'],['pg','🎯 원칙·목표'],['rec','📒 기록']];
+const PRMAP={tool:'now',std:'now',flow:'now',prin:'pg',goal:'pg',note:'rec',want:'rec'};
+function prSync(){const want=on()?PRS:(PR0.some(x=>x[0]==='prin')?PR0:PR0.slice(0,2).concat([['prin','💎 원칙']],PR0.slice(2)));const cur=PRTABS.map(x=>x[0]).join();if(cur!==want.map(x=>x[0]).join())PRTABS.splice(0,PRTABS.length,...want.map(x=>x.slice()));
+  try{if(on()&&PRMAP[prTab])prTab=PRMAP[prTab];else if(!on()&&['now','pg','rec'].includes(prTab))prTab={now:'std',pg:'goal',rec:'note'}[prTab]}catch(e){}}
+try{const _ph=pillarHTML;pillarHTML=function(){prSync();return _ph.apply(this,arguments)}}catch(e){}
+function paint(){const S=on();const B=document.body;B.classList.toggle('simp',S);try{B.dataset.sec=curSection}catch(e){}
+  if(!S)return;
+  /* 계획: 달력·시간표 접기 */
+  const pb=document.getElementById('pbody');if(pb){const z=pb.querySelector(':scope>.zmv');if(z){let d=pb.querySelector(':scope>details.zfold');if(!d){d=document.createElement('details');d.className='zfold';d.open=LSg('gj-zfold','0')==='1';d.innerHTML='<summary>📅 달력·시간표 <small>계획과 실제 시간을 칸으로 봅니다</small></summary>';z.before(d);d.addEventListener('toggle',()=>LSs('gj-zfold',d.open?'1':'0'))}
+    d.appendChild(z);const zb=pb.querySelector(':scope>.zbtn');if(zb)d.appendChild(zb)}}
+  /* 기록: 노트북·노트·하루 노트·찾기 + 더보기 */
+  const nm=document.getElementById('nmode');if(nm){const KEEP=['nb','topic','dq'];const more=nm.classList.contains('nmore');
+    nm.querySelectorAll(':scope>button').forEach(b=>{const k=b.dataset.nm;if(b.classList.contains('smx'))return;const keep=KEEP.includes(k)||b.getAttribute('aria-selected')==='true'||b.classList.contains('on');b.classList.toggle('smh',!keep&&!more)});
+    if(!nm.querySelector('.smx')){const f=document.createElement('button');f.type='button';f.className='smx';f.dataset.smfind='1';f.textContent='🔍 찾기';const m=document.createElement('button');m.type='button';m.className='smx';m.dataset.smmore='1';nm.append(f,m)}
+    const mb=nm.querySelector('[data-smmore]');const t=more?'접기 ▴':'⋯ 더보기';if(mb.textContent!==t)mb.textContent=t}
+  /* 설정: 문제 해결 도구 접기 + 간단히 보기 스위치 */
+  const ex=document.getElementById('v-export');if(ex&&ex.offsetParent!==null){const q=ex.querySelector('#setq');if(q&&!ex.querySelector('.simpt')){const l=document.createElement('label');l.className='simpt';l.innerHTML='<input type="checkbox" id="simpck"> <b>🪶 간단히 보기</b><small>계획·기록·나 화면에서 자주 안 쓰는 것을 접어 둡니다. 끄면 전부 보입니다.</small>';q.before(l)}
+    const ck=ex.querySelector('#simpck');if(ck)ck.checked=on();
+    const tools=['#svlogcp','#shfind','#tourbtn'].map(s=>ex.querySelector(s)).filter(Boolean);if(tools.length&&!tools[0].closest('details.smfix')){const d=document.createElement('details');d.className='smfix';d.innerHTML='<summary>🛠 문제 해결·도움말</summary>';tools[0].before(d);tools.forEach(t=>d.appendChild(t.closest('.row')&&t.closest('.row').parentElement===ex?t.closest('.row'):t))}}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-smmore],[data-smfind]');if(!b)return;e.preventDefault();e.stopPropagation();const nm=document.getElementById('nmode');
+  if(b.dataset.smmore){nm.classList.toggle('nmore');paint();return}
+  const t=nm.querySelector('[data-nm="topic"]');if(t&&t.getAttribute('aria-selected')!=='true')t.click();setTimeout(()=>{const i=document.getElementById('ntq');if(i){i.focus();i.scrollIntoView({block:'center'})}},250)},true);
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='simpck'){SET.simple=e.target.checked;saveSet().catch(()=>{});prSync();toast(SET.simple?'🪶 간단히 보기를 켰습니다.':'전체 보기로 바꿨습니다.');try{openSection(curSection)}catch(x){}setTimeout(paint,100)}},true);
+DECO.add('간단히 보기',{root:'body',deep:true,wait:120,run:paint,now:true});
+const st=document.createElement('style');st.textContent=`
+body.simp #plpbar,body.simp #pbody>.pgc,body.simp .zmq [data-zmq="0"],body.simp .zmq [data-zmq="15"]{display:none!important}
+body.simp[data-sec="plan"] #zmbar{display:none!important}body.simp[data-sec="plan"] .wrap{padding-bottom:calc(var(--mnavh,60px) + 24px)!important}
+details.zfold{margin:12px 0;border:1px solid var(--line);border-radius:12px;background:var(--paper)}details.zfold>summary{padding:12px;font-weight:700;cursor:pointer}details.zfold>summary small{font-weight:400;color:var(--muted);margin-left:6px;font-size:.74rem}details.zfold[open]>summary{border-bottom:1px solid var(--line)}
+body.simp #nmode>button.smh{display:none!important}#nmode>.smx{white-space:nowrap}body:not(.simp) #nmode>.smx{display:none}
+body.simp .proom[data-tab="now"] .prs[data-prs="std"],body.simp .proom[data-tab="now"] .prs[data-prs="flow"],body.simp .proom[data-tab="now"] .prs[data-prs="tool"],
+body.simp .proom[data-tab="pg"] .prs[data-prs="prin"],body.simp .proom[data-tab="pg"] .prs[data-prs="goal"],body.simp .proom[data-tab="rec"] .prs[data-prs="note"],body.simp .proom[data-tab="rec"] .prs[data-prs="want"]{display:block}
+.simpt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 12px;margin:0 0 10px;border:1.5px solid var(--pen,#13b5b1);border-radius:12px;background:var(--paper)}.simpt small{flex-basis:100%;color:var(--muted);font-size:.74rem}
+details.smfix{margin:10px 0}details.smfix>summary{cursor:pointer;color:var(--muted);font-size:.86rem;padding:6px 0}`;document.head.appendChild(st);
 })();
 </script>
 </body></html>
