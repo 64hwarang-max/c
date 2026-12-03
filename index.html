@@ -16304,7 +16304,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/581})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/582})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -20124,7 +20124,7 @@ body.simp .proom[data-tab="pg"] .prs[data-prs="std"],body.simp .proom[data-tab="
 body.simp .proom[data-tab="pg"] .prs[data-prs="prin"],body.simp .proom[data-tab="pg"] .prs[data-prs="goal"],body.simp .proom[data-tab="rec"] .prs[data-prs="note"],body.simp .proom[data-tab="rec"] .prs[data-prs="want"]{display:block}
 .simpt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 12px;margin:0 0 10px;border:1.5px solid var(--pen,#13b5b1);border-radius:12px;background:var(--paper)}.simpt small{flex-basis:100%;color:var(--muted);font-size:.74rem}
 details.smfix{margin:10px 0}
-.crqt .crrf>.gmk,.crqt .crqtop,.crqt [data-rvw="한 줄"],.crqt.rvpoly .crevh{display:none!important}
+.crqt .crqtop,.crqt [data-rvw="한 줄"],.crqt.rvpoly .crevh{display:none!important}
 body.simp .xa,body.simp .tipb{display:none!important}
 body.simp .pstdf.smclose,body.simp .smhide,body.simp .pemb #fview{display:none!important}body:not(.simp) .smstd{display:none}
 body.simp .pemb .mgtab tr>*:nth-child(n+4){display:none}
