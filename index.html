@@ -16304,7 +16304,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/585})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/586})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -20166,6 +20166,68 @@ const st=document.createElement('style');st.textContent=`
 body.simp #v-note .edtools:not(.open2)>.smx2,body.simp #v-note .bdtools:not(.open2)>.smx2{display:none!important}body:not(.simp) .smmore2{display:none!important}
 body.simp #npick,body.simp #ncam,body.simp #v-note .nphint,body.simp #visback,body.simp #visln{display:none!important}
 body.simp #v-note .dycs{font-size:0;gap:6px}body.simp #v-note .dycs select{font-size:.9rem}body.simp #v-note .dycs::before{content:'📁';font-size:1rem}`;document.head.appendChild(st);
+})();
+</script>
+<script id="wear3-js">
+/* v586: 워치 — 오늘 일정 전체·말로 일정 추가·챙길 것 0~3·분야 점수·돌아보기·이번 주 목표·쓴 돈·메모 · 어성경 본문 함께 보내기 */
+(function(){
+if(typeof wearConf!=='function'||typeof wearApply!=='function')return;
+const dayObj=()=>{const T=today();if(D&&D.date===T)return D;try{if(typeof cacheAll!=='undefined'&&cacheAll&&cacheAll.get&&cacheAll.get(T))return cacheAll.get(T)}catch(e){}return null};
+const bookN=b=>{try{return(Array.isArray(BBN)?BBN:String(BBN).split(' '))[b]||''}catch(e){return''}};
+function bibTx(p){if(!BIB||!Array.isArray(p))return'';let s='';
+  p.forEach(([b,c1,v1,c2,v2])=>{s+=`《${bookN(b)} ${c1===c2?`${c1}:${v1}-${v2}`:`${c1}:${v1} – ${c2}:${v2}`}》\n`;
+    for(let c=c1;c<=c2;c++){const ch=(BIB[b]||[])[c-1]||[];const a=c===c1?v1:1,z=c===c2?Math.min(v2,ch.length):ch.length;if(c1!==c2)s+=`[${c}${b===18?'편':'장'}]\n`;for(let v=a;v<=z;v++)s+=v+' '+ch[v-1]+'\n'}s+='\n'});
+  return s.trim()}
+let bibAsk=false;
+window.wearGoalsW=function(){try{const wk=perKey('w',today());return goalsAt('w',wk).filter(g=>g&&g.title&&!g.parent)}catch(e){return[]}};
+function goalAct(g){if(typeof gMT==='function'&&gMT(g))return'';const k=g.kind||'proj';if(k==='tap')return'tap';
+  const plain=k==='once'||(k==='proj'&&!(g.tasks||[]).length&&!GOALS.list.some(x=>x.parent===g.id));return plain?'done':''}
+{const _wc=wearConf;wearConf=function(){const c=_wc.apply(this,arguments);try{c.v=3;const o=dayObj();
+  if(o){try{if(c.score==null)c.score=scoreOf(o)}catch(e){}
+    if(!c.plan||!c.plan.length){try{c.plan=(o.plan||[]).map((b,i)=>({b,i})).filter(x=>x.b.s&&x.b.e).map(({b,i})=>({i,s:b.s,e:b.e,act:b.act||b.cat||'계획',done:(()=>{try{return!!planDone(b)}catch(e){return false}})()})).sort((a,b)=>a.s<b.s?-1:1)}catch(e){}}
+    c.crit=SCORE.map(([k,n])=>{let E=null;try{E=crEval(o,k)}catch(e){}return{k,n,sc:+(o.score||{})[k]||0,r:E?E.rows.map(r=>({id:r.it.id,n:r.it.n,l:r.na?-1:crLv(r.v)})):[]}});
+    const ar=k=>(Array.isArray(o[k])?o[k]:String(o[k]||'').split('\n')).map(s=>String(s||'').trim()).filter(Boolean).slice(-5);
+    c.rf={grat:ar('grat'),great:ar('great'),better:ar('better')}}
+  try{c.wg=wearGoalsW().slice(0,8).map(g=>({id:g.id,t:g.title,lab:(window.gLab?gLab(g):(g.done?'달성':'')),a:goalAct(g),done:!!g.done}))}catch(e){}
+  try{if(c.eo&&Array.isArray(c.eo.days)){if(BIB){c.eo.days.slice(0,2).forEach(d=>{const t=bibTx(d.p);if(t)d.tx=t})}else if(!bibAsk&&typeof bbLoad==='function'){bibAsk=true;bbLoad().then(()=>{try{wearPush(true)}catch(e){}}).catch(()=>{})}}}catch(e){}
+}catch(e){console.warn('wear3',e)}return c}}
+
+/* 말로 한 일정: "오후 3시 회의 1시간", "14:30 보고", "3시부터 5시까지 정비" */
+const KN={'한':1,'두':2,'세':3,'네':4,'다섯':5,'여섯':6,'일곱':7,'여덟':8,'아홉':9,'열':10,'열한':11,'열두':12};
+window.plSay=function(t){let x=' '+String(t||'').trim()+' ';
+  x=x.replace(/(열한|열두|다섯|여섯|일곱|여덟|아홉|한|두|세|네|열)\s*(시간|시)/g,(m,a,u)=>KN[a]+u);
+  let pm=null;if(/오후|저녁|밤/.test(x))pm=true;else if(/오전|아침|새벽/.test(x))pm=false;
+  const T=[];const re=/(\d{1,2})\s*(?::\s*(\d{2})|시(?!간)\s*(?:(\d{1,2})\s*분|(반))?)/g;let m;
+  while((m=re.exec(x))){T.push({h:+m[1],mi:m[2]?+m[2]:m[3]?+m[3]:m[4]?30:0,raw:m[0]})}
+  if(!T.length)return null;
+  let dur=60;
+  let rest=x;T.forEach(q=>{rest=rest.replace(q.raw,' ')});
+  const dm2=rest.match(/(\d+(?:\.\d+)?)\s*시간(?:\s*(반|(\d+)\s*분))?|(\d+)\s*분\s*(?:동안|간)?/);
+  if(dm2){dur=dm2[4]?+dm2[4]:Math.round(+dm2[1]*60+(dm2[2]==='반'?30:dm2[3]?+dm2[3]:0));rest=rest.replace(dm2[0],' ')}
+  const now=new Date();const fix=q=>{let h=q.h;if(pm===true&&h<12)h+=12;else if(pm==null&&h<12&&h+12<24&&now.getHours()>h)h+=12;return Math.min(23,h)};
+  const s=pad(fix(T[0]))+':'+pad(Math.min(59,T[0].mi));let e;
+  if(T[1]){let h2=T[1].h;if(h2<12&&fix(T[0])>=12)h2+=12;e=pad(Math.min(23,h2))+':'+pad(Math.min(59,T[1].mi));if(e<=s)e=addMin(s,dur)}else e=addMin(s,Math.max(5,dur||60));
+  let act=rest.replace(/오전|오후|아침|저녁|새벽|밤|부터|까지|에서|~|-/g,' ').replace(/\s+/g,' ').trim().replace(/^(에|은|는)\s+/,'').replace(/\s*(일정|추가|넣어\s*줘|잡아\s*줘)$/,'').trim()||'일정';
+  return{s,e,act}};
+
+const NEW=['pladd','crit','dsc','rf','goal','fin','memo'];
+{const _wa=wearApply;wearApply=async function(o){if(!o||!NEW.includes(o.k))return _wa.apply(this,arguments);
+  const K=o.k,d=o.d||ymd(new Date(+o.st||Date.now()));const W=o.wid||o.id||('w'+o.st);let ok=false;
+  if(K==='goal'){try{const g=GOALS.list.find(x=>x.id===(o.gid||o.id));if(g){const a=goalAct(g);
+      if(a==='tap'){g.tc=g.tc||[];const n=+g.tn||1;g.wid=Array.isArray(g.wid)?g.wid:[];if(!g.wid.includes(W)&&g.tc.length<n){g.tc.push(d);g.wid.push(W);ok=true}}
+      else if(a==='done'&&!g.done){g.done=true;g.doneAt=d;ok=true}
+      if(ok){try{saveGoalsSoon()}catch(x){try{saveGoals()}catch(_){}}try{crqPaint()}catch(x){}try{wearSoon()}catch(x){}}}}catch(e){}return ok}
+  if(K==='memo'){try{if(String(o.t||'').trim()){await fmPutEntry('기타','',{id:W,c:+o.st||Date.now(),t:String(o.t).trim()+' ⌚'});ok=true}}catch(e){}return ok}
+  await wcEdit(d,x=>{
+    if(K==='pladd'){x.plan=x.plan||[];if(x.plan.some(b=>b.wid===W))return;const r=plSay(o.t);if(!r)return;let cat='';try{cat=(guessBlock(r.act)||{}).cat||''}catch(e){}
+      x.plan.push({id:uid(),s:r.s,e:r.e,act:r.act,cat:cat||((SET.cats||[])[0]||{}).name||'업무',who:'',src:'watch',wid:W});x.plan.sort((a,b)=>(a.s||'99')<(b.s||'99')?-1:1);ok=true}
+    else if(K==='crit'){x.crit=x.crit||{};const M=x.crit[o.a]=x.crit[o.a]||{};const v=+o.v;M[o.id]=v<0?-1:Math.max(0,Math.min(1,v));if(x.scUser)delete x.scUser[o.a];try{applyDraft(x)}catch(e){}ok=true}
+    else if(K==='dsc'){x.score=x.score||{};x.score[o.a]=Math.max(0,Math.min(10,+o.v||0));x.scUser=x.scUser||{};x.scUser[o.a]=1;ok=true}
+    else if(K==='rf'){const t=String(o.t||'').trim();if(!t)return;const f=o.f;
+      if(f==='better'||f==='mcDiff'){const L=String(x[f]||'').split('\n').map(s=>s.trim()).filter(Boolean);if(!L.includes(t)){L.push(t);x[f]=L.join('\n');ok=true}}
+      else if(f==='grat'||f==='great'){x[f]=Array.isArray(x[f])?x[f]:[];if(x[f].includes(t))return;const i=x[f].findIndex(s=>!String(s||'').trim());if(i>=0)x[f][i]=t;else x[f].push(t);ok=true}}
+    else if(K==='fin'){x.fin=x.fin||[];if(x.fin.some(f=>f.wid===W))return;const t=String(o.t||'').trim();if(!t)return;const S=D;try{D=x;if(quickAdd(t)){const f=x.fin[x.fin.length-1];if(f)f.wid=W;ok=true}}finally{D=S}}});
+  return ok}}
 })();
 </script>
 </body></html>
