@@ -4380,7 +4380,7 @@ jobs:
           `);
           // 워치용 성경 본문 (index.html의 bibgz → 책마다 JSON)
           try{const zlib=require('zlib');const H=fs.readFileSync(fs.existsSync('www/index.html')?'www/index.html':'index.html','utf8');
-            let g=H.match(/<script id="bibgz"[^>]*>([\s\S]*?)<\/script>/);if(!g){for(const p of ['www/bible-text.txt','bible-text.txt']){if(fs.existsSync(p)){g=[null,fs.readFileSync(p,'utf8')];break}}}const nm=H.match(/const BBN='([^']+)'\.split\(' '\)/);
+            let g=H.match(/<script id="bibgz"[^>]*>([\s\S]*?)<\/script>/);if(!g){for(const p of ['www/bible-text.txt','bible-text.txt']){if(fs.existsSync(p)){g=[null,fs.readFileSync(p,'utf8')];break}}}const RX=/BBN\s*=\s*['"]([^'"]+)['"]\.split/;let nm=H.match(RX);if(!nm&&fs.existsSync('index.html'))nm=fs.readFileSync('index.html','utf8').match(RX);console.log('워치 성경: 본문',!!g,'책 이름',!!nm);
             if(g&&nm){const B=JSON.parse(zlib.gunzipSync(Buffer.from(g[1].trim(),'base64')).toString('utf8'));const ad=wd+'/assets/bib';fs.mkdirSync(ad,{recursive:true});
               B.forEach((bk,i)=>fs.writeFileSync(ad+'/'+i+'.json',JSON.stringify(bk)));fs.writeFileSync(ad+'/names.txt',nm[1].split(' ').join('\n'));fs.writeFileSync(ad+'/cc.txt',B.map(b=>b.length).join(','));
               console.log('워치 성경 본문',B.length,'권')}else console.log('워치 성경 본문 없음(건너뜀)')}catch(e){console.log('워치 성경 본문 실패',e.message)}
