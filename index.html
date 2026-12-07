@@ -16304,7 +16304,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/587})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/588})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -20231,6 +20231,28 @@ const NEW=['pladd','crit','dsc','rf','goal','fin','memo','req'];
       else if(f==='grat'||f==='great'){x[f]=Array.isArray(x[f])?x[f]:[];if(x[f].includes(t))return;const i=x[f].findIndex(s=>!String(s||'').trim());if(i>=0)x[f][i]=t;else x[f].push(t);ok=true}}
     else if(K==='fin'){x.fin=x.fin||[];if(x.fin.some(f=>f.wid===W))return;const t=String(o.t||'').trim();if(!t)return;const S=D;try{D=x;if(quickAdd(t)){const f=x.fin[x.fin.length-1];if(f)f.wid=W;ok=true}}finally{D=S}}});
   return ok}}
+})();
+</script>
+<script id="wear4-js">
+/* v588: 워치 웨이트 기록 — 부위·종목 목록·지난 기록을 워치로, 워치에서 적은 세트를 오늘 운동 기록에 */
+(function(){
+if(typeof wearConf!=='function'||typeof wearApply!=='function'||typeof wkParts!=='function'||typeof wkPR!=='function')return;
+{const _wc=wearConf;wearConf=function(){const c=_wc.apply(this,arguments);try{
+  const P=wkPR(),used={};Object.entries(P.last).forEach(([k,v])=>used[k]=v.d);
+  const parts=Object.keys(WK_PART).map(p=>{const L=wkParts(p).slice();L.sort((a,b)=>(used[b]||'').localeCompare(used[a]||''));return[p,L.slice(0,16)]});
+  const last={};Object.entries(P.last).forEach(([k,v])=>{const s=v.x.sets||[];const t=s[s.length-1]||{};last[k]=[+t.w||0,+t.r||0,s.length,v.d]});
+  const best={};Object.entries(P.best).forEach(([k,b])=>best[k]=[b.w,b.r]);
+  const o=(D&&D.date===today())?D:null;
+  c.wk={parts,last,best,today:o?wkList(o).filter(x=>x.t==='weight').map(x=>[x.name,(x.sets||[]).map(s=>(+s.w||0)+'×'+(+s.r||0)).join(' · ')]):[]};
+}catch(e){console.warn('wear4',e)}return c}}
+{const _wa=wearApply;wearApply=async function(o){if(!o||(o.k!=='wkset'&&o.k!=='wkdel'))return _wa.apply(this,arguments);
+  const d=o.d||ymd(new Date(+o.st||Date.now()));const W=o.wid||o.id||('w'+o.st);let ok=false;
+  await wcEdit(d,x=>{x.wk=Array.isArray(x.wk)?x.wk:[];let e=x.wk.find(y=>y.weid===o.eid);
+    if(o.k==='wkset'){
+      if(!e){const n=String(o.name||'').trim();if(!n)return;e={id:uid(),t:'weight',part:o.part||'',name:n,sets:[],weid:o.eid,src:'watch'};x.wk.push(e)}
+      e.wids=Array.isArray(e.wids)?e.wids:[];if(e.wids.includes(W))return;e.sets.push({w:+o.w||0,r:+o.r||0});e.wids.push(W);ok=true}
+    else if(e){e.dels=Array.isArray(e.dels)?e.dels:[];if(e.dels.includes(W))return;e.dels.push(W);e.sets.pop();if(!e.sets.length)x.wk.splice(x.wk.indexOf(e),1);ok=true}});
+  if(ok){try{XPC.k=''}catch(e){}}return ok}}
 })();
 </script>
 </body></html>
