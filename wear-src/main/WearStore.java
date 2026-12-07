@@ -1,0 +1,96 @@
+package __PKG__;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.net.Uri;
+import com.google.android.gms.wearable.DataItem;
+import com.google.android.gms.wearable.DataItemBuffer;
+import com.google.android.gms.wearable.DataMap;
+import com.google.android.gms.wearable.DataMapItem;
+import com.google.android.gms.wearable.PutDataMapRequest;
+import com.google.android.gms.wearable.Wearable;
+import org.json.JSONObject;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
+public class WearStore {
+    static long lastT = 0;
+
+    static SharedPreferences p(Context c) { return c.getSharedPreferences("gjw", Context.MODE_PRIVATE); }
+
+    static JSONObject conf(Context c) {
+        try { return new JSONObject(p(c).getString("conf", "{}")); } catch (Exception e) { return new JSONObject(); }
+    }
+
+    static void saveConf(Context c, String s) {
+        if (s.equals(p(c).getString("conf", ""))) return;
+        p(c).edit().putString("conf", s).putLong("confAt", System.currentTimeMillis()).apply();
+        try { JSONObject l = loc(c); if (l.has("pla")) { l.remove("pla"); saveLoc(c, l); } } catch (Exception e) { /* 무시 */ }
+        WearTile.refresh(c);
+        WearBridge.toBible(c, null);
+    }
+
+    static void send(Context c, JSONObject o) {
+        try {
+            long t = Math.max(System.currentTimeMillis(), lastT + 1);
+            lastT = t;
+            o.put("wid", "w" + t);
+            if (!o.has("id")) o.put("id", "w" + t);
+            PutDataMapRequest r = PutDataMapRequest.create("/gj/log/" + t);
+            r.getDataMap().putString("json", o.toString());
+            r.getDataMap().putLong("t", t);
+            Wearable.getDataClient(c).putDataItem(r.asPutDataRequest().setUrgent());
+            SharedPreferences sp = p(c);
+            sp.edit().putInt("sent", sp.getInt("sent", 0) + 1).putLong("lastSent", t).apply();
+        } catch (Exception e) {
+            // 휴대폰과 연결되면 데이터 레이어가 나중에 보냅니다
+        }
+    }
+
+    static void pull(Context c, Runnable done) {
+        try {
+            Wearable.getDataClient(c).getDataItems(Uri.parse("wear://*/gj/conf")).addOnCompleteListener(task -> {
+                try {
+                    if (task.isSuccessful()) {
+                        DataItemBuffer b = task.getResult();
+                        long best = -1;
+                        String js = null;
+                        for (DataItem it : b) {
+                            DataMap m = DataMapItem.fromDataItem(it).getDataMap();
+                            long t = m.getLong("t", 0L);
+                            if (t > best) { best = t; js = m.getString("json"); }
+                        }
+                        b.release();
+                        if (js != null) saveConf(c, js);
+                    }
+                } catch (Exception e) {
+                    // 무시
+                }
+                if (done != null) done.run();
+            });
+        } catch (Exception e) {
+            if (done != null) done.run();
+        }
+    }
+
+    static String today() { return new SimpleDateFormat("yyyy-MM-dd", Locale.KOREA).format(new Date()); }
+
+    /* 워치에서 바꾼 오늘 상태(휴대폰이 다시 보내 주기 전까지 화면에 반영) */
+    static JSONObject loc(Context c) {
+        try { return new JSONObject(p(c).getString("loc_" + today(), "{}")); } catch (Exception e) { return new JSONObject(); }
+    }
+
+    static JSONObject locSub(JSONObject l, String k) {
+        JSONObject o = l.optJSONObject(k);
+        if (o == null) { o = new JSONObject(); try { l.put(k, o); } catch (Exception e) { /* 무시 */ } }
+        return o;
+    }
+
+    static void saveLoc(Context c, JSONObject l) { p(c).edit().putString("loc_" + today(), l.toString()).apply(); }
+
+    static void log(Context c, String k, JSONObject o) {
+        try { o.put("k", k); o.put("d", today()); o.put("st", System.currentTimeMillis()); } catch (Exception e) { /* 무시 */ }
+        send(c, o);
+    }
+}
