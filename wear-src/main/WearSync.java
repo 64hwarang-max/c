@@ -13,7 +13,7 @@ public class WearSync extends WearableListenerService {
             if (e.getType() != DataEvent.TYPE_CHANGED) continue;
             DataItem it = e.getDataItem();
             if (!"/gj/conf".equals(it.getUri().getPath())) continue;
-            String js = DataMapItem.fromDataItem(it).getDataMap().getString("json");
+            String js = WearStore.readConf(this, DataMapItem.fromDataItem(it).getDataMap());
             if (js != null) WearStore.saveConf(this, js);
         }
     }

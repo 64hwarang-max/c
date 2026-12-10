@@ -6272,7 +6272,7 @@ async function gdSend(obj){const G=gdS();if(!/^https:\/\/script\.google\.com\/ma
   let r;try{r=await httpPostText(G.url,JSON.stringify({key:G.key,...obj}))}catch(e){throw new Error('드라이브에 연결하지 못했습니다. 인터넷을 확인하십시오.'+(IS_NATIVE?'':' (claude.ai 웹 화면은 외부 연결이 막혀 있을 수 있습니다)'))}
   const d=r.data;if(d&&d.ok)return d;if(d&&d.err)throw new Error(d.err);
   throw new Error(typeof d==='string'&&/<html/i.test(d)?'웹 앱 배포 설정을 확인하십시오 (실행: 나, 액세스: 모든 사용자).':'응답을 읽지 못했습니다 ('+r.status+').')}
-async function gdUpload(){const G=gdS();const b=await collectBackup(SET.bkPhotos!==false);if(b.empty)throw new Error('저장된 기록이 없어 올리지 않았습니다(기존 백업 보호)');const d=await gdSend({name:`${APPN}_자동백업_${stamp()}.txt`,data:b.txt,keep:+G.keep||20});
+async function gdUpload(){const G=gdS();const b=await collectBackup(SET.bkPhotos!==false);if(b.empty)throw new Error('저장된 기록이 없어 올리지 않았습니다(기존 백업 보호)');const z=await gjZipText(b.txt);const d=await gdSend({name:`${APPN}_자동백업_${stamp()}.txt`,data:z,keep:+G.keep||20});
   G.last=today();G.msg=`${md(today())} 올림 · 드라이브 ‘${d.folder||APPN+' 백업'}’ 폴더에 ${d.count||1}개 보관`;SET.lastCloud=today();await saveSet().catch(()=>{});return G.msg}
 function gdDue(){const G=gdS();if(!G.url||G.iv==='off')return false;return daysSince(G.last)>=(G.iv==='week'?7:1)}
 async function gdAuto(){if(!gdDue())return;{const G=gdS();if(G.failAt&&Date.now()-G.failAt<6*36e5)return}/* v589: 실패하면 6시간 동안 다시 시도하지 않음(앱 열 때마다 큰 백업을 만들어 버벅이지 않게) */try{const m=await gdUpload();gdS().failAt=0;toast('☁️ 구글 드라이브 자동 백업 · '+m)}catch(e){const G=gdS();G.failAt=Date.now();G.msg='❌ '+(e.message||e);saveSet().catch(()=>{});toast('☁️ 드라이브 자동 백업 실패: '+(e.message||e))}}
@@ -8139,7 +8139,7 @@ document.addEventListener('touchend',async e=>{
 window.addEventListener('pagehide',flush);setTimeout(()=>{try{colWatch()}catch(e){}},1200);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){lockHid=Date.now();flush();if(IS_NATIVE)updateWidget()}else{setTimeout(()=>{try{shAuto()}catch(e){}},1500);if(lockHid&&Date.now()-lockHid>60000)showLock();if(lockHid&&Date.now()-lockHid>20000)sySoon(1500)}});
 $('#gsearch').onclick=openSearch;$('#ghelp').onclick=openHelp;$('#gai').onclick=openAI;$('#gfav').onclick=openFav;
-(async()=>{showLock();await initStore();try{shWrapStore()}catch(e){}await Promise.all([loadSet(),loadGoals(),loadPeople(),loadNotes(),initCaps(),loadBudget(),loadAssets(),loadTasks(),loadProj(),loadStuff(),loadBooks(),loadGem(),loadAi(),loadOd()]);await loadTrash().catch(()=>{});syncAreas();syncJT();syncCats();rtRestore();fcRestore();migratePersonNotes().catch(()=>{});await migrateChecks();setGroupColor('day');initNative();try{uiInit()}catch(e){console.error(e)}try{pwaInit()}catch(e){}try{smsInit()}catch(e){}try{if(!SET.tl24m){SET.tl24m=1;if((SET.tlS??4)===4&&(SET.tlE??24)===24){SET.tlS=0;SET.tlE=24}saveSet().catch(()=>{})}}catch(e){}try{repInit()}catch(e){}try{wcInit()}catch(e){console.error(e)}setTimeout(()=>{gdAuto()},9000);setTimeout(()=>{odAuto()},15000);setTimeout(()=>{if((gdS().url&&gdS().iv!=='off')||(OD.rt&&OD.iv!=='off'))return;const d=cloudDue();if(d&&SET.cloudNag!==today()){SET.cloudNag=today();saveSet().catch(()=>{});toast(`☁️ 드라이브 백업${d>=9999?'을 아직 하지 않았습니다':`한 지 ${d}일 지났습니다`} · ⚙️ 설정·백업에서 한 번 눌러 두십시오.`)}},6000);try{await draftRecover()}catch(e){console.warn('draft',e)}await openDay(cur);try{svLog({t:new Date().toTimeString().slice(0,8),d:D.date,ev:'boot',time:D.time.length,plan:D.plan.length,idb:!!(store&&store.base),ver:(typeof APPV!=='undefined'?APPV:'')})}catch(e){}try{scrRestore()}catch(e){}widgetSoon();liveInit();try{applyNavMap();applyNavOrd();segOrdAll()}catch(e){}setTimeout(()=>autoBackup(false),2500);setTimeout(()=>syncNow(false),3500);setInterval(()=>{if(document.visibilityState==='visible')syncNow(false)},300000)})();
+(async()=>{showLock();await initStore();try{shWrapStore()}catch(e){}await Promise.all([loadSet(),loadGoals(),loadPeople(),loadNotes(),initCaps(),loadBudget(),loadAssets(),loadTasks(),loadProj(),loadStuff(),loadBooks(),loadGem(),loadAi(),loadOd()]);await loadTrash().catch(()=>{});syncAreas();syncJT();syncCats();rtRestore();fcRestore();migratePersonNotes().catch(()=>{});await migrateChecks();setGroupColor('day');initNative();try{uiInit()}catch(e){console.error(e)}try{pwaInit()}catch(e){}try{smsInit()}catch(e){}try{if(!SET.tl24m){SET.tl24m=1;if((SET.tlS??4)===4&&(SET.tlE??24)===24){SET.tlS=0;SET.tlE=24}saveSet().catch(()=>{})}}catch(e){}try{repInit()}catch(e){}try{wcInit()}catch(e){console.error(e)}(window.whenIdle||(f=>setTimeout(f,9000)))(()=>gdAuto(),20000);(window.whenIdle||(f=>setTimeout(f,15000)))(()=>odAuto(),25000);setTimeout(()=>{if((gdS().url&&gdS().iv!=='off')||(OD.rt&&OD.iv!=='off'))return;const d=cloudDue();if(d&&SET.cloudNag!==today()){SET.cloudNag=today();saveSet().catch(()=>{});toast(`☁️ 드라이브 백업${d>=9999?'을 아직 하지 않았습니다':`한 지 ${d}일 지났습니다`} · ⚙️ 설정·백업에서 한 번 눌러 두십시오.`)}},6000);try{await draftRecover()}catch(e){console.warn('draft',e)}await openDay(cur);try{svLog({t:new Date().toTimeString().slice(0,8),d:D.date,ev:'boot',time:D.time.length,plan:D.plan.length,idb:!!(store&&store.base),ver:(typeof APPV!=='undefined'?APPV:'')})}catch(e){}try{scrRestore()}catch(e){}widgetSoon();liveInit();try{applyNavMap();applyNavOrd();segOrdAll()}catch(e){}(window.whenIdle||(f=>setTimeout(f,2500)))(()=>autoBackup(false),10000);setTimeout(()=>syncNow(false),3500);setInterval(()=>{if(document.visibilityState==='visible')syncNow(false)},300000)})();
 
 
 /* ---------- v2.21 화면 편의: 글자 크기·테마·안내 접기·빠른 입력 버튼·오늘 바로가기 줄 ---------- */
@@ -8320,8 +8320,8 @@ function wearConf(){const T=today();const o=(D&&D.date===T)?D:null;
   return{v:1,app:'성장일지',date:T,routines:(SET.routines||[]).filter(r=>(r.items||[]).some(x=>(x.name||'').trim())).map(r=>({id:r.id,name:r.name||'루틴',items:r.items.filter(x=>(x.name||'').trim()).map(x=>({n:x.name,m:Math.max(1,+x.min||1)}))})),
     focus:[...new Set([15,25,+SET.fcMin||25,45,60])].sort((a,b)=>a-b).slice(0,5),
     plan:o?(o.plan||[]).filter(b=>b.s&&b.e).map(b=>({s:b.s,e:b.e,act:b.act||b.cat||'계획'})).sort((a,b)=>a.s<b.s?-1:1):[]}}
-let wearSig='',wearT=null,wearInfo='';
-async function wearPush(force){const B=WL();if(!B)return false;const c=wearConf();const sig=JSON.stringify(c);if(!force&&sig===wearSig)return true;try{await B.push({json:sig});wearSig=sig;wearInfo='보냄 '+hhmm(new Date());return true}catch(e){wearInfo='보내지 못함';return false}}
+let wearSig='',wearT=null,wearInfo=(()=>{try{return localStorage.getItem('gjWearInfo')||''}catch(e){return''}})();
+async function wearPush(force){const B=WL();if(!B)return false;const c=wearConf();const sig=JSON.stringify(c);if(!force&&sig===wearSig)return true;const md2=()=>{const d=new Date();return(d.getMonth()+1)+'/'+d.getDate()+' '+hhmm(d)};const keep=()=>{try{localStorage.setItem('gjWearInfo',wearInfo)}catch(e){}};try{const r=await B.push({json:sig});wearSig=sig;const kb=n=>Math.max(1,Math.round(n/1024))+'KB';wearInfo=`보냄 ${md2()} · ${kb((r&&r.bytes)||sig.length)}${r&&r.zip?' → 압축 '+kb(r.sent):''}`;keep();return true}catch(e){wearInfo=`보내지 못함 ${md2()} · ${String((e&&e.message)||e).replace(/^워치로 보내지 못했습니다:?\s*/,'')||'이유 모름'}`;keep();return false}}
 const wearSoon=()=>{if(!WL())return;clearTimeout(wearT);wearT=setTimeout(()=>wearPush(false),4000)};
 async function wearApply(o){if(!o||!o.k||!o.st)return false;const d=ymd(new Date(+o.st));let added=false;
   await wcEdit(d,x=>{x.routines=x.routines||[];x.time=x.time||[];
@@ -8344,8 +8344,8 @@ function wearCardHTML(){const B=WL();let h=`<h3 style="margin-top:14px">⌚ 워�
     <li>휴대폰의 ADB 설치 앱(예: Bugjaeger)이나 PC의 adb로 워치에 연결해 설치합니다. PC라면 <code>adb connect 워치IP:포트</code> 다음 <code>adb install -r wear-debug.apk</code>.</li>
     <li>워치 앱 목록에서 이 앱을 열고, 휴대폰 앱을 한 번 열면 루틴이 워치로 들어갑니다.</li></ol></details>`}
 function bindWearCard(C){const B=WL();if(!B)return;const st=C.querySelector('#wearst');
-  if(st&&B.nodes)B.nodes().then(r=>{const n=(r&&r.nodes)||[];st.textContent=n.length?`연결된 워치: ${n.join(', ')}${wearInfo?' · '+wearInfo:''}`:'지금 연결된 워치가 없습니다 (워치를 블루투스로 연결하고 워치 앱을 한 번 여십시오).'}).catch(()=>{st.textContent='워치 연결 상태를 읽지 못했습니다.'});
-  const p=C.querySelector('#wearpush');if(p)p.onclick=async()=>{const ok=await wearPush(true);toast(ok?'⌚ 루틴·오늘 계획을 워치로 보냈습니다.':'⌚ 워치로 보내지 못했습니다. 워치 연결과 워치 앱 설치를 확인하십시오.');renderWatchCard()};
+  if(st&&B.nodes)B.nodes().then(r=>{const n=(r&&r.nodes)||[];st.textContent=(n.length?`연결된 워치: ${n.join(', ')}`:'지금 연결된 워치가 없습니다 (워치를 블루투스로 연결하고 워치 앱을 한 번 여십시오).')+(wearInfo?' · 마지막 '+wearInfo:'')}).catch(()=>{st.textContent='워치 연결 상태를 읽지 못했습니다.'});
+  const p=C.querySelector('#wearpush');if(p)p.onclick=async()=>{const ok=await wearPush(true);toast('⌚ '+(wearInfo||(ok?'보냈습니다':'보내지 못했습니다')));renderWatchCard()};
   const d=C.querySelector('#weardrain');if(d)d.onclick=()=>wearDrain(true)}
 function wearInit(){if(!IS_NATIVE||!WL())return;const B=WL();
   schedule=HK.w('schedule','2:wearSoon',schedule,_sc=>function(){const r=_sc.apply(this,arguments);try{wearSoon()}catch(e){}return r});
@@ -16305,7 +16305,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/589})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/590})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -20192,7 +20192,7 @@ function goalAct(g){if(typeof gMT==='function'&&gMT(g))return'';const k=g.kind||
   try{c.wg=wearGoalsW().slice(0,8).map(g=>({id:g.id,t:g.title,lab:(window.gLab?gLab(g):(g.done?'달성':'')),a:goalAct(g),done:!!g.done}))}catch(e){}
   try{if(c.eo&&Array.isArray(c.eo.days)){if(BIB){c.eo.days.slice(0,2).forEach(d=>{const t=bibTx(d.p);if(t)d.tx=t})}else if(!bibAsk&&typeof bbLoad==='function'){bibAsk=true;bbLoad().then(()=>{try{wearPush(true)}catch(e){}}).catch(()=>{})}}}catch(e){}
   try{const sz=()=>new TextEncoder().encode(JSON.stringify(c)).length,D2=c.eo&&c.eo.days;
-    if(D2&&sz()>90000)D2.slice(1).forEach(d=>delete d.tx);if(D2&&sz()>90000)D2.forEach(d=>delete d.tx);if(sz()>90000)delete c.gap}catch(e){}
+    if(D2&&sz()>400000)D2.slice(1).forEach(d=>delete d.tx);if(D2&&sz()>400000)D2.forEach(d=>delete d.tx);if(sz()>400000)delete c.gap}catch(e){}
 }catch(e){console.warn('wear3',e)}return c}}
 
 /* 말로 한 일정: "오후 3시 회의 1시간", "14:30 보고", "3시부터 5시까지 정비" */
@@ -20255,6 +20255,15 @@ if(typeof wearConf!=='function'||typeof wearApply!=='function'||typeof wkParts!=
     else if(e){e.dels=Array.isArray(e.dels)?e.dels:[];if(e.dels.includes(W))return;e.dels.push(W);e.sets.pop();if(!e.sets.length)x.wk.splice(x.wk.indexOf(e),1);ok=true}});
   if(ok){try{XPC.k=''}catch(e){}}return ok}}
 })();
+</script>
+<script id="bkidle-js">
+/* v590: 백업은 손을 떼고 있을 때만 · 드라이브 백업은 압축해서 올림(복원할 때 자동으로 풂) */
+window.gjIdle=(()=>{let last=Date.now();const bump=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart','touchmove'].forEach(e=>addEventListener(e,bump,{passive:true,capture:true}));return ms=>Date.now()-last>=ms})();
+window.whenIdle=function(fn,quiet){const t=setInterval(()=>{if(document.hidden)return;if(gjIdle(quiet||15000)){clearInterval(t);try{fn()}catch(e){}}},4000)};
+async function gjZipText(t){try{if(typeof CompressionStream!=='function')return t;const b=await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream('gzip'))).blob();const u=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});return'GJZ1:'+u.slice(u.indexOf(',')+1)}catch(e){return t}}
+async function gjUnzipText(b64){const b=await (await fetch('data:application/octet-stream;base64,'+b64)).blob();return await new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).text()}
+{const _it=importText;importText=async function(txt){if(typeof txt==='string'){const t=txt.trimStart();if(t.startsWith('GJZ1:')){try{txt=await gjUnzipText(t.slice(5).trim())}catch(e){toast('압축 백업을 풀지 못했습니다: '+(e.message||e));return}}}return _it.apply(this,[txt,...[].slice.call(arguments,1)])}}
+{const _lb=liveBackup;liveBackup=function(){if(document.visibilityState==='visible'&&!gjIdle(20000))return;return _lb.apply(this,arguments)}}
 </script>
 </body></html>
 

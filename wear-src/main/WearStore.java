@@ -24,6 +24,7 @@ public class WearStore {
     }
 
     static void saveConf(Context c, String s) {
+        p(c).edit().putLong("confSeen", System.currentTimeMillis()).putInt("confLen", s.length()).apply();
         if (s.equals(p(c).getString("conf", ""))) return;
         p(c).edit().putString("conf", s).putLong("confAt", System.currentTimeMillis()).apply();
         try { JSONObject l = loc(c); if (l.has("pla")) { l.remove("pla"); saveLoc(c, l); } } catch (Exception e) { /* 무시 */ }
@@ -55,22 +56,53 @@ public class WearStore {
                     if (task.isSuccessful()) {
                         DataItemBuffer b = task.getResult();
                         long best = -1;
-                        String js = null;
+                        DataMap bm = null;
                         for (DataItem it : b) {
                             DataMap m = DataMapItem.fromDataItem(it).getDataMap();
                             long t = m.getLong("t", 0L);
-                            if (t > best) { best = t; js = m.getString("json"); }
+                            if (t > best) { best = t; bm = m; }
                         }
                         b.release();
-                        if (js != null) saveConf(c, js);
-                    }
+                        final DataMap fm = bm;
+                        if (fm != null) {
+                            /* 첨부(압축) 자료는 화면 스레드에서 못 읽어서 따로 */
+                            new Thread(() -> {
+                                String js = readConf(c, fm);
+                                if (js != null) saveConf(c, js);
+                                if (done != null) done.run();
+                            }).start();
+                            return;
+                        }
+                    } else p(c).edit().putString("pullErr", task.getException() == null ? "?" : String.valueOf(task.getException().getMessage())).apply();
                 } catch (Exception e) {
-                    // 무시
+                    p(c).edit().putString("pullErr", String.valueOf(e.getMessage())).apply();
                 }
                 if (done != null) done.run();
             });
         } catch (Exception e) {
             if (done != null) done.run();
+        }
+    }
+
+    /* 휴대폰이 보낸 자료 읽기: 글자 그대로 또는 압축 첨부 */
+    static String readConf(Context c, DataMap m) {
+        try {
+            String js = m.getString("json");
+            if (js != null) return js;
+            com.google.android.gms.wearable.Asset a = m.getAsset("jz");
+            if (a == null) return null;
+            java.io.InputStream in = com.google.android.gms.tasks.Tasks.await(Wearable.getDataClient(c).getFdForAsset(a)).getInputStream();
+            java.util.zip.GZIPInputStream gz = new java.util.zip.GZIPInputStream(in);
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[16384];
+            int n;
+            while ((n = gz.read(buf)) > 0) bo.write(buf, 0, n);
+            gz.close();
+            p(c).edit().remove("pullErr").apply();
+            return new String(bo.toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            p(c).edit().putString("pullErr", "압축 자료 읽기 실패: " + e.getMessage()).apply();
+            return null;
         }
     }
 

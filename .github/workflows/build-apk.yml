@@ -5264,3 +5264,24 @@ jobs:
           name: growth-journal-wearbible-apk
           path: android/wearbible/build/outputs/apk/debug/wearbible-debug.apk
           if-no-files-found: warn
+      - name: 기본판 APK 만들기 (Play 프로텍트가 막는 권한 빼기 · 문자 읽기·통화 기록·접근성 없음)
+        if: success()
+        continue-on-error: true
+        run: |
+          cat > basic.js <<'BASIC'
+          const fs=require('fs');const mp='android/app/src/main/AndroidManifest.xml';let x=fs.readFileSync(mp,'utf8');const n0=x.length;
+          for(const p of ['READ_SMS','RECEIVE_SMS','READ_CALL_LOG'])x=x.replace(new RegExp('\\s*<uses-permission[^>]*android\\.permission\\.'+p+'"[^>]*/>','g'),'');
+          x=x.replace(/\s*<service\b[^>]*android\.permission\.(BIND_ACCESSIBILITY_SERVICE|BIND_NOTIFICATION_LISTENER_SERVICE)[^>]*>[\s\S]*?<\/service>/g,'');
+          fs.writeFileSync(mp,x);console.log('기본판 매니페스트',n0,'→',x.length);
+          BASIC
+          node basic.js
+          (cd android && ./gradlew :app:assembleDebug --console=plain) 2>&1 | tail -4
+          cp android/app/build/outputs/apk/debug/app-debug.apk app-basic.apk
+          AAPT=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)aapt
+          if $AAPT dump badging app-basic.apk | grep -iE "READ_SMS|RECEIVE_SMS|READ_CALL_LOG|BIND_ACCESSIBILITY"; then echo "::warning::기본판에 아직 민감 권한이 남아 있습니다"; else R="✅ 기본판: 문자 읽기·통화 기록·접근성 권한 없음"; echo "$R"; echo "$R" >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: 기본판 APK 올리기
+        uses: actions/upload-artifact@v4
+        with:
+          name: growth-journal-apk-basic
+          path: app-basic.apk
+          if-no-files-found: warn

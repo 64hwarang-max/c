@@ -280,7 +280,10 @@ public class WearMain extends Activity {
         l.addView(WearUi.btn(this, WearSound.N[WearSound.cur(this)] + " ›", 0xFF0E5A6B, () -> go("snd")));
         long at = WearStore.p(this).getLong("confAt", 0L);
         int sent = WearStore.p(this).getInt("sent", 0);
-        l.addView(WearUi.tv(this, (at > 0 ? "휴대폰에서 받음 " + new SimpleDateFormat("M/d HH:mm", Locale.KOREA).format(new Date(at)) : "아직 휴대폰과 연결 전") + " · 보낸 기록 " + sent + "건", 10, 0xFF7F8AA0, false));
+        long seen = WearStore.p(this).getLong("confSeen", 0L);
+        String perr = WearStore.p(this).getString("pullErr", "");
+        SimpleDateFormat hf = new SimpleDateFormat("M/d HH:mm", Locale.KOREA);
+        l.addView(WearUi.tv(this, (at > 0 ? "휴대폰 자료 " + c.optString("date") + " · 바뀜 " + hf.format(new Date(at)) + (seen > 0 ? " · 확인 " + hf.format(new Date(seen)) : "") + " · " + (WearStore.p(this).getInt("confLen", 0) / 1024) + "KB" : "아직 휴대폰과 연결 전") + " · 보낸 기록 " + sent + "건" + (perr.length() > 0 ? "\n⚠️ " + perr : ""), 10, 0xFF7F8AA0, false));
         l.addView(WearUi.tv(this, "휴대폰 없이 해도 기록은 연결되면 넘어갑니다.", 10, 0xFF7F8AA0, false));
     }
 

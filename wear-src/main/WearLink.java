@@ -54,11 +54,27 @@ public class WearLink extends Plugin {
     public void push(PluginCall call) {
         try {
             String js = call.getString("json", "{}");
+            byte[] raw = js.getBytes(java.nio.charset.StandardCharsets.UTF_8);
             PutDataMapRequest r = PutDataMapRequest.create("/gj/conf");
-            r.getDataMap().putString("json", js);
+            /* 워치 자료 한 칸은 100KB까지라, 큰 자료는 압축해 첨부 파일로 보냄 */
+            final boolean big = raw.length > 60000;
+            int sz = raw.length;
+            if (big) {
+                java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                java.util.zip.GZIPOutputStream gz = new java.util.zip.GZIPOutputStream(bo);
+                gz.write(raw); gz.close();
+                byte[] z = bo.toByteArray();
+                sz = z.length;
+                r.getDataMap().putAsset("jz", com.google.android.gms.wearable.Asset.createFromBytes(z));
+            } else r.getDataMap().putString("json", js);
             r.getDataMap().putLong("t", System.currentTimeMillis());
+            final int bytes = raw.length, sent = sz;
             Wearable.getDataClient(getContext()).putDataItem(r.asPutDataRequest().setUrgent()).addOnCompleteListener(t -> {
-                if (t.isSuccessful()) call.resolve(); else call.reject("워치로 보내지 못했습니다");
+                if (t.isSuccessful()) {
+                    JSObject o = new JSObject();
+                    o.put("bytes", bytes); o.put("sent", sent); o.put("zip", big);
+                    call.resolve(o);
+                } else call.reject("워치로 보내지 못했습니다: " + (t.getException() == null ? "알 수 없음" : t.getException().getMessage()));
             });
         } catch (Exception e) {
             call.reject("워치로 보내지 못했습니다: " + e.getMessage());
