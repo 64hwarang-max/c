@@ -16305,7 +16305,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/590})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/591})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -19299,7 +19299,7 @@ function jtToday(id){return[...NOTES.values()].find(n=>n.jt===id&&n.date===D.dat
 const BL={fin:'💰 오늘 쓴 돈',rel:'🤝 만남 기록',body:'🍽 식사·수면',spirit:'🙏 기도·예배',work:'💼 한 일·내일',grow:'📚 공부·배운 것',home:'🏠 가정 기록',mind:'💗 감사·생각',habit:'✅ 습관',life:'😴 수면'};
 const TAGN={spirit:[['qt','📖 큐티','큐티'],['nur','🌱 양육','양육']]};
 function jOpts(k){const o=[];if(k==='body')o.push(['ex','🏋️ 운동']);
-  if(BL[k]){let h='';if(k==='fin')h='x';else try{h=boardRaw(k)}catch(e){}if(h&&(k==='fin'||h.replace(/<[^>]+>/g,'').trim().length>2))o.push(['b',BL[k]])}
+  if(BL[k]){let h='';if(k==='fin')h='x';else try{h=(window.boardRawC||boardRaw)(k)}catch(e){}if(h&&(k==='fin'||h.replace(/<[^>]+>/g,'').trim().length>2))o.push(['b',BL[k]])}
   (TAGN[k]||[]).forEach(([id,l])=>o.push([id,l]));
   Object.entries(JT||{}).filter(([id,j])=>(j.area||'')===k&&id!=='ex').forEach(([id,j])=>o.push(['jt:'+id,`${j.e||'📝'} ${String(j.n).replace(/일지/g,'기록')}`]));
   o.push(['n','📝 노트']);return o}
@@ -19600,7 +19600,7 @@ function rng(m){const T=today();if(m==='m'){const a0=A0X||((typeof WKC!=='undefi
 function days(a,b){const L=[];const T=today();for(let d=a;d<=b&&d<=T;d=addD(d,1))L.push(d);return L}
 function dayStat(L){const sc=[],cr=[];let rec=0;L.forEach(d=>{const o=dayO(d);if(!o)return;let any=false;try{any=hasAny(o)}catch(e){}const s=scoreOf(o);if(s!=null){sc.push(s);any=true}
     const rs=[];SCORE.forEach(([k])=>{try{const e=crEval(o,k);if(e&&!e.na)rs.push(e.raw)}catch(_){}});if(rs.length&&rs.some(v=>v>0)){cr.push(rs.reduce((x,y)=>x+y,0)/rs.length);any=true}if(any)rec++});
-  const av=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*(a===cr?100:1)):null;return{sc:av(sc),cr:av(cr),rec}}
+  const av=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*(a===cr?100:1)):null;return{sc:av(sc),cr:av(cr),rec,scn:sc.length,crn:cr.length}}
 function timeStat(L){const P={},A={};const w=SET.w168||{};const AR=c=>typeof w168Ar==='function'?w168Ar(c):(catArea(c)||'');Object.entries(w).forEach(([c,h])=>{const k=AR(c);P[k]=(P[k]||0)+(+h||0)*L.length/7});
   L.forEach(d=>{const o=dayO(d);if(!o)return;(o.time||[]).forEach(t=>{if(!t||!t.cat)return;const k=t.area||AR(t.cat);A[k]=(A[k]||0)+mins(t.s,t.e)/60})});
   const R=SCORE.map(([k,l])=>({k,l,p:P[k]||0,a:A[k]||0})).filter(x=>x.p||x.a);const sp=R.reduce((s,x)=>s+x.p,0);if(!sp)return null;
@@ -19617,7 +19617,7 @@ function achHTML(mo,noSw){let m=mo||lsG();if(m!=='w'&&m!=='m')m=(typeof WKC!=='u
   const rows=G.map((g,i)=>{const p=ps[i];const[s,c,t]=vd(p);const car=p<1&&end?(NG.includes(g.title)?`<span class="achn">${R.nlab}에 있음</span>`:`<button type="button" class="crqc" data-glcarry="${g.id}|${R.nper}">↪ ${R.nlab}로</button>`):'';const ok=p<1?(typeof gCtl==='function'?gCtl(g,1):(g.kind!=='auto'?`<button type="button" class="crqc" data-achok="${g.id}">✓ 이룸</button>`:'')):'';
     return`<div class="achg"><span class="achv ${end?c:''}">${end?s:Math.round(p*100)+'%'}</span><span class="achgt">${g.key?'⭐ ':''}${esc(g.title)}${end?` <small>${Math.round(p*100)}% · ${t}</small>`:''}</span>${ok}${car}</div>`}).join('');
   return`<div class="achc"><div class="achh"><b>🏆 ${m==='m'?'이번 달':'이번 주'} 성취</b><small>${R.lab}${end?' · 결산':` · ${L.length}일째`}</small>${noSw?'':`<span class="achsw"><button type="button" data-achm="w" class="${m==='w'?'on':''}">주</button><button type="button" data-achm="m" class="${m==='m'?'on':''}">월</button></span>`}</div>
-   <div class="achk"><div><b>${G.length?`${dn}/${G.length}`:'—'}</b><small>목표 달성${ga!=null?` · 평균 ${ga}%`:''}</small></div><div><b>${ts?ts.pct+'%':'—'}</b><small>시간 배분대로</small></div><div><b>${ds.cr??'—'}${ds.cr!=null?'%':''}</b><small>챙길 것${dl(ds.cr,pd.cr)}</small></div><div><b>${ds.sc??'—'}</b><small>평균 점수${dl(ds.sc,pd.sc)}</small></div></div>
+   <div class="achk"><div><b>${G.length?`${dn}/${G.length}`:'—'}</b><small>목표 달성${ga!=null?` · 평균 ${ga}%`:''}</small></div><div><b>${ts?ts.pct+'%':'—'}</b><small>시간 배분대로</small></div><div><b>${ds.cr??'—'}${ds.cr!=null?'%':''}</b><small>챙길 것${ds.crn?` · ${ds.crn}일 평균`:''}${dl(ds.cr,pd.cr)}</small></div><div><b>${ds.sc??'—'}</b><small>점수${ds.scn?` · ${ds.scn}일 평균`:''}${dl(ds.sc,pd.sc)}</small></div></div>
    ${lowS?`<p class="achl">📉 점수가 가장 낮은 기둥 ${AREA_E[lowS.k]||''}${esc(lowS.l)} ${lowS.v.toFixed(1)}점</p>`:''}${ts&&(ts.sh||ts.ov)?`<p class="achl">${ts.sh?`⬇ 모자람 ${AREA_E[ts.sh.k]||''}${esc(ts.sh.l)} −${ts.sh.d}h`:''}${ts.sh&&ts.ov?' · ':''}${ts.ov?`⬆ 넘침 ${AREA_E[ts.ov.k]||''}${esc(ts.ov.l)} +${ts.ov.d}h`:''}</p>`:''}
    ${weeks(R)}
    ${G.length?`<div class="achd"><div class="achdt">🎯 ${end?'목표별 판정':'목표별 진행'} <small>${G.length}개</small></div>${rows}</div>`:`<p class="achl">${m==='m'?'이번 달':'이번 주'} 목표가 없습니다.</p>`}
@@ -20264,6 +20264,15 @@ async function gjZipText(t){try{if(typeof CompressionStream!=='function')return 
 async function gjUnzipText(b64){const b=await (await fetch('data:application/octet-stream;base64,'+b64)).blob();return await new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).text()}
 {const _it=importText;importText=async function(txt){if(typeof txt==='string'){const t=txt.trimStart();if(t.startsWith('GJZ1:')){try{txt=await gjUnzipText(t.slice(5).trim())}catch(e){toast('압축 백업을 풀지 못했습니다: '+(e.message||e));return}}}return _it.apply(this,[txt,...[].slice.call(arguments,1)])}}
 {const _lb=liveBackup;liveBackup=function(){if(document.visibilityState==='visible'&&!gjIdle(20000))return;return _lb.apply(this,arguments)}}
+</script>
+<script id="perf3-js">
+/* v591: 같은 계산 되풀이 줄이기 — 뒤로 단추 찾기·기둥 기록판 미리보기 · 경험치는 한가할 때 미리 계산 */
+(function(){
+try{const _b=bkInPage;let mc=0,lc=-1,lv=null;new (window.__MO0||MutationObserver)(()=>{mc++}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','open','class','style']});
+ bkInPage=function(){if(mc===lc)return lv;lc=mc;lv=_b.apply(this,arguments);return lv}}catch(e){}
+try{if(window.whenIdle)whenIdle(()=>{try{xpAll()}catch(e){}},3000)}catch(e){}
+try{const _br=boardRaw;const C=new Map();window.boardRawC=function(k){const key=k+'|'+(D&&D.date)+'|'+(D&&D._sv)+'|'+NOTES.size;const c=C.get(k);if(c&&c.key===key&&Date.now()-c.t<20000)return c.v;const v=_br.apply(this,arguments);C.set(k,{key,v,t:Date.now()});return v}}catch(e){}
+})();
 </script>
 </body></html>
 
