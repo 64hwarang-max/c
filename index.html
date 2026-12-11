@@ -16305,7 +16305,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/595})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/596})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -18313,7 +18313,7 @@ function crTabsHTML(T,hr,body){const t=crTabNow(T,hr);const tabs=[['s','🌅','�
     const PN=crpN();const QQ=(GOALS.quotes||[]),qq=QQ.length?QQ[Math.floor(parseD(D.date)/864e5)%QQ.length]:null;const lastAf=(()=>{try{const a=(typeof affPast==='function'?affPast():[]).filter(o=>o.date<D.date)[0];return a?a.affirm:''}catch(e){return''}})();c=`<div class="crsb"><div class="crsaw">${qq?`<p class="crqq">💬 “${esc(qq.t)}”${qq.who?` <small>— ${esc(qq.who)}</small>`:''}</p>`:''}<label class="crqal">💪 오늘의 다짐</label><input type="text" data-crsaf="1" value="${esc(D.affirm||'')}" placeholder="${esc(lastAf?('어제: '+lastAf):'나는 오늘 …')}" autocomplete="off"></div><button type="button" class="crrl" data-crpadd="1" title="누르면 한 칸 더" style="font-weight:700;font-size:.95rem">⭐ 오늘 가장 중요한 일<i>＋</i></button>${Array.from({length:PN},(_,i)=>`<div class="ezone"><input type="checkbox" data-crpd="${i}" aria-label="했음"><input type="text" data-crpi="${i}" placeholder="${i?'또 한 가지':'이것 하나만 하면 오늘은 성공'}" autocomplete="off"></div>`).join('')}
      ${G.length?`<b style="display:block;margin-top:12px">🎯 이번 주·달 목표</b>${G.map(g=>`<div class="ezg"><span>${esc(g.title)}</span><small>${Math.round(prog(g)*100)}%</small><button type="button" class="crqc" data-gab="${g.id}|30|0">오늘 30분</button></div>`).join('')}`:'<p class="hint">이번 주·달 목표가 없습니다. 목표 탭에서 정하면 여기에 보입니다.</p>'}</div>`}
   else if(t==='c'){c=`<div class="crqtop"><button type="button" class="crqc ${CRQPICK?'ok':''}" data-crpick="1">${CRQPICK?'✔ 고르기 끝':'☀️ 오늘 할 것 고르기'}</button><button type="button" class="crqc" data-crsch="1">📅 일정에 넣기</button></div>${body}`}
-  else if(t==='r'){const jog=true,hid=SET.evHide||[];let sum=0,n=0;const L=SCORE.filter(([k])=>!hid.includes(k));
+  else if(t==='r'){const jog=false,hid=SET.evHide||[];let sum=0,n=0;const L=SCORE.filter(([k])=>!hid.includes(k));
     const rows=L.map(([k,l])=>{const v=+D.score[k]||0;if(v){sum+=v;n++}const au=D.scAuto&&D.scAuto[k];
       const inp=jog?`<input type="range" class="crjg" min="0" max="10" step="1" value="${v}" data-crjg="${k}" aria-label="${esc(l)} 점수" style="--dc:${v?scCol(v):'var(--line)'};--pc:${v*10}%"><b class="crjv" data-crjv="${k}">${v||'—'}</b>`:`<span class="crevb">${[1,2,3,4,5].map(x=>`<button type="button" data-crsc="${k}|${x}" class="${Math.ceil(v/2)===x&&v?(au?'on au':'on'):''}" aria-label="${esc(l)} ${x*2}점">${x}</button>`).join('')}</span>`;
       return`<div class="crev ${jog?'crevj':''}"><span>${AREA_E[k]||''} ${esc(areaName(k)||l)}${au?' <small title="기록·체크로 자동으로 매긴 점수">🤖</small>':''}</span>${inp}</div>`}).join('');
@@ -18567,9 +18567,7 @@ document.addEventListener('change',e=>{const r=e.target;if(!r||!r.dataset||r.dat
 /* ===== v505: 점수·레벨 설정 ===== */
 function evsOpen(){const S=$('#sheet');S.hidden=false;const hid=SET.evHide||[];const jog=SET.evMode!=='btn';
   S.innerHTML=`<div class="sheetbox" role="dialog" aria-label="점수·레벨 설정"><div class="shead"><b>📊 점수·레벨 설정</b><button class="del" id="evx">닫기</button></div>
-   <p class="fl" style="margin-top:0">점수 입력 방식 (저장은 항상 10점 만점)</p>
-   <div class="seg" style="--k:var(--pen)"><button data-evsm="jog" class="${jog?'on':''}">🎛 조그형 0~10</button><button data-evsm="btn" class="${jog?'':'on'}">🔘 버튼 1~5</button></div>
-   <p class="fl">일일평가에 보일 기둥</p>
+   <p class="fl" style="margin-top:0">일일평가에 보일 기둥</p>
    ${SCORE.map(([k,l])=>`<label class="chk"><input type="checkbox" data-evsh="${k}" ${hid.includes(k)?'':'checked'}>${AREA_E[k]||''} ${esc(areaName(k)||l)}</label>`).join('')}
    <p class="hint">끈 기둥은 일일평가 칸에서만 숨깁니다. 레이더 차트·기록 화면의 점수와 기존 기록은 그대로입니다.</p>
    <p class="fl">레벨·경험치</p>
@@ -21066,6 +21064,16 @@ nav.main button[aria-selected="true"] .ne {
   bottom: calc(122px + env(safe-area-inset-bottom, 0px)) !important;
 }
 </style>
+<script id="cutegone-js">
+/* 옛 '귀여운' 스타일(굵은 테두리·스티커 그림자·파스텔 바탕) 걷어냄 — 정돈 스타일로 대신하고 '귀여운' 선택지는 숨김 */
+(function(){
+  try{const _l=lkCur;lkCur=function(){const r=_l.apply(this,arguments);return r==='cute'?'taste':r}}catch(e){}
+  const rm=()=>{try{document.documentElement.classList.remove('cute');const c=document.getElementById('cutecss');if(c)c.remove()}catch(e){}};
+  try{const o=lvApply;lvApply=function(){const r=o.apply(this,arguments);rm();try{document.documentElement.classList.toggle('taste',lkCur()==='taste')}catch(e){}return r}}catch(e){}
+  const st=document.createElement('style');st.textContent='[data-vlk="cute"]{display:none!important}.nbcv{box-shadow:none!important;background:var(--paper)!important}';document.head.appendChild(st);
+  rm();try{document.documentElement.classList.toggle('taste',lkCur()==='taste')}catch(e){}
+})();
+</script>
 </body></html>
 
 <style id="oneline-css">
