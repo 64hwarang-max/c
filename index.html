@@ -16305,7 +16305,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/593})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/594})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -20348,6 +20348,100 @@ function settle(el){if(!el)return;if(cur)cur();el.classList.add('gjst');let t=0;
  t=setTimeout(done,180);const hard=setTimeout(done,650);cur=done}
 const after=s=>{try{if(s==='plan'||(GROUPS.plan||[]).includes(s)){const el=document.getElementById('v-'+(typeof curSection!=='undefined'?curSection:s));if(el&&!el.hidden)settle(el)}}catch(e){}};
 try{const _os=openSection;openSection=function(s){const r=_os.apply(this,arguments);after(s);return r}}catch(e){}
+})();
+</script>
+<script id="autoplan-js">
+/* v594: ✨ 알아서 세우기 — 고정 일정은 두고, 평소 패턴·할 일·이번 주 목표·모자란 기둥으로 계획 초안 → 미리 보고 적용 */
+(function(){
+if(typeof zmPlan!=='function')return;
+const M2=t=>{const[a,b]=String(t||'').split(':').map(Number);return(a||0)*60+(b||0)};
+const T2=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const SLOT=15;
+const catOk=c=>c&&SET.cats.some(x=>x.name===c);
+const skipCat=c=>/수면|잠/.test(c||'');
+function apRange(){const z=ZMS[ZMP]||['d',1];const a=pAnchor||today();let s,n;
+  if(z[0]==='w'){s=mondayOf(a);n=7*z[1]}else{s=a;n=z[0]==='d'?z[1]:1}
+  const out=[];for(let i=0;i<n;i++){const d=addD(s,i);if(d>=today())out.push(d)}return out}
+function guessCat(t,list){try{if(list){const L=TASKS.lists.find(l=>l.id===list);if(L&&catOk(L.name))return L.name}}catch(e){}
+  try{const c=(guessBlock(t)||{}).cat;if(catOk(c))return c}catch(e){}return(SET.cats[0]||{}).name||'계획'}
+/* 하루 초안 */
+function dayDraft(d,M,used,wkPlanned){const o=d===D.date?D:(M.get(d)||null);const fixed=((o&&o.plan)||[]).filter(b=>b.s&&b.e).map(b=>[M2(b.s),M2(b.e)]);
+  const past=[7,14,21,28].map(k=>M.get(addD(d,-k))).filter(Boolean);
+  /* 하루 범위: 지난 같은 요일의 첫 활동·마지막 활동 (없으면 6:30~23:00) */
+  const firsts=[],lasts=[];past.forEach(p=>{const L=(p.time||[]).filter(b=>b.s&&b.e&&!skipCat(b.cat)).map(b=>[M2(b.s),M2(b.e)]).filter(x=>x[1]>x[0]);if(L.length){firsts.push(Math.min(...L.map(x=>x[0])));lasts.push(Math.max(...L.map(x=>x[1])))}});
+  const med=a=>{const s=a.slice().sort((x,y)=>x-y);return s[Math.floor(s.length/2)]};
+  let W0=firsts.length?med(firsts):390,W1=lasts.length?med(lasts):1380;W0=Math.max(300,Math.min(W0,600));W1=Math.min(1440,Math.max(W1,1200));
+  if(d===today()){const n=new Date();const nm=n.getHours()*60+n.getMinutes();W0=Math.max(W0,Math.ceil((nm+10)/SLOT)*SLOT)}
+  const busy=new Array(96).fill(false);const mark=(s,e)=>{for(let i=Math.floor(s/SLOT);i<Math.ceil(e/SLOT)&&i<96;i++)if(i>=0)busy[i]=true};
+  fixed.forEach(([s,e])=>mark(s,e));
+  const out=[];const add=(s,e,act,cat,why,extra)=>{out.push({d,s:T2(s),e:T2(e),act,cat,why,...(extra||{})});mark(s,e);wkPlanned[cat]=(wkPlanned[cat]||0)+(e-s)};
+  /* ① 평소 패턴: 같은 요일 기록에서 절반 이상 나온 15분 칸 */
+  if(past.length){const vote=Array.from({length:96},()=>new Map());
+    past.forEach(p=>{(p.time||[]).forEach(b=>{if(!b.s||!b.e||skipCat(b.cat))return;const k=(b.cat||'')+'|'+(b.act||b.cat||'');for(let i=Math.floor(M2(b.s)/SLOT);i<Math.ceil(M2(b.e)/SLOT)&&i<96;i++){const m=vote[i];m.set(k,(m.get(k)||0)+1)}})});
+    const need=Math.max(2,Math.ceil(past.length/2));let i=Math.floor(W0/SLOT);const end=Math.ceil(W1/SLOT);
+    while(i<end){if(busy[i]){i++;continue}let best=null,bv=0;vote[i].forEach((v,k)=>{if(v>bv){bv=v;best=k}});if(!best||bv<Math.min(need,past.length)){i++;continue}
+      let j=i;while(j<end&&!busy[j]&&(vote[j].get(best)||0)>=Math.min(need,past.length))j++;
+      if(j-i>=2){const[cat,act]=best.split('|');add(i*SLOT,j*SLOT,act||cat,catOk(cat)?cat:guessCat(act),'평소')}i=Math.max(j,i+1)}}
+  /* 빈 칸 찾기 */
+  const gaps=()=>{const G=[];let i=Math.floor(Math.max(W0,480)/SLOT);const end=Math.ceil(Math.min(W1,1320)/SLOT);while(i<end){if(busy[i]){i++;continue}let j=i;while(j<end&&!busy[j])j++;if(j-i>=2)G.push([i*SLOT,j*SLOT]);i=j}return G};
+  const place=(min,act,cat,why,extra)=>{const g=gaps().find(([s,e])=>e-s>=Math.min(min,60));if(!g)return false;const len=Math.min(min,g[1]-g[0]);add(g[0],g[0]+len,act,cat,why,extra);return true};
+  /* ② 할 일: 마감이 지났거나 이날·이틀 안 (시간이 정해진 것은 그 시각에) */
+  const wkend=(()=>{const w=parseD(d).getDay();let h=false;try{h=typeof isHoliday==='function'&&!!isHoliday(d)}catch(e){}return w===0||w===6||h})();const workish=c=>/업무|일$|근무|회사/.test(c||'');
+  try{const T=TASKS.items.filter(t=>!t.done&&t.due&&t.due<=addD(d,2)&&!used.has('t'+t.id)&&!(wkend&&t.due!==d&&workish(guessCat(t.title,t.list)))).sort((a,b)=>(a.due<b.due?-1:1)||((b.prio||0)-(a.prio||0)));
+    for(const t of T.slice(0,4)){if(t.time&&t.due===d){const s=M2(t.time);if(!busy[Math.floor(s/SLOT)]){add(s,Math.min(s+60,1440),t.title,guessCat(t.title,t.list),'할 일',{task:t.id});used.add('t'+t.id);continue}}
+      if(t.due>d&&gaps().reduce((a,[s,e])=>a+e-s,0)<180)continue;if(place(60,t.title,guessCat(t.title,t.list),'할 일',{task:t.id}))used.add('t'+t.id)}}catch(e){}
+  /* ③ 이번 주 목표: 아직 못 이룬 것 하루 1~2개 */
+  try{const gs=goalsAt('w',perKey('w',d)).filter(g=>g&&g.title&&!g.done&&!g.parent&&prog(g)<1&&!used.has('g'+g.id));let n=0;
+    for(const g of gs){if(n>=2)break;if(place(60,g.title,guessCat(g.title),'목표',{goal:g.id})){used.add('g'+g.id);n++}}}catch(e){}
+  /* ④ 모자란 기둥(168시간 배분): 하루 최대 2칸 */
+  try{const W=SET.w168||{};const lack=Object.keys(W).filter(c=>catOk(c)&&+W[c]>0&&!skipCat(c)&&!(wkend&&workish(c))).map(c=>[c,(+W[c]*60)-(wkPlanned[c]||0)]).filter(x=>x[1]>=60).sort((a,b)=>b[1]-a[1]);let n=0;
+    for(const[c]of lack){if(n>=2)break;if(place(60,c+' 시간',c,'균형'))n++}}catch(e){}
+  return out.sort((a,b)=>a.s<b.s?-1:1)}
+async function draft(dates){const M=await allMap();const used=new Set();const wk={};
+  /* 이번 주에 이미 계획된 시간(분류별) */
+  try{const mo=mondayOf(dates[0]);for(let i=0;i<7;i++){const d=addD(mo,i);const o=d===D.date?D:M.get(d);((o&&o.plan)||[]).forEach(b=>{if(b.s&&b.e&&b.cat)wk[b.cat]=(wk[b.cat]||0)+Math.max(0,M2(b.e)-M2(b.s))})}}catch(e){}
+  const all=[];dates.forEach(d=>all.push(...dayDraft(d,M,used,wk)));return all}
+/* 말로 덧붙이기 (Gemini 키 또는 Claude) */
+async function aiAdjust(list,req,say){const cats=SET.cats.map(c=>c.name).join(', ');
+  const P=`너는 일정 계획 도우미다. 아래 초안(JSON 배열)을 사용자의 요청에 맞게 고쳐라. 규칙: 날짜 d는 바꾸지 말고, 시간은 HH:MM 24시간, 겹치지 않게, cat은 다음 중 하나: ${cats}. why는 '요청'으로. 결과는 JSON 배열만 출력.\n요청: ${req}\n초안: ${JSON.stringify(list.map(({d,s,e,act,cat,why})=>({d,s,e,act,cat,why})))}`;
+  let t='';if(typeof GEM!=='undefined'&&GEM.key&&typeof gemCall==='function'){t=await gemCall([{text:P}],say,{responseMimeType:'application/json'},true)}
+  else if(window.claude&&claude.use){const sm=await claude.use('sample').catch(()=>null);if(!sm)throw new Error('말로 덧붙이려면 설정에서 Gemini 키를 넣으십시오');say&&say('Claude가 고치는 중…');const r=await sm(P);t=r&&r.text||''}
+  else throw new Error('말로 덧붙이려면 설정에서 Gemini 키를 넣으십시오');
+  const j=JSON.parse(String(t).replace(/^```(json)?|```$/gm,'').trim());if(!Array.isArray(j))throw new Error('결과를 읽지 못했습니다');
+  return j.filter(x=>x&&x.d&&/^\d\d:\d\d$/.test(x.s)&&/^\d\d:\d\d$/.test(x.e)&&x.act).map(x=>({d:x.d,s:x.s,e:x.e,act:String(x.act).slice(0,60),cat:catOk(x.cat)?x.cat:guessCat(x.act),why:x.why||'요청'}))}
+const WHYC={'평소':'#5b8def','할 일':'#ef6b6b','목표':'#f2b84b','균형':'#5fc48a','요청':'#a98be8'};
+async function open(dd){const dates=(dd&&dd.length?dd:apRange()).filter(d=>d>=today());const S=$('#sheet');if(!S)return;if(!dates.length){toast('지난 날은 세우지 않습니다. 오늘이나 앞날로 옮겨 주십시오.');return}
+  let list=await draft(dates);let carry=[];
+  try{if(dates.length>1){const lw=perKey('w',addD(mondayOf(dates[0]),-7)),tw=perKey('w',dates[0]);const now=goalsAt('w',tw).map(g=>g.title);carry=goalsAt('w',lw).filter(g=>g&&!g.done&&!g.parent&&prog(g)<1&&!now.includes(g.title)).map(g=>({g,on:true,tw}))}}catch(e){}
+  const hasAI=(typeof GEM!=='undefined'&&GEM.key)||(window.claude&&claude.use);
+  const draw=()=>{const by={};list.forEach((x,i)=>{x.i=i;(by[x.d]=by[x.d]||[]).push(x)});
+    S.hidden=false;S.innerHTML=`<div class="sheetbox" role="dialog" aria-label="알아서 세우기"><div class="shead"><b>✨ 알아서 세우기</b><button class="del" id="apx">닫기</button></div>
+     <p class="hint" style="margin:0 0 6px">고정 일정은 그대로 두고 빈 시간만 채웠습니다. 빼고 싶은 것은 체크를 끄십시오.</p>
+     ${hasAI?`<div style="display:flex;gap:6px;margin:0 0 8px"><input id="apq" placeholder="말로 덧붙이기 · 예) 내일 오전엔 보고서, 저녁엔 운동" style="flex:1;min-width:0"><button class="btn small" id="apqa">고치기</button></div><p class="hint" id="apqs" style="margin:-4px 0 6px"></p>`:''}
+     ${carry.length?`<div class="card" style="margin:0 0 8px"><h3>↪ 지난주 못 이룬 목표</h3>${carry.map((c,i)=>`<label style="display:flex;gap:6px;align-items:center;margin:3px 0"><input type="checkbox" data-apc="${i}" ${c.on?'checked':''}> ${esc(c.g.title)} <small class="hint">${Math.round(prog(c.g)*100)}%</small></label>`).join('')}</div>`:''}
+     ${Object.keys(by).length?Object.keys(by).sort().map(d=>`<div class="card" style="margin:0 0 8px"><h3>${md(d)} (${WD[parseD(d).getDay()]})</h3>${by[d].map(x=>`<label style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" data-api="${x.i}" ${x.off?'':'checked'}><span style="font-variant-numeric:tabular-nums;min-width:86px">${x.s}~${x.e}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.act)}</span><small style="color:${WHYC[x.why]||'#888'};white-space:nowrap">${esc(x.why)}</small></label>`).join('')}</div>`).join(''):'<p class="hint">채울 빈 시간이 없거나, 참고할 기록·할 일·목표가 아직 없습니다.</p>'}
+     <div style="display:flex;gap:8px;margin-top:6px"><button class="btn" id="apok" ${list.length||carry.length?'':'disabled'}>적용</button><button class="btn ghost" id="apno">취소</button></div></div>`;
+    const close=()=>{S.hidden=true;S.innerHTML=''};$('#apx').onclick=close;$('#apno').onclick=close;
+    S.querySelectorAll('[data-api]').forEach(c=>c.onchange=()=>{list[+c.dataset.api].off=!c.checked});
+    S.querySelectorAll('[data-apc]').forEach(c=>c.onchange=()=>{carry[+c.dataset.apc].on=c.checked});
+    const qa=$('#apqa');if(qa)qa.onclick=async()=>{const q=$('#apq').value.trim();if(!q)return;const say=m=>{const e=$('#apqs');if(e)e.textContent=m};qa.disabled=true;say('고치는 중…');
+      try{const j=await aiAdjust(list.filter(x=>!x.off),q,say);if(j.length){list=j;draw()}else say('바꿀 것이 없다고 합니다.')}catch(e){say('❌ '+(e.message||e))}finally{const b=$('#apqa');if(b)b.disabled=false}};
+    $('#apok').onclick=async()=>{const sel=list.filter(x=>!x.off);const byD={};sel.forEach(x=>(byD[x.d]=byD[x.d]||[]).push(x));let n=0;
+      for(const d of Object.keys(byD)){await wcEdit(d,o=>{o.plan=o.plan||[];const occ=o.plan.filter(b=>b.s&&b.e).map(b=>[M2(b.s),M2(b.e)]);
+        byD[d].forEach(x=>{const s=M2(x.s),e=M2(x.e);if(e<=s||occ.some(([a,b])=>s<b&&e>a))return;o.plan.push({id:uid(),s:x.s,e:x.e,act:x.act,cat:x.cat,who:'',src:'auto',...(x.goal?{goal:x.goal}:{})});occ.push([s,e]);n++});
+        o.plan.sort((a,b)=>(a.s||'99')<(b.s||'99')?-1:1)})}
+      let c=0;carry.filter(x=>x.on).forEach(({g,tw})=>{const k=JSON.parse(JSON.stringify(g));k.id=uid();k.per=tw;k.tasks=(g.tasks||[]).filter(t=>!t.done).map(t=>({...t,id:uid()}));delete k.done;delete k.doneAt;k.from=g.id;GOALS.list.push(k);c++});if(c)saveGoalsSoon();
+      close();toast(`✨ 계획 ${n}개를 넣었습니다${c?` · 목표 ${c}개를 이번 주로 넘김`:''}.`);try{zmRender('plan')}catch(e){try{renderPlan()}catch(_){}}}};
+  draw()}
+window.apOpen=open;
+function btn(R){try{const z=ZMS[ZMP];if(!R||!z||!(z[0]==='d'||z[0]==='w'))return;if(R.querySelector('#apgo'))return;const top=R.querySelector('.ptop');const b=document.createElement('div');b.className='apbar';b.style.cssText='display:flex;justify-content:flex-end;margin:-2px 0 6px';
+  b.innerHTML='<button class="btn small" id="apgo" style="border-radius:999px">✨ 알아서 세우기</button>';(top||R.firstChild)?(top?top.after(b):R.prepend(b)):R.appendChild(b);b.querySelector('#apgo').onclick=()=>open()}catch(e){}}
+{const _zp=zmPlan;zmPlan=async function(R){const r=await _zp.apply(this,arguments);btn(R);return r}}
+function wkBtn(){try{const C=document.getElementById('wkcard');if(!C)return;const tab=C.querySelector('[data-wkcs="2"]');const on=tab&&tab.classList.contains('on');let b=C.querySelector('.apbar2');
+  if(!on){if(b)b.remove();return}if(b)return;b=document.createElement('div');b.className='apbar2';b.style.cssText='display:flex;justify-content:flex-end;margin:6px 0 0';
+  b.innerHTML='<button type="button" class="btn small" style="border-radius:999px">✨ 알아서 세우기</button>';tab.parentElement.after(b);
+  b.firstChild.onclick=()=>{const mon=C.dataset.mon||mondayOf(pAnchor||today());open([0,1,2,3,4,5,6].map(i=>addD(mon,i)))}}catch(e){}}
+try{DECO.add('알아서 세우기 단추',{root:'#v-plan',deep:true,wait:150,run:wkBtn})}catch(e){}
 })();
 </script>
 </body></html>
