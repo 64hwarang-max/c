@@ -11126,7 +11126,7 @@ function yrgPaint(){try{let host=null;
   if(curSection==='day'&&ZMD>0&&ZMS[ZMD]){const k=ZMS[ZMD][0];
     if(k==='y'){const z=document.querySelector('#v-day .cal.z-y')||document.querySelector('#v-day .zgrid');host=z?z.parentElement:null;if(host&&!host.querySelector('.yrg'))z.insertAdjacentHTML('beforebegin',yrgHTML('y',ZMA));const B0=$('#dayBody');if(B0)mgFold(B0)}
     else if(k==='m'||k==='w'){host=$('#dayBody');if(host&&!host.querySelector('.yrg'))host.insertAdjacentHTML('afterbegin',yrgHTML('y',ZMA));if(host)mgFold(host)}}
-  else if(curSection==='plan'){const k=PLM==='goal'?'g':(ZMP!=null&&ZMS[ZMP]?ZMS[ZMP][0]:pZoom);host=$('#pbody');
+  else if(curSection==='plan'&&!(PLM==='plan'&&ZMP==null&&!(typeof PLP!=='undefined'&&PLP))){/* v593: 곧 지워질 카드는 처음부터 넣지 않음(깜빡임) */const k=PLM==='goal'?'g':(ZMP!=null&&ZMS[ZMP]?ZMS[ZMP][0]:pZoom);host=$('#pbody');
     if(host&&!host.querySelector('.yrg')){if(k==='y'||k==='m')host.insertAdjacentHTML('afterbegin',yrgHTML('y',pAnchor||today()));else if(k==='g')host.insertAdjacentHTML('beforeend',yrgHTML('g'));else host=null}else if(k==='w')host=null;if(host&&(k==='m'||k==='y'))mgFold(host)}
   if(host)yrgBind(host)}catch(e){console.warn('yrg',e)}}
 {renderDay=HK.w('renderDay','11:올해목표카드·스티커',renderDay,_rdy=>async function(){const r=await _rdy.apply(this,arguments);yrgPaint();stPaint();return r});}
@@ -14515,7 +14515,7 @@ function plpHTML(k,M){PLPP=(()=>{try{const q=qhKind();return['w','m','q','h','y'
 async function plpPaint(){try{const host=document.getElementById('v-plan');if(!host)return;let bar=document.getElementById('plpbar');const pb=document.getElementById('pbody');
   const on=curSection==='plan'&&PLM==='plan';if(!on){if(bar)bar.hidden=true;const v=document.getElementById('plpil');if(v)v.hidden=true;return}
   if(!bar){bar=document.createElement('div');bar.id='plpbar';bar.className='chips plpbar';pb.before(bar)}bar.hidden=false;
-  bar.innerHTML=`<button class="chip fbtn ${!PLP?'on':''}" data-plpk="">전체</button>${SCORE.map(([k])=>`<button class="chip fbtn ${PLP===k?'on':''}" data-plpk="${k}" title="${esc(areaName(k))}" aria-label="${esc(areaName(k))}">${AREA_E[k]||esc(areaName(k))}</button>`).join('')}`;
+  {const bh=`<button class="chip fbtn ${!PLP?'on':''}" data-plpk="">전체</button>${SCORE.map(([k])=>`<button class="chip fbtn ${PLP===k?'on':''}" data-plpk="${k}" title="${esc(areaName(k))}" aria-label="${esc(areaName(k))}">${AREA_E[k]||esc(areaName(k))}</button>`).join('')}`;if(bar.dataset.h!==bh){bar.innerHTML=bh;bar.dataset.h=bh}}
   let v=document.getElementById('plpil');if(!v){v=document.createElement('div');v.id='plpil';pb.after(v)}
   if(!PLP){v.hidden=true;pb.style.display='';return}
   pb.style.display='none';v.hidden=false;let M=cacheAll;try{M=await allMap()}catch(e){}if(!PLP||!M)return;v.innerHTML=plpHTML(PLP,M);
@@ -16305,7 +16305,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/592})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/593})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -20335,6 +20335,19 @@ const _rh=renderHabits;renderHabits=async function(){css();bar();
     if(mode==='m')await month();
     else{const rows=[...$('#htable').querySelectorAll('tbody tr')];SET.habits.forEach((hb,i)=>{const tr=rows[i];if(tr){tr.dataset.hc='1';tr.style.setProperty('--hc',hc(hb,i))}})}}catch(e){console.warn('habplus',e)}
   return r};
+})();
+</script>
+<script id="settle-js">
+/* v593: 계획 화면은 다 그려진 뒤에 보이기 — 그리는 도중 카드가 나타났다 사라지는 깜빡임 없앰 */
+(function(){
+const st=document.createElement('style');st.textContent='.gjst{opacity:0!important;pointer-events:none}.gjsf{transition:opacity .14s ease-out}';document.head.appendChild(st);
+let cur=null;
+function settle(el){if(!el)return;if(cur)cur();el.classList.add('gjst');let t=0;const t0=Date.now();
+ const done=()=>{try{mo.disconnect()}catch(e){}clearTimeout(t);clearTimeout(hard);el.classList.add('gjsf');el.classList.remove('gjst');setTimeout(()=>el.classList.remove('gjsf'),200);cur=null};
+ const mo=new (window.__MO0||MutationObserver)(()=>{clearTimeout(t);t=setTimeout(done,130)});mo.observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','open','class','style']});
+ t=setTimeout(done,180);const hard=setTimeout(done,650);cur=done}
+const after=s=>{try{if(s==='plan'||(GROUPS.plan||[]).includes(s)){const el=document.getElementById('v-'+(typeof curSection!=='undefined'?curSection:s));if(el&&!el.hidden)settle(el)}}catch(e){}};
+try{const _os=openSection;openSection=function(s){const r=_os.apply(this,arguments);after(s);return r}}catch(e){}
 })();
 </script>
 </body></html>
