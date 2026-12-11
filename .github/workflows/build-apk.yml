@@ -5264,7 +5264,7 @@ jobs:
           name: growth-journal-wearbible-apk
           path: android/wearbible/build/outputs/apk/debug/wearbible-debug.apk
           if-no-files-found: warn
-      - name: 기본판 APK 만들기 (Play 프로텍트가 막는 권한 빼기 · 문자 읽기·통화 기록·접근성 없음)
+      - name: 기본판 APK 만들기 (따로 설치되는 '성장일지 기본' · 성경 없음 · 문자 읽기·통화 기록·접근성 권한 없음)
         if: success()
         continue-on-error: true
         run: |
@@ -5272,11 +5272,22 @@ jobs:
           const fs=require('fs');const mp='android/app/src/main/AndroidManifest.xml';let x=fs.readFileSync(mp,'utf8');const n0=x.length;
           for(const p of ['READ_SMS','RECEIVE_SMS','READ_CALL_LOG'])x=x.replace(new RegExp('\\s*<uses-permission[^>]*android\\.permission\\.'+p+'"[^>]*/>','g'),'');
           x=x.replace(/\s*<service\b[^>]*android\.permission\.(BIND_ACCESSIBILITY_SERVICE|BIND_NOTIFICATION_LISTENER_SERVICE)[^>]*>[\s\S]*?<\/service>/g,'');
+          const pkg=JSON.parse(fs.readFileSync('capacitor.config.json','utf8')).appId;
+          /* 따로 설치되는 앱: 패키지 이름·제공자 이름·앱 이름을 바꿈 */
+          x=x.split('android:authorities="'+pkg+'.').join('android:authorities="'+pkg+'.basic.');
           fs.writeFileSync(mp,x);console.log('기본판 매니페스트',n0,'→',x.length);
+          const bg='android/app/build.gradle';let g=fs.readFileSync(bg,'utf8');g=g.replace(/applicationId\s+["']([^"']+)["']/,(m,a)=>'applicationId "'+a+'.basic"');fs.writeFileSync(bg,g);console.log('기본판 패키지',(g.match(/applicationId\s+"[^"]+"/)||[])[0]);
+          for(const f of ['android/app/src/main/res/values/strings.xml']){if(!fs.existsSync(f))continue;let t=fs.readFileSync(f,'utf8');t=t.replace(/(<string name="(?:app_name|title_activity_main)">)성장일지/g,'$1성장일지 기본');fs.writeFileSync(f,t)}
+          /* 웹 화면: 이름(백업 파일 이름도 따라 바뀜)·성경 빼기 */
+          const ip='android/app/src/main/assets/public/index.html';let h=fs.readFileSync(ip,'utf8');const t0=h.length;
+          h=h.replace('<title>성장일지</title>','<title>성장일지기본</title>');h=h.replace('<head>','<head><script>window.GJ_BASIC=1</script>');fs.writeFileSync(ip,h);
+          console.log('기본판 화면',t0,'→',h.length,h.includes('GJ_BASIC=1'),h.includes('<title>성장일지기본</title>'));
+          for(const f of ['bible-text.txt','bible-meta.txt']){const q='android/app/src/main/assets/public/'+f;if(fs.existsSync(q)){fs.unlinkSync(q);console.log('기본판: 뺌',f)}}
           BASIC
           node basic.js
           (cd android && ./gradlew :app:assembleDebug --console=plain) 2>&1 | tail -4
           cp android/app/build/outputs/apk/debug/app-debug.apk app-basic.apk
+          AAPT0=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)aapt; $AAPT0 dump badging app-basic.apk | grep -E "^package:|application-label:" | head -3
           AAPT=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)aapt
           if $AAPT dump badging app-basic.apk | grep -iE "READ_SMS|RECEIVE_SMS|READ_CALL_LOG|BIND_ACCESSIBILITY"; then echo "::warning::기본판에 아직 민감 권한이 남아 있습니다"; else R="✅ 기본판: 문자 읽기·통화 기록·접근성 권한 없음"; echo "$R"; echo "$R" >> "$GITHUB_STEP_SUMMARY"; fi
       - name: 기본판 APK 올리기

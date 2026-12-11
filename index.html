@@ -16305,7 +16305,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/591})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/592})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -20272,6 +20272,69 @@ try{const _b=bkInPage;let mc=0,lc=-1,lv=null;new (window.__MO0||MutationObserver
  bkInPage=function(){if(mc===lc)return lv;lc=mc;lv=_b.apply(this,arguments);return lv}}catch(e){}
 try{if(window.whenIdle)whenIdle(()=>{try{xpAll()}catch(e){}},3000)}catch(e){}
 try{const _br=boardRaw;const C=new Map();window.boardRawC=function(k){const key=k+'|'+(D&&D.date)+'|'+(D&&D._sv)+'|'+NOTES.size;const c=C.get(k);if(c&&c.key===key&&Date.now()-c.t<20000)return c.v;const v=_br.apply(this,arguments);C.set(k,{key,v,t:Date.now()});return v}}catch(e){}
+})();
+</script>
+<script id="basic-js">
+/* v592: 기본판(따로 설치되는 앱) — 성경 기능을 모두 뺌 (빌드할 때 window.GJ_BASIC=1을 넣음) */
+if(window.GJ_BASIC){(function(){
+ try{const _h=isHid;isHid=k=>k==='bible'||_h(k)}catch(e){}
+ try{const i=FEAT.findIndex(x=>x[0]==='bible');if(i>=0)FEAT.splice(i,1);const j=FEATK.indexOf('bible');if(j>=0)FEATK.splice(j,1)}catch(e){}
+ try{CR_DEF.spirit=CR_DEF.spirit.filter(x=>x[0]!=='qt'&&x[0]!=='bible')}catch(e){}
+ try{PTOOLS.spirit=(PTOOLS.spirit||[]).filter(x=>x[0]!=='bible')}catch(e){}
+ try{bbLoad=async()=>{throw new Error('기본판에는 성경이 없습니다')}}catch(e){}
+ try{const st=document.createElement('style');st.textContent='[data-g="pillar"],[data-crqj$="|qt"],#v-bible,.bbcard,.eocard,[data-gobible],[data-sec="bible"]{display:none!important}';document.head.appendChild(st)}catch(e){}
+ try{const _go=go;go=function(s){if(s==='bible')s='day';return _go.apply(this,[s,...[].slice.call(arguments,1)])}}catch(e){}
+})()}
+</script>
+<script id="habplus-js">
+/* v592: 습관 — 습관마다 색, 한 달 보기(습관별 달력·달성률), 추천 습관 묶음으로 한 번에 더하기 */
+(function(){
+if(typeof renderHabits!=='function')return;
+const HC=['#5b8def','#f2b84b','#ef6b6b','#5fc48a','#5fb8e8','#4aa8a8','#e8c547','#a98be8','#ec7fb0','#8cc96a','#d9915a','#7a8fe0'];
+const hc=(hb,i)=>hb.c||HC[i%HC.length];
+let mode=(()=>{try{return localStorage.getItem('gj-hview')||'w'}catch(e){return'w'}})();
+let hpM=today().slice(0,7);
+const PACKS=[
+ ['🌅','아침 루틴','하루를 가볍게 여는 습관',['💧 공복에 물 한 잔','🧘 5분 스트레칭','⭐ 오늘 가장 중요한 일 정하기','🛏️ 이불 정리']],
+ ['🌙','저녁 루틴','하루를 차분히 마무리',['✅ 내일 할 일 미리 정리','🙏 감사 3가지 적기','📵 자기 1시간 전 휴대폰 내려놓기','🛁 따뜻한 물로 씻기']],
+ ['💪','건강 습관','몸을 챙기는 작은 습관',['💧 물 2L 마시기','🚶 30분 걷기','💊 영양제 먹기','🚫 야식 안 먹기']],
+ ['🧹','정리 10분','깨끗한 자리 유지하기',['🗂️ 책상 정리','🍽️ 설거지 바로 하기','👕 빨래 개기','🗑️ 쓰레기 비우기']],
+ ['📚','자기계발','조금씩 쌓는 성장',['📖 10분 독서','🔤 영어 단어 10개','✍️ 글 한 줄 쓰기','💡 배운 것 하나 적기']],
+ ['💼','업무 집중','일의 흐름 잡기',['⭐ 중요한 일부터 시작','🍅 뽀모도로 3번','🧾 퇴근 전 내일 계획','📥 받은 메일 0개 만들기']]];
+async function tog(d,id){await flush();const m=await allMap();let o=d===D.date?D:(m.get(d)||norm({date:d}));o.habits=o.habits||{};o.habits[id]=!o.habits[id];m.set(d,o);
+  if(o===D)schedule();else{try{status('저장 중…');await store.save(d,o);status('저장됨')}catch(e){status('저장하지 못했습니다.')}}renderHabits()}
+function css(){if(document.getElementById('hpcss'))return;const st=document.createElement('style');st.id='hpcss';st.textContent=`
+#hpbar{display:flex;gap:6px;align-items:center;margin:0 0 8px}#hpbar .seg{margin:0;flex:0 0 auto}#hpbar .seg{display:flex;width:auto}#hpbar .seg button{padding:4px 12px;white-space:nowrap;min-width:56px;flex:0 0 auto}#hpbar .hpadd{margin-left:auto;font-size:.8rem;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.htable tr[data-hc] td button.on{color:var(--hc);font-size:1.15rem}
+.hpm{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.hpc{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 8px 6px}.hpc b{display:block;font-size:.84rem;margin:0 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hpg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.hpg i{font-style:normal;font-size:.6rem;color:var(--muted);text-align:center}
+.hpg button{aspect-ratio:1;border:0;border-radius:5px;background:color-mix(in srgb,var(--hc) 12%,var(--paper));color:var(--muted);font-size:.6rem;padding:0;cursor:pointer}
+.hpg button.on{background:var(--hc);color:#fff;font-weight:700}.hpg button.td{outline:2px solid var(--ink);outline-offset:-1px}.hpg button:disabled{opacity:.35;cursor:default}
+.hpf{display:flex;justify-content:space-between;font-size:.74rem;color:var(--muted);margin-top:6px}.hpf b{display:inline;color:var(--ink);margin:0}
+.hpk{display:grid;gap:8px}.hpk .card{margin:0}.hpk .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.hpk .chips button{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:4px 10px;font-size:.8rem;color:var(--ink)}.hpk .chips button.have{opacity:.45}`;document.head.appendChild(st)}
+function packs(){const S=$('#sheet');if(!S)return;S.hidden=false;const have=n=>SET.habits.some(h=>h.name===n);
+  S.innerHTML=`<div class="sheetbox" role="dialog" aria-label="추천 습관 묶음"><div class="shead"><b>⭐ 추천 습관 묶음</b><button class="del" id="hpx">닫기</button></div><div class="hpk">${PACKS.map(([e,t,sub,L],i)=>`<div class="card"><h3>${e} ${t} <small class="hint" style="font-weight:400">${sub}</small></h3><div class="chips">${L.map(n=>`<button data-hpn="${esc(n)}" class="${have(n)?'have':''}">${esc(n)}</button>`).join('')}</div><button class="btn" data-hpall="${i}">＋ 모두 더하기</button></div>`).join('')}</div></div>`;
+  const close=()=>{S.hidden=true;S.innerHTML='';renderHabits()};$('#hpx').onclick=close;
+  S.querySelectorAll('[data-hpn]').forEach(b=>b.onclick=()=>{if(b.classList.contains('have'))return;if(habAdd(b.dataset.hpn))b.classList.add('have')});
+  S.querySelectorAll('[data-hpall]').forEach(b=>b.onclick=()=>{const L=PACKS[+b.dataset.hpall][3].filter(n=>!have(n));let n=0;L.forEach(x=>{if(SET.habits.length<20&&!have(x)){SET.habits.push({id:'h'+uid(),name:x});n++}});if(n){habSave();toast(`✅ 습관 ${n}개를 더했습니다.`)}else toast(SET.habits.length>=20?'습관은 20개까지 둘 수 있습니다.':'이미 모두 있습니다.');packs()})}
+async function month(){const [y,mo]=hpM.split('-').map(Number);const first=hpM+'-01',len=new Date(y,mo,0).getDate(),T=today();const m=await allMap();const get=d=>d===D.date?D:(m.get(d)||null);
+  const lead=(new Date(y,mo-1,1).getDay()+6)%7;$('#hlabel').textContent=`${y}년 ${mo}월`;
+  const H=SET.habits.map((hb,i)=>{let c=0;const cells=[];for(let k=1;k<=len;k++){const d=hpM+'-'+String(k).padStart(2,'0');const on=!!(get(d)?.habits||{})[hb.id];if(on)c++;cells.push(`<button data-hpd="${d}" data-hpid="${hb.id}" class="${on?'on':''}${d===T?' td':''}" ${d>T?'disabled':''}>${k}</button>`)}
+    return`<div class="hpc" style="--hc:${hc(hb,i)}"><b>${esc(hb.name)}</b><div class="hpg">${'월화수목금토일'.split('').map(w=>`<i>${w}</i>`).join('')}${'<span></span>'.repeat(lead)}${cells.join('')}</div><div class="hpf"><span>달성 <b>${Math.round(c/len*100)}%</b>${(()=>{let n=0,d=T;if(!(get(d)?.habits||{})[hb.id])d=addD(d,-1);while((get(d)?.habits||{})[hb.id]&&n<999){n++;d=addD(d,-1)}return n>1?` · 🔥${n}`:''})()}</span><span>✓ <b>${c}</b>/${len}</span></div></div>`}).join('');
+  $('#htable').innerHTML=SET.habits.length?`<div class="hpm">${H}</div>`:'<p class="hint" style="padding:12px">아직 습관이 없습니다. ⭐ 추천 묶음에서 골라 보십시오.</p>';
+  $('#htable').querySelectorAll('[data-hpd]').forEach(b=>b.onclick=()=>tog(b.dataset.hpd,b.dataset.hpid))}
+function bar(){const host=$('#grHab');if(!host||$('#hpbar'))return;const wk=host.querySelector('.wk');const b=document.createElement('div');b.id='hpbar';
+  b.innerHTML='<div class="seg"><button data-hv="w">2주</button><button data-hv="m">한 달</button></div><button class="hpadd" id="hppk">⭐ 추천 묶음</button>';host.insertBefore(b,wk||host.firstChild);
+  b.querySelectorAll('[data-hv]').forEach(x=>x.onclick=()=>{mode=x.dataset.hv;try{localStorage.setItem('gj-hview',mode)}catch(e){}renderHabits()});$('#hppk').onclick=packs;
+  ['hprev','hnext'].forEach(id=>{const e=$('#'+id);if(e)e.addEventListener('click',ev=>{if(mode!=='m')return;ev.stopImmediatePropagation();ev.preventDefault();const [y,mo]=hpM.split('-').map(Number);const d=new Date(y,mo-1+(id==='hprev'?-1:1),1);hpM=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');renderHabits()},true)})}
+const _rh=renderHabits;renderHabits=async function(){css();bar();
+  const r=await _rh.apply(this,arguments);
+  try{$('#hpbar').querySelectorAll('[data-hv]').forEach(x=>x.classList.toggle('on',x.dataset.hv===mode));
+    const hint=$('#grHab .htable+p.hint');if(hint)hint.hidden=mode==='m';
+    if(mode==='m')await month();
+    else{const rows=[...$('#htable').querySelectorAll('tbody tr')];SET.habits.forEach((hb,i)=>{const tr=rows[i];if(tr){tr.dataset.hc='1';tr.style.setProperty('--hc',hc(hb,i))}})}}catch(e){console.warn('habplus',e)}
+  return r};
 })();
 </script>
 </body></html>
