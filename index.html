@@ -8223,7 +8223,7 @@ function tipFold(){if(SET.tipFold===false)return;document.querySelectorAll('p.q:
 function tipUnfold(){document.querySelectorAll('.tipb').forEach(b=>b.remove());document.querySelectorAll('.tipf').forEach(p=>p.classList.remove('tipf','tipshow'))}
 /* 가로로 넘치는 탭 줄: 양끝을 흐리게 해서 더 있음을 알립니다 */
 function segFade(el){if(!el||!el.classList)return;const more=el.scrollWidth>el.clientWidth+4;el.classList.toggle('sfr',more&&el.scrollLeft+el.clientWidth<el.scrollWidth-4);el.classList.toggle('sfl',more&&el.scrollLeft>4)}
-function segFadeAll(){if(document.hidden)return;const L=[...document.querySelectorAll('.seg,.snp,.snp2')].filter(el=>!el.closest('[hidden]'));const M=L.map(el=>el.offsetParent?[el.scrollWidth,el.clientWidth,el.scrollLeft]:null);L.forEach((el,i)=>{const m=M[i];if(!m)return;const more=m[0]>m[1]+4;el.classList.toggle('sfr',more&&m[2]+m[1]<m[0]-4);el.classList.toggle('sfl',more&&m[2]>4)})}
+function segFadeAll(){if(document.hidden)return;const L=[...document.querySelectorAll('.seg,.snp,.snp2,.crql,.mgtbw,.sch')].filter(el=>!el.closest('[hidden]'));const M=L.map(el=>el.offsetParent?[el.scrollWidth,el.clientWidth,el.scrollLeft]:null);L.forEach((el,i)=>{const m=M[i];if(!m)return;const more=m[0]>m[1]+4;el.classList.toggle('sfr',more&&m[2]+m[1]<m[0]-4);el.classList.toggle('sfl',more&&m[2]>4)})}
 /* 오늘 화면: 위쪽 시간 카드가 화면 밖으로 나가면 얇은 바로가기 줄을 띄웁니다 */
 function dmSync(){const M=$('#daymini');if(!M)return;const md0=$('#mode');const on=curSection==='day'&&md0&&md0.offsetParent&&md0.getBoundingClientRect().bottom<0&&$('#focusov').hidden&&$('#taskedit').hidden&&$('#sheet').hidden;
   M.classList.toggle('show',!!on);M.setAttribute('aria-hidden',on?'false':'true');if(on){const dt=parseD(cur);$('#dmd').textContent=`${dt.getMonth()+1}/${dt.getDate()}${cur===today()?'':'⚠️'}`;M.querySelectorAll('[data-dm]').forEach(b=>b.classList.toggle('on',b.dataset.dm===mode))}}
@@ -8280,7 +8280,7 @@ function uiInit(){applyView();setGrid('');
   $('#daymini').querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{mode=b.dataset.dm;renderDay();const m=$('#mode');if(m)scrollTo({top:Math.max(0,m.getBoundingClientRect().top+scrollY-60)});dmSync()});
   $('#dmtop').onclick=()=>scrollTo({top:0,behavior:'smooth'});$('#dmd').onclick=()=>scrollTo({top:0,behavior:'smooth'});
   addEventListener('scroll',()=>{if(SET.dayMini!==false)dmSync();else $('#daymini').classList.remove('show')},{passive:true});
-  document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&(t.classList.contains('seg')||t.classList.contains('snp')||t.classList.contains('snp2')))segFade(t)},{capture:true,passive:true});
+  document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&(t.classList.contains('seg')||t.classList.contains('snp')||t.classList.contains('snp2')||t.classList.contains('crql')||t.classList.contains('mgtbw')||t.classList.contains('sch')))segFade(t)},{capture:true,passive:true});
   DECO.add('팁 접기·탭 줄',{wait:220,run:()=>{try{if(document.hidden)return;tipFold();segFadeAll();[...document.querySelectorAll('.seg .on')].filter(b=>!b.parentElement.dataset.sc&&!b.closest('[hidden]')).forEach(b=>{const p=b.parentElement;if(p.scrollWidth>p.clientWidth+4&&!p.dataset.sc){p.dataset.sc='1';p.scrollLeft=Math.max(0,b.offsetLeft-p.clientWidth/2+b.offsetWidth/2)}});if(SET.dayMini!==false)dmSync()}catch(e){}}});
   addEventListener('resize',segFadeAll);
   const _rbk=renderBkCard;renderBkCard=async function(){const r=await _rbk.apply(this,arguments);try{renderViewCard()}catch(e){}try{if(typeof renderWatchCard==='function')renderWatchCard()}catch(e){}return r};
@@ -16305,7 +16305,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/596})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/597})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -21072,6 +21072,58 @@ nav.main button[aria-selected="true"] .ne {
   try{const o=lvApply;lvApply=function(){const r=o.apply(this,arguments);rm();try{document.documentElement.classList.toggle('taste',lkCur()==='taste')}catch(e){}return r}}catch(e){}
   const st=document.createElement('style');st.textContent='[data-vlk="cute"]{display:none!important}.nbcv{box-shadow:none!important;background:var(--paper)!important}';document.head.appendChild(st);
   rm();try{document.documentElement.classList.toggle('taste',lkCur()==='taste')}catch(e){}
+})();
+</script>
+<script id="polish-js">
+/* v597 다듬기: ①가로 스크롤 힌트 ②하단 고정 바 쌓기·본문 끝 여백 ③느낀 점 입력칸 ④백업 화면 요약 ⑤시트 닫은 뒤 위치 유지 */
+(function(){
+  const st=document.createElement('style');st.id='polish-css';st.textContent=`
+.wrap{padding-bottom:calc(var(--botpad,88px) + 28px)!important}
+.bbvned{margin:6px 0 16px 10px!important;padding:10px!important;background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--acc2,var(--acc));border-radius:10px;scroll-margin-bottom:170px}
+.bbvned textarea{width:100%;min-height:112px!important;padding:10px 12px;line-height:1.7}
+.bbvned .row{display:flex;flex-wrap:nowrap!important;gap:8px!important;margin-top:8px!important;align-items:center}
+.bbvned .row .btn{min-height:38px;flex:none}
+.bbvned .row .hint{flex:1;min-width:0;text-align:right}
+#out{white-space:pre-wrap;word-break:break-all;font-size:.72rem;line-height:1.45;min-height:110px;max-height:200px;width:100%}
+#outsum{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:.86rem;line-height:1.7}
+#outsum b{font-variant-numeric:tabular-nums}
+#outsum:empty{display:none}
+`;document.head.appendChild(st);
+
+  /* ② 하단 고정 바: 탭바 위로 차례로 쌓고, 본문 끝 여백·떠 있는 버튼 높이를 맞춤 */
+  const shown=e=>{if(!e||e.hidden)return false;const r=e.getBoundingClientRect();if(r.height<2)return false;const c=getComputedStyle(e);return c.display!=='none'&&c.visibility!=='hidden'};
+  const put=(e,v)=>{const w=v+'px';if(e.dataset.pb!==w){e.dataset.pb=w;e.style.setProperty('bottom',w,'important')}};
+  function tick(){try{if(document.hidden)return;
+    const nav=document.querySelector('nav.main');let base=shown(nav)?Math.round(nav.getBoundingClientRect().height):0;
+    for(const e of document.querySelectorAll('.mpbar,.zmbar')){if(!shown(e))continue;put(e,base);base+=Math.round(e.getBoundingClientRect().height)}
+    for(const e of document.querySelectorAll('.fab,.navbk')){if(shown(e))put(e,base+12)}
+    const v=Math.max(88,base+16)+'px';const R=document.documentElement;if(R.dataset.bp!==v){R.dataset.bp=v;R.style.setProperty('--botpad',v)}
+  }catch(e){}}
+  setInterval(tick,700);addEventListener('resize',tick);document.addEventListener('click',()=>setTimeout(tick,150),true);setTimeout(tick,300);
+
+  /* ③ 느낀 점 입력칸: 열리면 화면 안쪽으로 */
+  try{const o=bbVNEdit;bbVNEdit=function(R){const r=o.apply(this,arguments);try{setTimeout(()=>{const e=(R||document).querySelector('.bbvned');if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'})},80)}catch(e){}return r}}catch(e){}
+
+  /* ④ 백업 화면: 줄바꿈 정렬 + 주요 항목 요약 */
+  const fmtN=n=>(n||0).toLocaleString('ko-KR');
+  function sumOf(txt){const out=document.getElementById('outsum')||(()=>{const d=document.createElement('div');d.id='outsum';const t=document.getElementById('out');if(t)t.parentNode.insertBefore(d,t);return d})();
+    try{if(!txt||txt.length<500||txt[0]!=='{'){out.innerHTML='';return}
+      const p=JSON.parse(txt);if(!p||!Array.isArray(p.days)){out.innerHTML='';return}
+      const ds=p.days.map(d=>d&&d.date).filter(Boolean).sort();const L=x=>{try{return((x&&(x.list||x.items))||[]).length}catch(e){return 0}};
+      const ph=p.photos?Object.keys(p.photos).length:0;
+      out.innerHTML=`<div><b>백업 내용</b> · ${(txt.length/1048576).toFixed(1)}MB${p.exported?' · '+p.exported+' 내보냄':''}</div>`+
+       `<div>📅 일지 <b>${fmtN(p.days.length)}</b>일${ds.length?` (${ds[0]} ~ ${ds[ds.length-1]})`:''}</div>`+
+       `<div>📝 노트 <b>${fmtN((p.notes||[]).length)}</b> · 🎯 목표 <b>${fmtN(L(p.goals))}</b> · ✅ 할 일 <b>${fmtN(L(p.tasks))}</b> · 👥 사람 <b>${fmtN(L(p.people))}</b> · 📚 책 <b>${fmtN(L(p.books))}</b></div>`+
+       `<div>🖼 사진 <b>${fmtN(ph)}</b>${p.recs&&Object.keys(p.recs).length?` · 🗂 통화·문자 기록 ${fmtN(Object.keys(p.recs).length)}묶음`:''}</div>`}catch(e){out.innerHTML=''}}
+  try{const sf=saveFile;saveFile=async function(){const r=await sf.apply(this,arguments);try{const o=document.getElementById('out');if(o&&o.value&&o.readOnly)sumOf(o.value)}catch(e){}return r}}catch(e){}
+  document.addEventListener('paste',e=>{const t=e.target;if(t&&t.id==='out')setTimeout(()=>sumOf(t.value),60)},true);
+
+  /* ⑤ 시트를 닫으면 열기 전 스크롤 위치로 */
+  const track=id=>{const S=document.getElementById(id);if(!S||S._pt)return;S._pt=1;let y=0,sec='',was=!S.hidden;
+    new (window.__MO0||MutationObserver)(()=>{const now=!S.hidden;if(now&&!was){y=scrollY;sec=typeof curSection!=='undefined'?curSection:''}
+      if(!now&&was&&y>40&&(typeof curSection==='undefined'||curSection===sec)){const t=y;[60,220,520].forEach(ms=>setTimeout(()=>{if(Math.abs(scrollY-t)>40&&(typeof curSection==='undefined'||curSection===sec)&&Date.now()-(window.__lastNav||0)>0)scrollTo(0,t)},ms))}
+      was=now}).observe(S,{attributes:true,attributeFilter:['hidden']})};
+  track('sheet');track('taskedit');
 })();
 </script>
 </body></html>
