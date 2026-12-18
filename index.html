@@ -12216,7 +12216,9 @@ function nMdOf(n){let body=n.body||'';if(n.bdoc&&!n.md){try{const d=document.cre
   const head=`# ${nTitle(n).replace(/^👤 /,'')}\n\n> ${n.date} · ${nPlace(n)}${tg.length?' · '+tg.map(x=>'#'+x).join(' '):''}`;
   return[head,body.trim(),...ex].filter(Boolean).join('\n\n')+'\n'+((n.photos||[]).length||(n.ink||[]).length?`\n_(사진·손글씨는 파일에 들어 있지 않습니다.)_\n`:'')}
 function nHtmlOf(n){let b='';try{if(n.bdoc&&!n.md){const d=document.createElement('div');d.innerHTML=n.bdoc;d.querySelectorAll('img,canvas,script').forEach(x=>x.remove());b=d.innerHTML}else b=mdToHtml(n.body||'')}catch(e){b=esc(n.body||'')}
-  const tg=tagsOf(n);return`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(nTitle(n))}</title><style>body{font:16px/1.75 'Noto Sans KR',sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:#111}h1{font-size:1.4rem}blockquote{color:#666;border-left:3px solid #ccc;margin:0 0 16px;padding-left:10px}table{border-collapse:collapse}td,th{border:1px solid #bbb;padding:4px 8px}</style></head><body><h1>${esc(nTitle(n).replace(/^👤 /,''))}</h1><blockquote>${esc(n.date)} · ${esc(nPlace(n))}${tg.length?' · '+tg.map(x=>'#'+esc(x)).join(' '):''}</blockquote>${b}</body></html>`}
+  const tg=tagsOf(n);return`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(nTitle(n))}</title><style>body{font:16px/1.75 'Noto Sans KR',sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:#111}h1{font-size:1.4rem}blockquote{color:#666;border-left:3px solid #ccc;margin:0 0 16px;padding-left:10px}table{border-collapse:collapse}td,th{border:1px solid #bbb;padding:4px 8px}</style></head><body><h1>${esc(nTitle(n).replace(/^👤 /,''))}</h1><blockquote>${esc(n.date)} · ${esc(nPlace(n))}${tg.length?' · '+tg.map(x=>'#'+esc(x)).join(' '):''}</blockquote>${b}
+
+</body></html>`}
 function nExportOpen(n){try{if(BD.n===n&&$('#bded'))bdSave(true)}catch(e){}
   const S=$('#sheet');S.hidden=false;const nm=((nTitle(n).replace(/^👤 /,'')||'노트').replace(/[\\/:*?"<>|\n\r]/g,' ').trim().slice(0,40)||'노트')+'_'+n.date;
   S.innerHTML=`<div class="sheetbox" role="dialog" aria-label="내보내기"><div class="shead"><b>📤 이 노트 내보내기</b><button class="del" id="nex">닫기</button></div>
@@ -16306,7 +16308,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/601})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/607})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -18901,6 +18903,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 </script>
 <!--BIBLE{--><!--}BIBLE-->
 <div id="miniov" class="miniov" hidden></div>
+
+
 </body></html>
 
 <style id="qtsetcss">.qtset{margin:4px 0 8px}.qtset>summary{cursor:pointer;list-style:none;padding:4px 0}.qtset>summary::-webkit-details-marker{display:none}.qtset>summary u{margin-left:4px}.qtset[open]>summary{margin-bottom:4px}.qtnow{display:inline-block;font-size:.75em;font-weight:700;padding:1px 7px;border-radius:999px;background:#2e7d6b;color:#fff;vertical-align:1px}.qtcw{border-color:#2e7d6b}</style>
@@ -21261,7 +21265,122 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
 })();
 </script>
 
-</body></html>
+
+
+</body><script id="v601-note-lifecycle">
+/* v601: 노트의 기록-정리-실행-보관 흐름을 가볍게 표시한다. 기존 노트 데이터 구조·저장 방식은 유지하고 선택 필드만 추가한다. */
+(function(){'use strict';
+const ST=[['inbox','📥 수집'],['整理','🗂 정리'],['action','▶ 실행'],['archive','📦 보관']];
+const label=v=>(ST.find(x=>x[0]===v)||['','미분류'])[1];
+const oldCard=noteCard;noteCard=function(n,showDate){let h=oldCard.apply(this,arguments);if(!n||n.person)return h;const v=n.stage||'';const tag=`<i class="nstage" data-stage="${v}">${label(v)}</i>`;return h.replace(/(<span class="ntop">)/,`$1${tag} · `)};
+const oldEditor=renderEditor;renderEditor=function(){const out=oldEditor.apply(this,arguments);try{const n=nEdit&&NOTES.get(nEdit),R=document.querySelector('#nbody .paper');if(!n||!R||n.person)return out;let bar=R.querySelector('#nlife');if(!bar){bar=document.createElement('div');bar.id='nlife';bar.className='nlife';const anchor=R.querySelector('.tagrow');if(anchor)anchor.insertAdjacentElement('afterend',bar);else R.prepend(bar)}const val=n.stage||'';bar.innerHTML=`<span>노트 상태</span><select id="nstage" aria-label="노트 상태"><option value="">미분류</option>${ST.map(([k,l])=>`<option value="${k}" ${val===k?'selected':''}>${l}</option>`).join('')}</select><small>기록을 정리하거나 실행으로 옮길 때 상태를 바꾸십시오.</small>`;bar.querySelector('select').onchange=e=>{if(e.target.value)n.stage=e.target.value;else delete n.stage;saveNote(n,true)}}catch(e){console.warn('v601 note lifecycle',e)}return out};
+const css=document.createElement('style');css.textContent=`.nlife{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:7px 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}.nlife>span{font-weight:700;font-size:.82rem}.nlife select{width:auto;min-width:110px;max-width:45%;padding:5px 8px}.nlife small{font-size:.72rem;color:var(--muted);flex:1 1 150px}.nstage{font-style:normal;font-size:.68rem;font-weight:700;color:var(--pen);background:var(--pen-soft);border-radius:5px;padding:2px 5px;margin-right:3px}`;document.head.appendChild(css);window.GrowthJournalV601={stages:ST.map(x=>({id:x[0],label:x[1]}))};})();
+</script>
+<script id="v602-note-workflow">
+/* v602: 노트와 목표·할 일을 명시적으로 연결한다. 기존 목표·할 일·노트 저장소를 그대로 사용한다. */
+(function(){'use strict';
+const esc2=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const oldCard=noteCard;
+noteCard=function(n,showDate){let h=oldCard.apply(this,arguments);if(!n||n.person)return h;const g=(n.goalRefs||[]).length,t=(n.taskRefs||[]).length;if(!g&&!t)return h;return h.replace(/(<span class="ntop">)/,`$1<span class="nrefmeta">${g?'🎯 '+g:''}${g&&t?' · ':''}${t?'☑ '+t:''}</span> · `)};
+const oldEditor=renderEditor;
+renderEditor=function(){const out=oldEditor.apply(this,arguments);try{const n=nEdit&&NOTES.get(nEdit),paper=document.querySelector('#nbody .paper');if(!n||!paper||n.person)return out;
+ let box=paper.querySelector('#nworklinks');if(!box){box=document.createElement('section');box.id='nworklinks';box.className='nworklinks';const anchor=paper.querySelector('#nlbox');if(anchor)anchor.insertAdjacentElement('afterend',box);else paper.appendChild(box)}
+ const goals=(n.goalRefs||[]).map(id=>(GOALS.list||[]).find(g=>g.id===id)).filter(Boolean);
+ const tasks=(n.taskRefs||[]).map(id=>(TASKS.items||[]).find(t=>t.id===id)).filter(Boolean);
+ box.innerHTML=`<div class="nwlhead"><b>🎯 목표·할 일 연결</b><span class="hint">노트 내용을 실행으로 이어가기</span></div>
+ <div class="nwlgroup"><b>연결된 목표 ${goals.length}</b><button type="button" class="del" id="nwgadd">＋ 목표 연결</button></div>
+ ${goals.length?goals.map(g=>`<div class="nwlitem"><span>🎯 ${esc2(g.title)} <small>${g.done?'완료':({y:'연간',m:'월간',w:'주간',q:'분기',h:'반기'}[g.lv]||'목표')}</small></span><button type="button" class="del" data-nwgx="${esc2(g.id)}" aria-label="목표 연결 해제">✕</button></div>`).join(''):'<p class="hint">연결된 목표가 없습니다.</p>'}
+ <div class="nwlgroup"><b>연결된 할 일 ${tasks.length}</b><button type="button" class="del" id="nwtadd">＋ 할 일 연결</button></div>
+ ${tasks.length?tasks.map(t=>`<div class="nwlitem"><span>${t.done?'✓':'☐'} ${esc2(t.title)} <small>${t.done?'완료':(t.due?md(t.due):'날짜 없음')}</small></span><button type="button" class="del" data-nwtx="${esc2(t.id)}" aria-label="할 일 연결 해제">✕</button></div>`).join(''):'<p class="hint">연결된 할 일이 없습니다.</p>'}
+ <p class="hint">연결은 참고 관계만 설정합니다. 목표나 할 일의 내용·일정·완료 상태는 자동 변경되지 않습니다.</p>`;
+ const save=()=>saveNote(n,true);
+ const pick=(kind)=>{const S=$('#sheet');S.hidden=false;let q='';const draw=()=>{const arr=kind==='goal'?(GOALS.list||[]).filter(x=>x&&x.title): (TASKS.items||[]).filter(x=>x&&x.title);const refs=new Set(kind==='goal'?(n.goalRefs||[]):(n.taskRefs||[]));const rows=arr.filter(x=>!refs.has(x.id)&&(!q||String(x.title).toLowerCase().includes(q.toLowerCase()))).slice(0,100);S.querySelector('#nwlpicklist').innerHTML=rows.length?rows.map(x=>`<button type="button" class="nlkc pick" data-nwlpick="${esc2(x.id)}"><b>${kind==='goal'?'🎯':'☑'} ${esc2(x.title)}</b><small>${kind==='goal'?({y:'연간',m:'월간',w:'주간',q:'분기',h:'반기'}[x.lv]||'목표'):(x.done?'완료':(x.due?md(x.due):'날짜 없음'))}</small></button>`).join(''):'<p class="hint">연결할 항목이 없습니다.</p>';S.querySelectorAll('[data-nwlpick]').forEach(b=>b.onclick=()=>{const id=b.dataset.nwlpick;const key=kind==='goal'?'goalRefs':'taskRefs';n[key]=[...(n[key]||[]),id];save();close();renderEditor()})};
+ S.innerHTML=`<div class="sheetbox" role="dialog" aria-label="${kind==='goal'?'목표':'할 일'} 연결"><div class="shead"><b>${kind==='goal'?'🎯 연결할 목표':'☑ 연결할 할 일'} 선택</b><button type="button" class="del" id="nwlclose">닫기</button></div><input type="search" id="nwlq" placeholder="제목으로 검색"><div id="nwlpicklist" class="nlpl"></div></div>`;
+ const close=()=>{S.hidden=true;S.innerHTML=''};$('#nwlclose').onclick=close;S.onclick=e=>{if(e.target===S)close()};$('#nwlq').oninput=e=>{q=e.target.value;draw()};draw()};
+ const ga=$('#nwgadd'),ta=$('#nwtadd');if(ga)ga.onclick=()=>pick('goal');if(ta)ta.onclick=()=>pick('task');
+ box.querySelectorAll('[data-nwgx]').forEach(b=>b.onclick=()=>{n.goalRefs=(n.goalRefs||[]).filter(x=>x!==b.dataset.nwgx);save();renderEditor()});
+ box.querySelectorAll('[data-nwtx]').forEach(b=>b.onclick=()=>{n.taskRefs=(n.taskRefs||[]).filter(x=>x!==b.dataset.nwtx);save();renderEditor()});
+ }catch(e){console.warn('v602 note workflow',e)}return out};
+ const css=document.createElement('style');css.textContent=`.nworklinks{margin:12px 0;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}.nwlhead,.nwlgroup,.nwlitem{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.nwlhead{margin-bottom:9px}.nwlgroup{padding:7px 0;border-top:1px solid var(--line)}.nwlitem{padding:6px 3px;border-bottom:1px dashed var(--line);font-size:.88rem}.nwlitem small{display:inline-block;color:var(--muted);font-size:.75rem;margin-left:5px}.nworklinks>.hint{margin:8px 0 0}.nrefmeta{font-size:.68rem;color:var(--pen);font-weight:700}`;document.head.appendChild(css);
+ window.GrowthJournalV602={version:602};
+})();
+</script>
+
+
+<script id="v603-feature-hub">
+/* v603: 기능 허브 — 흩어진 메뉴를 목적별로 묶고 한눈에 탐색 */
+(function(){
+const _openSiteMapV603=openSiteMap;
+const V603_GROUPS=[
+ {id:'execute',title:'🗓️ 계획과 실행',desc:'시간을 배분하고 오늘 할 일을 실행합니다.',keys:['plan','short','task','work','routine','habit','cycle','gap']},
+ {id:'growth',title:'🎯 목표와 성장',desc:'비전과 목표를 세우고 변화와 성취를 돌아봅니다.',keys:['vision','goal','mine','pillar','pmd','wins','years','report','review','score','rfx','me']},
+ {id:'record',title:'📚 기록과 학습',desc:'생각·자료·독서·말씀을 모으고 다시 활용합니다.',keys:['note','bible','lines','book','rec']},
+ {id:'life',title:'🏡 생활 관리',desc:'건강·재정·관계·생활환경을 관리합니다.',keys:['people','budget','care','stuff']},
+ {id:'system',title:'⚙️ 앱과 환경',desc:'백업·설정과 앱 사용 환경을 관리합니다.',keys:['export']}
+];
+const css=document.createElement('style');css.textContent=`.v603hub{max-height:min(88vh,900px);overflow:auto}.v603intro{padding:10px 12px;border-radius:12px;background:var(--bg);margin:0 0 12px}.v603stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.v603stats span{font-size:.76rem;color:var(--muted);padding:4px 8px;border:1px solid var(--line);border-radius:20px}.v603search{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;margin:0 0 12px}.v603group{border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0;background:var(--paper)}.v603gh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px}.v603gh b{font-size:.96rem}.v603gh small{color:var(--muted);font-size:.72rem}.v603desc{font-size:.76rem;color:var(--muted);margin:0 0 8px}.v603tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.v603tile{min-height:48px;text-align:left;white-space:normal!important;display:flex;align-items:center;justify-content:space-between;gap:5px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit;font-size:.83rem;cursor:pointer}.v603tile:active{transform:scale(.985)}.v603tile small{font-size:.67rem;color:var(--muted);white-space:nowrap}.v603empty{padding:14px;text-align:center;color:var(--muted);font-size:.85rem}.v603foot{font-size:.73rem;color:var(--muted);margin:10px 2px 0}@media(min-width:620px){.v603tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}`;
+document.head.appendChild(css);
+function openHub(){const S=$('#sheet');if(!S)return _openSiteMapV603();S.hidden=false;
+ const items=[];const M=navMap();MAPG.forEach(([g])=>(M[g]||[]).forEach(k=>mapExp(k).forEach(id=>{if(!items.some(x=>x.id===id))items.push({id,label:mapLabel(id),hidden:isHid(id)})})));
+ // 현재 메뉴 구조에 포함되지 않은 기능도 누락되지 않도록 전체 메뉴 정의에서 보완한다.
+ SECS_ALL.forEach(id=>{if(id!=='day'&&!items.some(x=>x.id===id)&&SUBL[id])items.push({id,label:mapLabel(id),hidden:isHid(id)})});
+ const active=items.filter(x=>!x.hidden);const hidden=items.filter(x=>x.hidden);
+ const render=()=>{const q=(S.querySelector('#v603q')?.value||'').trim().toLowerCase();const groups=V603_GROUPS.map(g=>{const list=active.filter(x=>g.keys.includes(x.id)&&(!q||x.label.toLowerCase().includes(q)||x.id.includes(q)));return{...g,list}}).filter(g=>g.list.length);
+ const assigned=new Set(V603_GROUPS.flatMap(g=>g.keys));const other=active.filter(x=>!assigned.has(x.id)&&(!q||x.label.toLowerCase().includes(q)||x.id.includes(q)));
+ S.querySelector('.v603body').innerHTML=groups.map(g=>`<section class="v603group"><div class="v603gh"><b>${g.title}</b><small>${g.list.length}개 기능</small></div><p class="v603desc">${g.desc}</p><div class="v603tiles">${g.list.map(x=>`<button class="v603tile" type="button" data-v603go="${x.id}"><span>${esc(x.label)}</span><small>열기 ›</small></button>`).join('')}</div></section>`).join('')+(other.length?`<section class="v603group"><div class="v603gh"><b>그 밖의 기능</b><small>${other.length}개</small></div><div class="v603tiles">${other.map(x=>`<button class="v603tile" type="button" data-v603go="${x.id}">${esc(x.label)}<small>열기 ›</small></button>`).join('')}</div></section>`:'')+(hidden.length&&!q?`<details class="v603group"><summary>숨겨 둔 기능 ${hidden.length}개</summary><p class="v603desc">설정 또는 메뉴 표시 설정에서 다시 보이게 할 수 있습니다.</p><div class="v603tiles">${hidden.map(x=>`<button class="v603tile" type="button" data-v603go="${x.id}">${esc(x.label)}<small>숨김</small></button>`).join('')}</div></details>`:'')||'<div class="v603empty">검색 결과가 없습니다.</div>';
+ S.querySelectorAll('[data-v603go]').forEach(b=>b.onclick=()=>{const id=b.dataset.v603go;S.hidden=true;S.innerHTML='';openSection(id)});
+ };
+ S.innerHTML=`<div class="sheetbox v603hub" role="dialog" aria-label="성장일지 기능 한눈에 보기"><div class="shead"><b>🗺️ 기능 한눈에 보기</b><button class="del" id="v603x">닫기</button></div><div class="v603intro"><b>성장일지의 기능을 목적별로 모았습니다.</b><div class="v603stats"><span>사용 가능 ${active.length}개</span><span>기능 묶음 ${V603_GROUPS.length}개</span><span>숨김 ${hidden.length}개</span></div></div><input id="v603q" class="v603search" type="search" placeholder="기능 이름 검색"><div class="v603body"></div><p class="v603foot">기능을 누르면 해당 화면으로 이동합니다. 메뉴의 실제 배치와 즐겨찾기 설정은 그대로 유지됩니다.</p><div class="row" style="justify-content:space-between;margin-top:10px"><button class="btn ghost small" id="v603edit">메뉴 위치 바꾸기</button><button class="btn small" id="v603done">완료</button></div></div>`;
+ const close=()=>{S.hidden=true;S.innerHTML=''};$('#v603x').onclick=close;$('#v603done').onclick=close;S.onclick=e=>{if(e.target===S)close()};$('#v603q').oninput=render;$('#v603edit').onclick=()=>{close();_openSiteMapV603(true)};render();
+}
+openSiteMap=function(edit){if(edit)return _openSiteMapV603(true);return openHub()};
+window.GrowthJournalV603={version:603,groups:V603_GROUPS.length};
+})();
+
+</script>
+
+<script id="v604-integrated-ui">
+/* v604: 다섯 영역 내비게이션과 실행-기록-성장 연결 UI */
+(function(){'use strict';
+ const nav=document.querySelector('nav.main');if(!nav)return;
+ const by=g=>nav.querySelector(`button[data-g="${g}"]`);
+ const pillar=by('pillar'),note=by('note'),growth=by('goal'),all=by('set'),today=by('day'),plan=by('plan');
+ // 기존 그룹 ID와 화면 전환 로직은 보존하고 표시만 다섯 영역으로 재구성한다.
+ /* 성경 탭은 그대로 둔다(숨기지 않음) */
+ const decorate=(b,icon,label,role)=>{if(!b)return;b.dataset.v604Role=role;const n=b.querySelector('.ne');if(n)n.textContent=icon;b.lastChild&&b.lastChild.nodeType===3?(b.lastChild.textContent=label):b.append(document.createTextNode(label));b.setAttribute('aria-label',label)};
+ decorate(today,'☀️','오늘','today');decorate(plan,'🧭','계획','plan');decorate(note,'📚','기록','record');decorate(growth,'🌱','성장','growth');decorate(all,'▦','전체','all');
+ // '전체'는 기존 설정 그룹 이동 대신 목적별 기능 허브를 연다. 설정은 상단 ⚙ 및 허브에서 유지한다.
+ nav.addEventListener('click',e=>{const b=e.target.closest('button[data-g="set"]');if(!b)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();nav.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b?'true':'false'));openSiteMap()},true);
+ // 성경·기도는 기록 영역에서 바로 접근할 수 있도록 기록 화면의 보조 탐색에 노출한다.
+ const _openSection=openSection;
+ openSection=function(v){_openSection.apply(this,arguments);if(v==='bible'){nav.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===(pillar||note)?'true':'false'))}};
+ const addBibleShortcut=()=>{try{if(curSection!=='note')return;const sn=document.querySelector('#subnav');if(!sn||sn.hidden||sn.querySelector('[data-v604-bible]'))return;const b=document.createElement('button');b.type='button';b.dataset.v604Bible='1';b.className='v604-bible';b.textContent='📖 성경·기도';b.addEventListener('click',()=>openSection('bible'));const row=sn.querySelector('.snp');if(row)row.appendChild(b);else sn.appendChild(b)}catch(_){}};
+ const oldOpen=window.openSection; // expose the wrapped navigation for legacy callers
+ window.openSection=openSection;
+ // 기능 허브 상단에 앱의 핵심 사용 흐름을 배치해 기능 간 관계를 드러낸다.
+ const _openHubV604=openSiteMap;
+ openSiteMap=function(edit){_openHubV604.apply(this,arguments);if(edit)return;const intro=document.querySelector('#sheet .v603intro');if(!intro||intro.querySelector('.v604-flow'))return;const flow=document.createElement('div');flow.className='v604-flow';flow.innerHTML=`<div class="v604-flowhead"><b>성장의 흐름</b><small>실행한 만큼 기록되고, 기록한 만큼 다음 계획이 선명해집니다.</small></div><div class="v604-flowsteps"><button type="button" data-v604-flow="day"><i>01</i><b>오늘</b><small>실행</small></button><span>›</span><button type="button" data-v604-flow="plan"><i>02</i><b>계획</b><small>설계</small></button><span>›</span><button type="button" data-v604-flow="note"><i>03</i><b>기록</b><small>축적</small></button><span>›</span><button type="button" data-v604-flow="report"><i>04</i><b>성장</b><small>분석</small></button></div>`;intro.appendChild(flow);flow.querySelectorAll('[data-v604-flow]').forEach(b=>b.onclick=()=>{const id=b.dataset.v604Flow;const sh=document.querySelector('#sheet');sh.hidden=true;sh.innerHTML='';openSection(id)})};
+ document.addEventListener('click',e=>{if(e.target.closest('nav.main button'))setTimeout(addBibleShortcut,0)},true);
+ const css=document.createElement('style');css.id='v604-ui-css';css.textContent=`
+ nav.main{gap:5px!important;padding-left:9px!important;padding-right:9px!important;border-top:1px solid color-mix(in srgb,var(--acc) 24%,var(--line))!important}
+ nav.main button[data-v604-role]{position:relative;min-width:0;border-radius:15px!important;transition:background .18s,transform .18s;color:var(--muted)}
+ nav.main button[data-v604-role] .ne{display:grid;place-items:center;width:29px;height:27px;border-radius:10px;font-size:1.25rem!important}
+ nav.main button[data-v604-role][aria-selected="true"]{background:linear-gradient(145deg,color-mix(in srgb,var(--acc) 19%,var(--paper)),color-mix(in srgb,var(--pen) 9%,var(--paper)))!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 24%,transparent),0 3px 10px rgba(0,0,0,.045)}
+ nav.main button[data-v604-role][aria-selected="true"] .ne{background:color-mix(in srgb,var(--acc) 17%,var(--paper));transform:translateY(-2px) scale(1.06)!important}
+ nav.main button[data-v604-role="all"] .ne{font-size:1.35rem!important;font-weight:800}
+ #subnav .v604-bible{flex:0 0 auto;border:1px solid color-mix(in srgb,var(--acc) 28%,var(--line));border-radius:18px;padding:6px 10px;background:color-mix(in srgb,var(--acc) 8%,var(--paper));color:var(--ink);font:inherit;font-size:.78rem}
+ #subnav .v604-bible:active{transform:scale(.97)}
+ .v604-flow{margin-top:12px;padding:11px 10px 9px;border-radius:13px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 11%,var(--paper)),color-mix(in srgb,var(--pen) 7%,var(--paper)));border:1px solid color-mix(in srgb,var(--acc) 20%,var(--line))}
+ .v604-flowhead{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}.v604-flowhead b{font-size:.84rem}.v604-flowhead small{font-size:.69rem;color:var(--muted);white-space:normal}
+ .v604-flowsteps{display:flex;align-items:stretch;gap:4px}.v604-flowsteps>span{align-self:center;color:var(--muted);font-size:1.1rem}.v604-flowsteps button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 6px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);text-align:left;font:inherit}.v604-flowsteps button i{font-size:.58rem;color:var(--acc);font-style:normal;font-weight:800}.v604-flowsteps button b{font-size:.75rem}.v604-flowsteps button small{font-size:.62rem;color:var(--muted)}.v604-flowsteps button:active{transform:scale(.97)}
+ @media(min-width:700px){nav.main button[data-v604-role]{max-width:150px}}
+ `;document.head.appendChild(css);
+ // 초기 진입 및 뒤로가기·다른 화면에서의 기록 재진입에도 성경 바로가기를 복원한다.
+ const mo=new MutationObserver(()=>{if(curSection==='note')addBibleShortcut()});const sn=document.querySelector('#subnav');if(sn)mo.observe(sn,{childList:true,subtree:true});
+ window.GrowthJournalV604={version:604,areas:['오늘','계획','기록','성장','전체']};
+})();
+</script>
+</html>
 
 <style id="oneline-css">
 h1,h2,h3,h4,summary,button,.chip,.btn,.mhead,.fl,.shead b,.pcrel,.plgi span,.card h3 small{white-space:nowrap!important}
@@ -21290,4 +21409,39 @@ function later(){if(!t)t=setTimeout(()=>{t=0;fit()},150)}
 new (window.__MO0||MutationObserver)(ms=>{ms.forEach(m=>{if(m.type==='attributes'||m.type==='characterData')dirty.add(m.target);else{dirty.add(m.target);m.addedNodes.forEach(n=>dirty.add(n))}});later()}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','open']});
 addEventListener('resize',()=>{all=true;later()});addEventListener('load',()=>{all=true;later()});setTimeout(()=>{all=true;fit()},800);
 }catch(_){}})();
+</script>
+
+
+<script id="v606-compact-flow">
+/* v606: 화면 상단의 긴 안내 카드를 한 줄형 실행 경로로 축소 */
+(function(){'use strict';
+ const routes={
+  day:{label:'오늘 · 실행',links:[['task','할 일'],['note','기록'],['report','돌아보기']]},
+  plan:{label:'계획 · 설계',links:[['goal','목표'],['plan','시간'],['day','오늘']]},
+  record:{label:'기록 · 축적',links:[['note','노트'],['goal','목표 연결'],['report','분석']]},
+  growth:{label:'성장 · 분석',links:[['report','분석'],['wins','성과'],['plan','다음 계획']]}
+ };
+ const pick=v=>v==='day'?'day':(['plan','pgoal','goal','short','task','work','routine','habit','gap'].includes(v)?'plan':(['note','bible','lines','book'].includes(v)?'record':(['mine','vision','people','budget','care','cycle','pillar','wins','years','report','review','rfx','score','pmd'].includes(v)?'growth':null)));
+ const original=window.openSection||openSection;
+ function paint(v){const k=pick(v);if(!k)return;const sec=document.getElementById('v-'+v);if(!sec||sec.hidden)return;
+  let bar=sec.querySelector(':scope > #v606-flow');if(!bar){bar=document.createElement('div');bar.id='v606-flow';bar.className='v606-flow';sec.insertBefore(bar,sec.firstChild)}
+  const r=routes[k];bar.innerHTML=`<span class="v606-label">${r.label}</span><span class="v606-links">${r.links.map(([id,t])=>`<button type="button" data-v606-go="${id}">${t}</button>`).join('')}</span>`;
+  bar.querySelectorAll('[data-v606-go]').forEach(b=>b.addEventListener('click',()=>openSection(b.dataset.v606Go)));
+ }
+ window.openSection=function(v){const result=original.apply(this,arguments);requestAnimationFrame(()=>{try{paint(v)}catch(_){}});return result};
+ if(typeof openSection==='function')openSection=window.openSection;
+ try{setTimeout(()=>paint(curSection||'day'),0)}catch(_){}
+ const st=document.createElement('style');st.id='v606-compact-flow-css';st.textContent=`
+ #v606-flow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;margin:2px 0 8px;padding:4px 7px;border:1px solid color-mix(in srgb,var(--acc) 17%,var(--line));border-radius:10px;background:color-mix(in srgb,var(--acc) 5%,var(--paper));}
+ .v606-label{flex:0 0 auto;font-size:.68rem;font-weight:800;color:var(--acc);white-space:nowrap}
+ .v606-links{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:none}.v606-links::-webkit-scrollbar{display:none}
+ .v606-links button{flex:0 0 auto;border:1px solid var(--line);border-radius:7px;padding:4px 7px;background:var(--paper);color:var(--ink);font:inherit;font-size:.65rem;line-height:1.2;white-space:nowrap}
+ /* 세로 공간은 줄이되 기존 입력·카드·기능의 표시와 동작은 유지 */
+ #v-day .datebar{margin:8px 0 7px}#v-note .seg{margin-top:8px!important}
+ section[id^="v-"]:not([hidden]) .card{margin-top:8px;margin-bottom:8px}
+ section[id^="v-"]:not([hidden]) .card h3{margin-top:0;margin-bottom:7px}
+ @media(max-width:380px){#v606-flow{gap:5px;padding:4px 6px}.v606-label{font-size:.63rem}.v606-links{gap:3px}.v606-links button{padding:4px 5px;font-size:.61rem}}
+ `;document.head.appendChild(st);
+ window.GrowthJournalV606={version:606,compactNavigation:true};
+})();
 </script>
