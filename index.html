@@ -16306,7 +16306,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/599})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/601})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -21148,6 +21148,119 @@ nav.main button[aria-selected="true"] .ne {
   track('sheet');track('taskedit');
 })();
 </script>
+
+<script id="v600-growth-dashboard">
+/* ===== v600: 통합 성장 요약 + 일간·주간·월간 AI 코칭
+   기존 돌아보기/기록 분석을 유지하고, 기존 기록을 읽기 전용으로 집계한다.
+   보안·저장·동기화·기존 데이터는 변경하지 않는다. */
+(function(){
+'use strict';
+if(typeof renderReview!=='function'||typeof allMap!=='function')return;
+const V6={
+  period:'week',
+  range(p){
+    const t=today();
+    if(p==='day')return[t,t];
+    if(p==='month')return[t.slice(0,7)+'-01',ymd(new Date(+t.slice(0,4),+t.slice(5,7),0))];
+    const m=mondayOf(t);return[m,addD(m,6)];
+  },
+  async data(p){
+    const [a,b]=this.range(p),m=await allMap(true),days=[];
+    for(let d=a;d<=b&&d<=today();d=addD(d,1)){const o=m.get(d);if(o&&hasAny(o))days.push(o)}
+    const sum=(arr,fn)=>arr.reduce((n,x)=>n+(+fn(x)||0),0);
+    const score=days.map(scoreOf).filter(x=>x!=null);
+    const pri=days.flatMap(o=>(o.pri||[]).filter(x=>tx(x.text)));
+    const habits=(SET.habits||[]).map(h=>{
+      const count=days.filter(o=>(o.habits||{})[h.id]).length;
+      return{name:h.name,count,rate:days.length?Math.round(count/days.length*100):null};
+    });
+    const area=typeof areaAvg==='function'?areaAvg(days):{};
+    const areas=(typeof SCORE!=='undefined'?SCORE:[]).map(([k,label])=>{
+      const v=+area[k]||0;return{label,value:v?Math.round(v*10)/10:null};
+    }).filter(x=>x.value!=null);
+    const plan=sum(days,o=>(o.plan||[]).reduce((n,x)=>n+mins(x.s,x.e),0));
+    const actual=sum(days,o=>(o.time||[]).reduce((n,x)=>n+mins(x.s,x.e),0));
+    const timeCats={};
+    days.forEach(o=>(o.time||[]).forEach(x=>{const k=x.cat||'분류 없음';timeCats[k]=(timeCats[k]||0)+mins(x.s,x.e)}));
+    const priDone=pri.filter(x=>x.done).length;
+    const weekKey=perKey('w',p==='day'?a:p==='week'?a:mondayOf(b));
+    const monthKey=perKey('m',a);
+    const goalList=[...goalsAt('w',weekKey),...goalsAt('m',monthKey)];
+    const goals=goalList.map(g=>({title:g.title,level:g.lv==='w'?'주간':'월간',progress:Math.round(prog(g)*100),done:!!g.done}));
+    return{period:p,from:a,to:b,recordDays:days.length,elapsedDays:Math.max(0,Math.round((parseD(b)-parseD(a))/864e5)+1),scoreAvg:score.length?Math.round(score.reduce((x,y)=>x+y,0)/score.length):null,scoreCount:score.length,priorityTotal:pri.length,priorityDone:priDone,priorityRate:pri.length?Math.round(priDone/pri.length*100):null,planMinutes:plan,actualMinutes:actual,habits,areas,timeCats,goals,recordCount:days.reduce((n,o)=>n+recsOf(o).length,0)};
+  },
+  fmt(p){return p==='day'?'오늘':p==='week'?'이번 주':'이번 달'},
+  esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))},
+  async render(){
+    const host=document.getElementById('rv');if(!host)return;
+    let d;try{d=await this.data(this.period)}catch(e){console.warn('v600 성장 요약 집계 실패',e);return}
+    const pct=d.planMinutes?Math.round(d.actualMinutes/d.planMinutes*100):null;
+    const area=d.areas.slice().sort((a,b)=>a.value-b.value);
+    const habits=d.habits.filter(x=>x.rate!=null).sort((a,b)=>a.rate-b.rate);
+    const el=document.createElement('section');el.id='v600-growth';el.className='card';
+    el.style.cssText='margin:10px 0 14px;border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--card, var(--paper));';
+    el.innerHTML=`
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <h3 style="margin:0">🌱 통합 성장 요약</h3>
+        <span class="hint" id="v600-range">${this.fmt(this.period)} · ${this.esc(d.from)} ~ ${this.esc(d.to)}</span>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">
+        <button type="button" class="btn" data-v600-p="day">일간</button>
+        <button type="button" class="btn" data-v600-p="week">주간</button>
+        <button type="button" class="btn" data-v600-p="month">월간</button>
+      </div>
+      <div class="kpis" style="margin:8px 0">
+        <div><span class="big">${d.scoreAvg==null?'—':d.scoreAvg}</span><small>하루 열매 평균 · ${d.scoreCount}일 평가</small></div>
+        <div><span class="big">${d.priorityRate==null?'—':d.priorityRate+'%'}</span><small>우선순위 완료 · ${d.priorityDone}/${d.priorityTotal}</small></div>
+        <div><span class="big">${pct==null?'—':pct+'%'}</span><small>실제/계획 시간 · ${hm(d.actualMinutes)} / ${hm(d.planMinutes)}</small></div>
+      </div>
+      <div style="margin:8px 0 12px"><b>목표 진척</b>${d.goals.length?`<div class="hint" style="margin-top:5px">${d.goals.map(g=>`<div style="padding:4px 0"><div style="display:flex;justify-content:space-between;gap:8px"><span>${this.esc(g.level)} · ${this.esc(g.title)}</span><b>${g.progress}%</b></div><div style="height:5px;background:var(--line);border-radius:9px;overflow:hidden"><i style="display:block;height:100%;width:${g.progress}%;background:var(--acc);border-radius:9px"></i></div></div>`).join('')}</div>`:'<p class="hint">선택 기간에 연결된 주간·월간 목표가 없습니다.</p>'}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px">
+        <div><b>삶의 영역</b>${area.length?`<div class="hint" style="margin-top:5px">${area.map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0"><span>${this.esc(x.label)}</span><b>${x.value.toFixed(1)}/10</b></div>`).join('')}</div>`:'<p class="hint">평가 기록이 없습니다.</p>'}</div>
+        <div><b>습관 실천</b>${habits.length?`<div class="hint" style="margin-top:5px">${habits.map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0"><span>${this.esc(x.name)}</span><b>${x.count}회 · ${x.rate}%</b></div>`).join('')}</div>`:'<p class="hint">습관 기록이 없습니다.</p>'}</div>
+      </div>
+      <p class="hint" style="margin:9px 0 4px">기록 ${d.recordDays}/${d.elapsedDays}일 · 활동 기록 ${d.recordCount}건 · 시간 분류 ${Object.keys(d.timeCats).length}개</p>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px">
+        <button type="button" class="btn" id="v600-coach">✨ ${this.fmt(this.period)} 성장 조언 받기</button>
+        <span class="hint" id="v600-status" aria-live="polite"></span>
+      </div>
+      <div id="v600-advice" hidden style="margin-top:12px;padding:12px;border-radius:12px;background:var(--bg2,var(--paper2));white-space:normal"></div>
+      <p class="hint" style="margin:9px 0 0">※ 기록된 자료만 집계합니다. 기록이 없는 항목은 0점으로 처리하지 않습니다. 조언은 제안이며 목표·일정을 자동 변경하지 않습니다.</p>`;
+    host.querySelectorAll('#v600-growth').forEach(x=>x.remove());
+    host.insertBefore(el,host.firstChild);
+    el.querySelectorAll('[data-v600-p]').forEach(b=>{b.classList.toggle('on',b.dataset.v600P===this.period);b.addEventListener('click',async()=>{this.period=b.dataset.v600P;await this.render()})});
+    el.querySelector('#v600-coach').addEventListener('click',()=>this.coach(d));
+  },
+  async coach(d){
+    const status=document.getElementById('v600-status'),out=document.getElementById('v600-advice'),btn=document.getElementById('v600-coach');
+    if(!status||!out)return;
+    if(!d.recordDays){status.textContent='분석할 기록이 없습니다.';return}
+    if(typeof aiCall!=='function'){status.textContent='기존 AI 연결 기능을 사용할 수 없습니다.';return}
+    btn.disabled=true;status.textContent='기록을 분석하고 있습니다…';out.hidden=true;
+    const payload={기간:this.fmt(d.period),시작:d.from,종료:d.to,기록일수:d.recordDays,경과일수:d.elapsedDays,하루열매평균:d.scoreAvg,평가일수:d.scoreCount,우선순위완료:`${d.priorityDone}/${d.priorityTotal}`,우선순위완료율:d.priorityRate,계획시간분:d.planMinutes,실제시간분:d.actualMinutes,목표진척:d.goals,습관:d.habits,삶의영역평균:d.areas,활동기록건수:d.recordCount,시간분류분:d.timeCats};
+    const sys=`당신은 개인 성장관리 코치입니다. 반드시 한국어로 간결하게 답하십시오. 입력된 집계 데이터만 근거로 삼고, 인과관계를 단정하지 마십시오. 데이터가 부족한 항목은 판단을 보류하십시오. 사용자의 목표나 일정을 자동 변경하지 말고 선택 가능한 제안만 하십시오. 원문 일기나 민감한 기록은 제공되지 않았으며 이를 추측하지 마십시오. 반드시 JSON 객체만 출력하십시오: {"summary":"기간 핵심 요약","strengths":["근거가 있는 강점"],"improvements":["개선할 점"],"actions":["다음 기간에 실행할 구체적 행동"],"question":"성찰 질문 한 가지"}.`;
+    const ask=`다음은 사용자가 선택한 기간의 집계 자료입니다. 수치를 그대로 존중하고, 기록 건수와 기간을 고려해 분석하십시오.\n${JSON.stringify(payload)}\n강점·개선점·행동 제안을 각각 최대 3개로 작성하십시오.`;
+    try{
+      const r=await aiCall(sys,ask),raw=(r&&r.t)||'',a=raw.indexOf('{'),z=raw.lastIndexOf('}');
+      let o;try{o=JSON.parse(raw.slice(a,z+1))}catch(_){o={summary:raw,strengths:[],improvements:[],actions:[],question:''}}
+      const lines=[];
+      if(o.summary)lines.push(['요약',o.summary]);
+      for(const [k,label] of [['strengths','잘하고 있는 점'],['improvements','개선할 점'],['actions','다음 행동']])if(Array.isArray(o[k])&&o[k].length)lines.push([label,o[k].slice(0,3).map(x=>'• '+String(x)).join('\n')]);
+      if(o.question)lines.push(['성찰 질문',o.question]);
+      out.replaceChildren();
+      lines.forEach(([label,value])=>{const h=document.createElement('b');h.textContent=label;h.style.display='block';h.style.margin='8px 0 3px';const p=document.createElement('div');p.textContent=value;p.style.whiteSpace='pre-line';out.append(h,p)});
+      if(r&&r.by){const small=document.createElement('small');small.className='hint';small.textContent='분석 제공: '+r.by;out.append(small)}
+      out.hidden=false;status.textContent='분석 완료 · 제안을 검토한 뒤 직접 적용하십시오.';
+    }catch(e){status.textContent=String(e&&e.message||e)}
+    finally{btn.disabled=false}
+  }
+};
+const _v600RenderReview=renderReview;
+renderReview=async function(){await _v600RenderReview.apply(this,arguments);await V6.render()};
+window.GrowthJournalV600={refresh:()=>V6.render()};
+})();
+</script>
+
 </body></html>
 
 <style id="oneline-css">
