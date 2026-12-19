@@ -16386,7 +16386,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/621})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/622})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -21646,6 +21646,30 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
  const go=()=>setTimeout(()=>run(),4500);
  if(document.documentElement.classList.contains('gjready'))go();
  else{const iv=setInterval(()=>{if(document.documentElement.classList.contains('gjready')){clearInterval(iv);go()}},500);setTimeout(()=>clearInterval(iv),60000)}
+})();
+</script>
+<script id="v622-bible-fold">
+/* v622: 성경 탭 — 위쪽(바로가기·읽기·일정)을 접어 구약/신약 목록을 바로 보이게 */
+(function(){'use strict';
+ let open=false;
+ const st=document.createElement('style');st.textContent='#bbbody.v622-on:not(.v622-open)>.v622-f{display:none!important}#bbbody .v622-btn{display:flex;align-items:center;justify-content:space-between;width:100%;margin:6px 0;padding:9px 12px;border:1px solid var(--line,#e5e5ea);border-radius:12px;background:var(--card,#fff);color:inherit;font:inherit;font-size:13px;font-weight:600}#bbbody .v622-btn span{opacity:.55;font-weight:500}';
+ document.head.appendChild(st);
+ function xf(){
+  const R=document.getElementById('bbbody');if(!R)return;
+  const seg=[...R.children].find(c=>c.classList.contains('seg')&&c.id!=='bbtab'&&/구약/.test(c.textContent));
+  const tab=document.getElementById('bbtab');
+  if(!seg||!tab||tab.parentNode!==R){R.classList.remove('v622-on');const b=R.querySelector('.v622-btn');if(b)b.remove();return}
+  const kids=[...R.children];const ti=kids.indexOf(tab),si=kids.indexOf(seg);
+  kids.forEach((c,i)=>{c.classList.toggle('v622-f',i>ti&&i<si&&!c.classList.contains('v622-btn'))});
+  let b=R.querySelector('.v622-btn');
+  if(!b){b=document.createElement('button');b.type='button';b.className='v622-btn';b.onclick=()=>{open=!open;R.classList.toggle('v622-open',open);upd()};tab.after(b)}
+  else if(b.previousElementSibling!==tab)tab.after(b);
+  R.classList.add('v622-on');R.classList.toggle('v622-open',open);upd();
+  function upd(){b.innerHTML='성경 읽기 · 일정 · 바로가기<span>'+(open?'접기 ▴':'펴기 ▾')+'</span>'}
+ }
+ let q=0;const MO=window.__MO0||MutationObserver;
+ const run=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{xf()}catch(e){}})};
+ const iv=setInterval(()=>{const R=document.getElementById('bbbody');if(R){clearInterval(iv);new MO(run).observe(R,{childList:true});run()}},400);
 })();
 </script>
 </body><script id="v601-note-lifecycle">
