@@ -4278,9 +4278,9 @@ const mKey=x=>x&&typeof x==='object'?(x.id||x.doc||(x.ph&&(x.ph.doc||x.ph.id))||
 function mergeV(l,b){if(mEmpty(l))return b===undefined?l:b;if(mEmpty(b))return l;
   if(Array.isArray(l)&&Array.isArray(b)){if(![...l,...b].every(x=>mKey(x)))return l;const out=l.map(x=>{const y=b.find(z=>mKey(z)===mKey(x));return y?mergeV(x,y):x});b.forEach(y=>{if(!l.some(x=>mKey(x)===mKey(y)))out.push(y)});return out}
   if(l&&b&&typeof l==='object'&&typeof b==='object'&&!Array.isArray(l)&&!Array.isArray(b)){const o={...b,...l};for(const k of Object.keys(b))if(k in l)o[k]=mergeV(l[k],b[k]);return o}return l}
-async function importText(txt){try{const p=JSON.parse(txt);const arr=Array.isArray(p)?p:p.days;if(!Array.isArray(arr))throw 0;
-  if(!await uiConfirm('백업을 복원할까요?\n\n지금 앱에 있는 기록·사진은 그대로 두고, 백업에만 있는 내용을 채워 넣습니다. (덮어써서 지워지는 것은 없습니다)'))return;
-  const fullSet=!!(p.settings&&typeof p.settings==='object')&&await uiConfirm('설정도 백업한 때 그대로 되돌릴까요?\n\n습관·루틴·분류·반복 일정·목표 설정·성경 진도·책갈피·화면 설정·위젯 설정·자동 백업·AI 설정까지 백업 파일대로 바꿉니다.\n(‘취소’를 누르면 지금 설정은 두고 습관·루틴·분류만 합칩니다)');
+async function importText(txt,opt){const AUTO=!!(opt&&opt.auto);try{const p=JSON.parse(txt);const arr=Array.isArray(p)?p:p.days;if(!Array.isArray(arr))throw 0;
+  if(!AUTO&&!await uiConfirm('백업을 복원할까요?\n\n지금 앱에 있는 기록·사진은 그대로 두고, 백업에만 있는 내용을 채워 넣습니다. (덮어써서 지워지는 것은 없습니다)'))return;
+  const fullSet=!!(p.settings&&typeof p.settings==='object')&&(AUTO||await uiConfirm('설정도 백업한 때 그대로 되돌릴까요?\n\n습관·루틴·분류·반복 일정·목표 설정·성경 진도·책갈피·화면 설정·위젯 설정·자동 백업·AI 설정까지 백업 파일대로 바꿉니다.\n(‘취소’를 누르면 지금 설정은 두고 습관·루틴·분류만 합칩니다)'));
   if(p.settings&&fullSet){const KEEP=['repAt','tl24m','lastAuto','cloudNag','colSeen'];const keep={};KEEP.forEach(k=>{if(k in SET)keep[k]=SET[k]});Object.keys(p.settings).forEach(k=>{if(!KEEP.includes(k))SET[k]=JSON.parse(JSON.stringify(p.settings[k]))});Object.assign(SET,keep);await saveSet().catch(()=>{});
     const X=p.extra||{};try{if(X.ai&&typeof X.ai==='object'){AI=Object.assign(AI,X.ai);await store.putDoc('secret-ai',AI)}}catch(e){}try{if(X.gem&&typeof X.gem==='object'){GEM=Object.assign(GEM,X.gem);await store.putDoc('secret-gemini',GEM)}}catch(e){}try{if(X.od&&typeof X.od==='object'){OD=Object.assign(OD,X.od);await store.putDoc('secret-onedrive',OD)}}catch(e){}
     try{if(X.ls&&typeof X.ls==='object')Object.entries(X.ls).forEach(([k,v])=>{if(typeof v==='string')localStorage.setItem(k,v)})}catch(e){}try{if(X.fcsound&&X.fcsound.data){await store.putDoc('fcsound',X.fcsound);if(typeof SND!=='undefined')SND.url=''}}catch(e){}}
@@ -4290,7 +4290,7 @@ async function importText(txt){try{const p=JSON.parse(txt);const arr=Array.isArr
   if(p.people&&Array.isArray(p.people.list)){PEOPLE=mergeV(PEOPLE,p.people);await store.putDoc('people',PEOPLE)}if(p.budget&&Array.isArray(p.budget.plans)){BUD=mergeV(BUD,p.budget);await store.putDoc('budget',BUD);try{await budDedupeRun()}catch(e){}}if(p.assets&&Array.isArray(p.assets.items)){ASSET=mergeV(ASSET,p.assets);await store.putDoc('assets',ASSET)}if(p.tasks&&Array.isArray(p.tasks.items)){TASKS=mergeV(TASKS,p.tasks);await store.putDoc('tasks',TASKS)}if(p.projects&&Array.isArray(p.projects.list)){PROJ=mergeV(PROJ,p.projects);await store.putDoc('projects',PROJ)}if(p.stuff&&Array.isArray(p.stuff.items)){STUFF=mergeV(STUFF,p.stuff);await store.putDoc('stuff',STUFF)}if(p.books&&Array.isArray(p.books.items)){BOOKS=mergeV(BOOKS,p.books);await store.putDoc('books',BOOKS)}
   let n=0;for(const x of arr){if(x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)){const lo=await store.load(x.date);await store.save(x.date,norm(lo?mergeV(lo,x):x));n++}}
   let k=0;if(Array.isArray(p.notes))for(const x of p.notes){if(x&&x.id&&x.kind==='note'){const lo=NOTES.get(x.id);const y=lo?mergeV(lo,x):x;await store.putDoc(x.id,y);NOTES.set(x.id,y);k++}}const phn=await restorePhotos(p.photos);let rcn=0;try{rcn=await restoreRecs(p.recs)}catch(e){}
-  try{SET.repAt=today();saveSet().catch(()=>{});await repFill()}catch(e){}impMode=false;const o=$('#out');o.readOnly=true;o.value='';cacheAll=null;$('#exmsg').textContent=`${n}일치 기록과 노트 ${k}편${phn?`, 사진 ${phn}장`:''}${rcn?`, 녹음 ${rcn}개`:''}을 복원했습니다.`;toast('♻️ 복원을 마쳤습니다.');if(fullSet){try{await syReload()}catch(e){}try{applyNavMap();applyNavOrd();segOrdAll()}catch(e){}try{repFill()}catch(e){}if(await uiConfirm('설정까지 복원했습니다. 화면·위젯에 모두 반영하려면 앱을 한 번 다시 엽니다. 지금 다시 열까요?'))location.reload();return}openDay(cur)}
+  try{SET.repAt=today();saveSet().catch(()=>{});await repFill()}catch(e){}impMode=false;const o=$('#out');if(o){o.readOnly=true;o.value=''}cacheAll=null;const em0=$('#exmsg');if(em0)em0.textContent=`${n}일치 기록과 노트 ${k}편${phn?`, 사진 ${phn}장`:''}${rcn?`, 녹음 ${rcn}개`:''}을 복원했습니다.`;toast('♻️ 복원을 마쳤습니다.');if(fullSet){try{await syReload()}catch(e){}try{applyNavMap();applyNavOrd();segOrdAll()}catch(e){}try{repFill()}catch(e){}if(AUTO||await uiConfirm('설정까지 복원했습니다. 화면·위젯에 모두 반영하려면 앱을 한 번 다시 엽니다. 지금 다시 열까요?'))location.reload();return}openDay(cur)}
   catch(e){$('#exmsg').textContent='형식이 맞지 않습니다. "복원용 백업"으로 저장한 파일이나 텍스트를 사용하십시오.'}}
 
 
@@ -16386,7 +16386,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/620})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/621})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -21614,6 +21614,38 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
   }catch(_){}
  },900);
  window.GrowthJournalV618={screens:true};
+})();
+</script>
+<script id="v620-autorestore">
+/* v620: 앱이 비어 있고 폰에 백업 파일(최신백업·자동백업)이 있으면 묻지 않고 스스로 복원한다 (재설치·데이터 삭제 뒤) */
+(function(){'use strict';
+ const NKEY='gj-autorest-n';
+ async function run(T){
+  try{
+   if(!T&&(typeof IS_NATIVE==='undefined'||!IS_NATIVE))return;
+   if(typeof importText!=='function'||typeof collectBackup!=='function')return;
+   if(!T){if(sessionStorage.getItem('gj-ar-try'))return;if(+(localStorage.getItem(NKEY)||0)>=3)return}
+   const b=await collectBackup(false);
+   const ln=x=>{try{return (x&&(x.list||x.items)||[]).length}catch(e){return 0}};
+   const light=b.days<=1&&!NOTES.size&&!ln(GOALS)&&!ln(TASKS)&&!ln(PEOPLE)&&!ln(BOOKS)&&!ln(STUFF);
+   if(!light)return;
+   const list=T?T.list:listAutoFiles,read=T?T.read:(async x=>{const FS=NP('Filesystem');const r=await FS.readFile({path:`${APPN}/${x.name}`,directory:x.dir,encoding:'utf8'});return r.data});
+   const fl=await list();if(!fl||!fl.length)return;
+   let best=null;
+   for(const x of fl){try{const t=await read(x);if(!t||t.length<50)continue;const q=JSON.parse(t);
+     const n=(q.days||[]).length+(q.notes||[]).length+((q.goals&&q.goals.list)||[]).length+((q.tasks&&q.tasks.items)||[]).length;if(!n)continue;
+     const k=[String(q.exported||''),n];if(!best||k[0]>best.k[0]||(k[0]===best.k[0]&&k[1]>best.k[1]))best={t,k,name:x.name}}catch(e){}}
+   if(!best)return;
+   if(!T){sessionStorage.setItem('gj-ar-try','1');localStorage.setItem(NKEY,String(+(localStorage.getItem(NKEY)||0)+1))}
+   await importText(best.t,{auto:true});
+   try{toast('♻️ 폰에 저장된 백업('+best.k[0]+')에서 자동으로 복원했습니다.')}catch(e){}
+   return best.name;
+  }catch(e){return}
+ }
+ window.gjAutoRestore=run;
+ const go=()=>setTimeout(()=>run(),4500);
+ if(document.documentElement.classList.contains('gjready'))go();
+ else{const iv=setInterval(()=>{if(document.documentElement.classList.contains('gjready')){clearInterval(iv);go()}},500);setTimeout(()=>clearInterval(iv),60000)}
 })();
 </script>
 </body><script id="v601-note-lifecycle">
