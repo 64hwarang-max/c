@@ -16386,7 +16386,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/616})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/617})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -21483,7 +21483,9 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
  .v616-h h3{margin:0;font-size:1rem}
  .v616-h small{display:block;margin-top:2px;color:var(--muted);font-size:.72rem}
  .v616-add{white-space:nowrap;border:0;border-radius:999px;padding:8px 14px;font:inherit;font-size:.82rem;font-weight:700;background:var(--ink);color:var(--paper)}
- .v616-add:active{transform:scale(.97)}
+ .v616-add:active,.v616-auto:active{transform:scale(.97)}
+ .v616-btns{display:flex;gap:6px;flex:none}
+ .v616-auto{white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:8px 12px;font:inherit;font-size:.82rem;font-weight:700;background:var(--paper);color:var(--ink)}
  .v616-list{display:grid;gap:5px}
  .v616-g{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-size:.9rem}
  .v616-g input{margin:0;flex:none;width:18px;height:18px}
@@ -21513,7 +21515,7 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
    const act=items.filter(x=>!x.done),dn=items.filter(x=>x.done);
    const row=x=>`<label class="v616-g ${x.done?'dn':''}"><input type="checkbox" data-plgd="${x.id}" ${x.done?'checked':''}><span>${(typeof AREA_E!=='undefined'&&AREA_E[x.area])||''} ${esc(x.title)}</span></label>`;
    g=document.createElement('section');g.className='card nocol v616-goals';g.dataset.k=K.k;g.dataset.sig=sig(K);
-   g.innerHTML=`<div class="v616-h"><div><h3>🎯 ${NAME[K.lv]} 목표</h3><small>${act.length}개 진행 중${dn.length?` · ${dn.length}개 완료`:''}</small></div><button type="button" class="v616-add" data-v616-add="1">＋ 추가</button></div>
+   g.innerHTML=`<div class="v616-h"><div><h3>🎯 ${NAME[K.lv]} 목표</h3><small>${act.length}개 진행 중${dn.length?` · ${dn.length}개 완료`:''}</small></div><span class="v616-btns">${typeof window.apOpen==='function'?'<button type="button" class="v616-auto" data-v616-auto="1">✨ 알아서</button>':''}<button type="button" class="v616-add" data-v616-add="1">＋ 추가</button></span></div>
     <div class="v616-list">${act.length?act.map(row).join(''):'<p class="v616-empty">목표가 없습니다. 필요할 때 ＋ 추가를 누르세요.</p>'}</div>
     ${dn.length?`<details class="v616-done" ${doneOpen?'open':''}><summary>완료한 목표 ${dn.length}개</summary>${dn.map(row).join('')}</details>`:''}`;
    top.insertAdjacentElement('afterend',g);
@@ -21526,6 +21528,7 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
  }
  const sig=K=>goalsAt(K.lv,K.per).map(x=>x.id+(x.done?1:0)+x.title).join('|');
  const _pp=plPaint;plPaint=function(){const r=_pp.apply(this,arguments);xf();return r};
+ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-v616-auto]');if(a&&typeof window.apOpen==='function')window.apOpen()});
  document.addEventListener('click',async e=>{
   const b=e.target.closest&&e.target.closest('[data-v616-add]');if(!b)return;
   const R=document.querySelector('#pbody');const K=R&&keyNow(R);if(!K)return;
