@@ -16386,7 +16386,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/615})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/616})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -21460,6 +21460,84 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
    if(g&&f&&g.nextElementSibling!==f)g.insertAdjacentElement('afterend',f);
  };
  window.GrowthJournalV614={version:614,goalsFirst:true,compactPeriodControls:true,addOnDemand:true};
+})();
+</script>
+<script id="v616-goals-main">
+/* v616: 계획 탭을 '목표 보기' 중심으로. 입력은 ＋ 버튼, 기존 입력·설정은 '세부 설정'으로 접음 */
+(function(){'use strict';
+ if(typeof plPaint!=='function'||typeof goalsAt!=='function')return;
+ const NAME={w:'이번 주',m:'이번 달',q:'이번 분기',h:'이번 반기',y:'올해'};
+ let moreOpen=false,doneOpen=false;
+ const css=document.createElement('style');css.id='v616-css';css.textContent=`
+ #v-plan #v606-flow{display:none!important}
+ #v-plan .ptop{margin:0 0 4px}
+ #v-plan .ptop .zmq.seg{display:flex;gap:5px;padding:0;background:transparent;border:0;min-height:0;box-shadow:none;width:auto}
+ #v-plan .ptop .zmq.seg button{flex:0 0 auto;min-width:0;height:auto;min-height:0;padding:4px 11px;border-radius:999px;font-size:.74rem;line-height:1.3;border:1px solid var(--line);background:var(--paper);color:var(--muted);box-shadow:none}
+ #v-plan .ptop .zmq.seg button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+ #v-plan .ptop .wk{margin:3px 0!important;padding:0}
+ #v-plan .ptop .wk b{font-size:.92rem}
+ #v-plan .ptop .wk .iconbtn{width:30px;height:30px;min-width:0;font-size:1rem}
+ #v-plan .ptop .wk .del{padding:2px 7px;font-size:.7rem}
+ .v616-goals{margin:6px 0 8px;padding:12px}
+ .v616-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+ .v616-h h3{margin:0;font-size:1rem}
+ .v616-h small{display:block;margin-top:2px;color:var(--muted);font-size:.72rem}
+ .v616-add{white-space:nowrap;border:0;border-radius:999px;padding:8px 14px;font:inherit;font-size:.82rem;font-weight:700;background:var(--ink);color:var(--paper)}
+ .v616-add:active{transform:scale(.97)}
+ .v616-list{display:grid;gap:5px}
+ .v616-g{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-size:.9rem}
+ .v616-g input{margin:0;flex:none;width:18px;height:18px}
+ .v616-g.dn{opacity:.5}.v616-g.dn span{text-decoration:line-through}
+ .v616-empty{margin:2px 0 4px;padding:18px 8px;text-align:center;color:var(--muted);font-size:.84rem}
+ .v616-done,.v616-more{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+ .v616-done>summary,.v616-more>summary{cursor:pointer;list-style:none;font-size:.78rem;color:var(--muted);padding:6px 2px}
+ .v616-done>summary::-webkit-details-marker,.v616-more>summary::-webkit-details-marker{display:none}
+ .v616-done>summary:after,.v616-more>summary:after{content:'＋';float:right}
+ .v616-done[open]>summary:after,.v616-more[open]>summary:after{content:'－'}
+ .v616-done .v616-g{margin-top:5px}
+ .v616-more{margin:6px 0 10px}
+ .v616-more>summary small{font-size:.7rem;margin-left:5px}
+ `;document.head.appendChild(css);
+ const keyNow=R=>{const c=R.querySelector('#wkcard[data-key]');const k=c&&c.dataset.key||'';const lv=k.charAt(0);return(NAME[lv]&&k.length>1)?{lv,per:k.slice(1),k}:null};
+ function xf(){
+  try{
+   if(curSection!=='plan'||(typeof PLM!=='undefined'&&PLM!=='plan'))return;
+   const R=document.querySelector('#pbody');if(!R)return;
+   const K=keyNow(R);if(!K)return;
+   const top=R.querySelector(':scope > .ptop');if(!top)return;
+   let g=R.querySelector(':scope > .v616-goals'),more=R.querySelector(':scope > .v616-more');
+   const loose=[...R.children].filter(c=>c!==top&&c!==g&&c!==more);
+   if(g&&g.dataset.k===K.k&&!loose.length&&g.dataset.sig===sig(K))return;
+   if(g)g.remove();
+   const items=goalsAt(K.lv,K.per).filter(x=>x&&x.title);
+   const act=items.filter(x=>!x.done),dn=items.filter(x=>x.done);
+   const row=x=>`<label class="v616-g ${x.done?'dn':''}"><input type="checkbox" data-plgd="${x.id}" ${x.done?'checked':''}><span>${(typeof AREA_E!=='undefined'&&AREA_E[x.area])||''} ${esc(x.title)}</span></label>`;
+   g=document.createElement('section');g.className='card nocol v616-goals';g.dataset.k=K.k;g.dataset.sig=sig(K);
+   g.innerHTML=`<div class="v616-h"><div><h3>🎯 ${NAME[K.lv]} 목표</h3><small>${act.length}개 진행 중${dn.length?` · ${dn.length}개 완료`:''}</small></div><button type="button" class="v616-add" data-v616-add="1">＋ 추가</button></div>
+    <div class="v616-list">${act.length?act.map(row).join(''):'<p class="v616-empty">목표가 없습니다. 필요할 때 ＋ 추가를 누르세요.</p>'}</div>
+    ${dn.length?`<details class="v616-done" ${doneOpen?'open':''}><summary>완료한 목표 ${dn.length}개</summary>${dn.map(row).join('')}</details>`:''}`;
+   top.insertAdjacentElement('afterend',g);
+   g.querySelector('.v616-done')?.addEventListener('toggle',e=>{doneOpen=e.target.open});
+   if(!more){more=document.createElement('details');more.className='v616-more card nocol';more.open=moreOpen;more.innerHTML='<summary>세부 설정 · 핵심 · 돌아보기 · 시간 배분 <small>필요할 때 열기</small></summary>';more.addEventListener('toggle',e=>{if(e.target===more)moreOpen=more.open});g.insertAdjacentElement('afterend',more)}
+   const fp=c=>c.id||('.'+c.className);const fresh=new Set(loose.map(fp));
+   [...more.children].forEach(c=>{if(c.tagName!=='SUMMARY'&&fresh.has(fp(c)))c.remove()});
+   loose.forEach(c=>more.appendChild(c));
+  }catch(e){}
+ }
+ const sig=K=>goalsAt(K.lv,K.per).map(x=>x.id+(x.done?1:0)+x.title).join('|');
+ const _pp=plPaint;plPaint=function(){const r=_pp.apply(this,arguments);xf();return r};
+ document.addEventListener('click',async e=>{
+  const b=e.target.closest&&e.target.closest('[data-v616-add]');if(!b)return;
+  const R=document.querySelector('#pbody');const K=R&&keyNow(R);if(!K)return;
+  const v=((await uiPrompt(`${NAME[K.lv]} 목표`))||'').trim();if(!v)return;
+  GOALS.list.push({id:uid(),lv:K.lv,per:K.per,title:v,done:false,doneAt:'',parent:null,tasks:[],area:guessArea(v),rank:0,kind:'once'});
+  saveGoalsSoon();plPaint();
+ });
+ // 기간 이동·확대 변경 등으로 #pbody가 다시 그려지는 경우에도 적용
+ let t=0;const mo=new (window.__MO0||MutationObserver)(()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;xf()})});
+ const arm=()=>{const R=document.querySelector('#pbody');if(R)mo.observe(R,{childList:true})};
+ arm();document.addEventListener('click',()=>setTimeout(arm,0),true);
+ window.GrowthJournalV616={goalsMain:true};
 })();
 </script>
 </body><script id="v601-note-lifecycle">
