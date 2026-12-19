@@ -6241,9 +6241,9 @@ function liveInit(){if(!IS_NATIVE||LIVE.on)return;LIVE.on=true;
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')liveBackup()})}
 async function liveBackup(){if(!IS_NATIVE||LIVE.busy||LIVE.ver===LIVE.done||SET.liveBk===false)return;const FS=NP('Filesystem');if(!FS)return;LIVE.busy=true;const v=LIVE.ver;
   try{const b=await collectBackup(SET.bkPhotos!==false);if(b.empty||b.light){LIVE.done=v;return}
-    const slot=SET.liveSlot==='A'?'B':'A';const name=`${APPN}_최신백업${slot}.txt`;let dir='DOCUMENTS';
-    try{await FS.mkdir({path:APPN,directory:dir,recursive:true})}catch(e){}
-    try{await FS.writeFile({path:`${APPN}/${name}`,data:b.txt,directory:dir,encoding:'utf8'})}catch(e){dir='DATA';try{await FS.mkdir({path:APPN,directory:dir,recursive:true})}catch(x){}await FS.writeFile({path:`${APPN}/${name}`,data:b.txt,directory:dir,encoding:'utf8'})}
+    const slot=SET.liveSlot==='A'?'B':'A';let name=`${APPN}_최신백업${slot}${SET.liveTag?'_'+SET.liveTag:''}.txt`,dir='DOCUMENTS';const W=async(d,n)=>{try{await FS.mkdir({path:APPN,directory:d,recursive:true})}catch(x){}await FS.writeFile({path:`${APPN}/${n}`,data:b.txt,directory:d,encoding:'utf8'})};
+    /* v626: 예전 설치가 만든 같은 이름 파일은 새 설치가 덮어쓰지 못함 → 이름에 설치 꼬리표를 붙여 공용 Documents에 계속 저장 */
+    try{await W(dir,name)}catch(e){try{SET.liveTag=Math.random().toString(36).slice(2,6);name=`${APPN}_최신백업${slot}_${SET.liveTag}.txt`;await W(dir,name)}catch(e2){dir='DATA';name=`${APPN}_최신백업${slot}.txt`;await W(dir,name)}}
     SET.liveSlot=slot;SET.liveAt={t:Date.now(),name,dir,days:b.days,notes:b.notes,photos:b.photos,miss:b.miss};LIVE.done=v;await saveSet().catch(()=>{})}
   catch(e){}finally{LIVE.busy=false}}
 async function listAutoFiles(){const FS=NP('Filesystem');if(!FS)return[];const out=[];for(const dir of['DOCUMENTS','DATA']){try{const ls=await FS.readdir({path:APPN,directory:dir});(ls.files||[]).map(x=>typeof x==='string'?x:x.name).filter(n=>/(_(자동)?백업_|_최신백업)/.test(n)&&/\.txt$/.test(n)).forEach(n=>out.push({dir,name:n}))}catch(e){}}return out.sort((a,b)=>a.name<b.name?1:-1)}
@@ -6263,19 +6263,35 @@ function doPost(e) {
   try {
     const p = JSON.parse(e.postData.contents);
     if (p.key !== KEY) return out({ ok: false, err: '키가 맞지 않습니다' });
-    if (p.ping) return out({ ok: true, ping: true, v: 2 });
+    if (p.ping) return out({ ok: true, ping: true, v: 3 });
     if (p.sync) return out(doSync(p));
     const it = DriveApp.getFoldersByName(FOLDER);
     const folder = it.hasNext() ? it.next() : DriveApp.createFolder(FOLDER);
+    if (p.list) {
+      const L = [];
+      const li = folder.getFiles();
+      while (li.hasNext()) { const f = li.next(); L.push({ id: f.getId(), name: f.getName(), size: f.getSize(), t: f.getDateCreated().getTime() }); }
+      L.sort((a, b) => b.t - a.t);
+      return out({ ok: true, files: L.slice(0, 60), folder: FOLDER });
+    }
+    if (p.get) {
+      const f = DriveApp.getFileById(p.get);
+      return out({ ok: true, name: f.getName(), data: f.getBlob().getDataAsString() });
+    }
     const same = folder.getFilesByName(p.name);
     while (same.hasNext()) same.next().setTrashed(true);
-    folder.createFile(p.name, p.data, MimeType.PLAIN_TEXT);
+    const nf = folder.createFile(p.name, p.data, MimeType.PLAIN_TEXT);
     const files = [];
     const fi = folder.getFiles();
     while (fi.hasNext()) files.push(fi.next());
     files.sort((a, b) => b.getDateCreated() - a.getDateCreated());
-    files.slice(p.keep || 20).forEach(f => f.setTrashed(true));
-    return out({ ok: true, count: Math.min(files.length, p.keep || 20), folder: FOLDER });
+    // 최근 N개 + 하루 한 개씩 60일치는 남김 (빈 백업이 좋은 백업을 밀어내지 않게)
+    const keep = {};
+    files.slice(0, p.keep || 20).forEach(f => keep[f.getId()] = 1);
+    const day = {};
+    files.forEach(f => { const d = Utilities.formatDate(f.getDateCreated(), 'Asia/Seoul', 'yyyy-MM-dd'); if (!day[d] && Object.keys(day).length < 60) { day[d] = 1; keep[f.getId()] = 1; } });
+    files.forEach(f => { if (!keep[f.getId()]) f.setTrashed(true); });
+    return out({ ok: true, count: Object.keys(keep).length, folder: FOLDER, size: nf.getSize(), sent: p.data.length });
   } catch (err) {
     return out({ ok: false, err: String(err) });
   }
@@ -6346,10 +6362,11 @@ async function gdSend(obj){const G=gdS();if(!/^https:\/\/script\.google\.com\/ma
   let r;try{r=await httpPostText(G.url,JSON.stringify({key:G.key,...obj}))}catch(e){throw new Error('드라이브에 연결하지 못했습니다. 인터넷을 확인하십시오.'+(IS_NATIVE?'':' (claude.ai 웹 화면은 외부 연결이 막혀 있을 수 있습니다)'))}
   const d=r.data;if(d&&d.ok)return d;if(d&&d.err)throw new Error(d.err);
   throw new Error(typeof d==='string'&&/<html/i.test(d)?'웹 앱 배포 설정을 확인하십시오 (실행: 나, 액세스: 모든 사용자).':'응답을 읽지 못했습니다 ('+r.status+').')}
-async function gdUpload(){const G=gdS();const b=await collectBackup(SET.bkPhotos!==false);if(b.empty)throw new Error('저장된 기록이 없어 올리지 않았습니다(기존 백업 보호)');const z=await gjZipText(b.txt);const d=await gdSend({name:`${APPN}_자동백업_${stamp()}.txt`,data:z,keep:+G.keep||20});
-  G.last=today();G.msg=`${md(today())} 올림 · 드라이브 ‘${d.folder||APPN+' 백업'}’ 폴더에 ${d.count||1}개 보관`;SET.lastCloud=today();await saveSet().catch(()=>{});return G.msg}
-function gdDue(){const G=gdS();if(!G.url||G.iv==='off')return false;return daysSince(G.last)>=(G.iv==='week'?7:1)}
-async function gdAuto(){if(!gdDue())return;{const G=gdS();if(G.failAt&&Date.now()-G.failAt<6*36e5)return}/* v589: 실패하면 6시간 동안 다시 시도하지 않음(앱 열 때마다 큰 백업을 만들어 버벅이지 않게) */try{const m=await gdUpload();gdS().failAt=0;toast('☁️ 구글 드라이브 자동 백업 · '+m)}catch(e){const G=gdS();G.failAt=Date.now();G.msg='❌ '+(e.message||e);saveSet().catch(()=>{});toast('☁️ 드라이브 자동 백업 실패: '+(e.message||e))}}
+async function gdUpload(force){const G=gdS();const b=await collectBackup(SET.bkPhotos!==false);if(b.empty||(b.light&&!force))throw new Error('저장된 기록이 거의 없어 올리지 않았습니다(기존 백업 보호)');const z=await gjZipText(b.txt);const d=await gdSend({name:`${APPN}_자동백업_${stamp()}.txt`,data:z,keep:+G.keep||20});
+  if(d.sent&&d.sent!==z.length)throw new Error('드라이브에 일부만 올라갔습니다. 다시 시도하십시오.');
+  G.last=today();G.lastT=Date.now();G.okInfo={t:Date.now(),days:b.days,notes:b.notes,photos:b.photos,kb:Math.round(z.length/1024)};G.failAt=0;G.msg=`${md(today())} ${new Date().toTimeString().slice(0,5)} 올림 · 기록 ${b.days}일·노트 ${b.notes}편 · ${Math.round(z.length/1024)}KB${d.size?' · 확인됨':''}`;SET.lastCloud=today();await saveSet().catch(()=>{});return G.msg}
+function gdDue(){const G=gdS();if(!G.url||G.iv==='off')return false;if(G.iv==='live')return Date.now()-(+G.lastT||0)>=30*6e4;return daysSince(G.last)>=(G.iv==='week'?7:1)}
+async function gdAuto(){if(gdS().iv==='live'||!gdDue())return;{const G=gdS();if(G.failAt&&Date.now()-G.failAt<6*36e5)return}/* v589: 실패하면 6시간 동안 다시 시도하지 않음(앱 열 때마다 큰 백업을 만들어 버벅이지 않게) */try{const m=await gdUpload();gdS().failAt=0;toast('☁️ 구글 드라이브 자동 백업 · '+m)}catch(e){const G=gdS();G.failAt=Date.now();G.msg='❌ '+(e.message||e);saveSet().catch(()=>{});toast('☁️ 드라이브 자동 백업 실패: '+(e.message||e))}}
 function openGdSetup(){const S=$('#sheet');S.hidden=false;const G=gdS();saveSet().catch(()=>{});let msg='';
   const draw=()=>{S.innerHTML=`<div class="sheetbox" role="dialog" aria-label="구글 드라이브 자동 백업"><div class="shead"><b>🤖 구글 드라이브 자동 백업 설정</b><button class="del" id="gdx">닫기</button></div>
     <p class="hint" style="margin:0 0 8px">내 구글 계정에 ‘백업 받는 곳’을 한 번 만들어 두면, 이후 앱이 정한 주기마다 알아서 드라이브의 ‘${esc(APPN)} 백업’ 폴더에 올립니다. 5분이면 됩니다. 컴퓨터에서 하는 편이 쉽습니다.</p>
@@ -6362,14 +6379,15 @@ function openGdSetup(){const S=$('#sheet');S.hidden=false;const G=gdS();saveSet(
     <textarea id="gdcode" readonly rows="7" style="font-family:monospace;font-size:.72rem">${esc(gdScript())}</textarea>
     <div class="row" style="margin:6px 0 10px"><button class="btn ghost small" id="gdcopy">📋 코드 복사</button><span class="hint" style="align-self:center">코드 안의 KEY는 이 앱만 올릴 수 있게 하는 비밀 번호입니다.</span></div>
     <label class="fl" for="gdurl">웹 앱 URL</label><input type="text" id="gdurl" value="${esc(G.url)}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
-    <div class="g2" style="margin-top:8px"><label class="f">자동 백업<select id="gdiv">${[['day','매일 (앱을 열 때)'],['week','매주 (앱을 열 때)'],['off','끄기']].map(([k,l])=>`<option value="${k}" ${G.iv===k?'selected':''}>${l}</option>`).join('')}</select></label><label class="f">보관 개수<select id="gdkeep">${[10,20,30,60].map(n=>`<option ${+G.keep===n?'selected':''}>${n}</option>`).join('')}</select></label></div>
+    <label class="fl" for="gdkey" style="margin-top:6px">KEY <small class="hint">앱을 다시 깔았다면 Apps Script 코드 둘째 줄의 KEY를 그대로 붙여넣으십시오</small></label><input type="text" id="gdkey" value="${esc(G.key)}" autocomplete="off" style="font-family:monospace">
+    <div class="g2" style="margin-top:8px"><label class="f">자동 백업<select id="gdiv">${[['live','기록이 바뀔 때마다 (30분에 한 번까지)'],['day','매일 (앱을 열 때)'],['week','매주 (앱을 열 때)'],['off','끄기']].map(([k,l])=>`<option value="${k}" ${G.iv===k?'selected':''}>${l}</option>`).join('')}</select></label><label class="f">보관 개수<select id="gdkeep">${[10,20,30,60].map(n=>`<option ${+G.keep===n?'selected':''}>${n}</option>`).join('')}</select></label></div>
     <p class="hint" id="gdmsg" style="margin:8px 0 0">${esc(msg)}</p>
     <div class="row" style="margin-top:10px;justify-content:space-between"><button class="btn ghost small" id="gdtest">연결 시험</button><button class="btn" id="gdsave">저장하고 지금 올리기</button></div></div>`;
-    const grab=()=>{G.url=$('#gdurl').value.trim();G.iv=$('#gdiv').value;G.keep=+$('#gdkeep').value};const say=t=>{msg=t;$('#gdmsg').textContent=t};
+    const grab=()=>{G.url=$('#gdurl').value.trim();const k=($('#gdkey')&&$('#gdkey').value.trim())||'';if(k&&k!==G.key){G.key=k;const t=$('#gdcode');if(t)t.value=gdScript()}G.iv=$('#gdiv').value;G.keep=+$('#gdkeep').value};const say=t=>{msg=t;$('#gdmsg').textContent=t};
     const close=()=>{S.hidden=true;S.innerHTML='';renderCloudCard()};$('#gdx').onclick=close;S.onclick=e=>{if(e.target===S)close()};
     $('#gdcopy').onclick=async()=>{try{await navigator.clipboard.writeText(gdScript());say('📋 코드를 복사했습니다. Apps Script 편집기에 붙여넣으십시오.')}catch(e){const t=$('#gdcode');t.select();document.execCommand&&document.execCommand('copy');say('코드를 선택했습니다. 길게 눌러 복사하십시오.')}};
     $('#gdtest').onclick=async()=>{grab();say('시험 중…');try{await gdSend({ping:1});say('✅ 연결됐습니다. ‘저장하고 지금 올리기’를 누르십시오.')}catch(e){say('❌ '+(e.message||e))}};
-    $('#gdsave').onclick=async()=>{grab();await saveSet().catch(()=>{});if(!G.url){say('웹 앱 URL을 붙여넣어 주십시오.');return}say('백업 파일을 만들어 올리는 중…');try{const m=await gdUpload();say('✅ '+m)}catch(e){G.msg='❌ '+(e.message||e);say(G.msg)}}};draw()}
+    $('#gdsave').onclick=async()=>{grab();await saveSet().catch(()=>{});if(!G.url){say('웹 앱 URL을 붙여넣어 주십시오.');return}say('백업 파일을 만들어 올리는 중…');try{const m=await gdUpload(true);say('✅ '+m)}catch(e){G.msg='❌ '+(e.message||e);say(G.msg)}}};draw()}
 /* OneDrive 자동 백업 (Microsoft 계정 · 기기 코드 로그인 · 앱 전용 폴더) */
 let OD={ten:'consumers',cid:'',rt:'',at:'',exp:0,who:'',iv:'day',keep:20,last:'',msg:''};
 async function loadOd(){try{const o=await store.getDoc('secret-onedrive');if(o)OD=Object.assign(OD,o)}catch(e){}}
@@ -6386,7 +6404,7 @@ async function odToken(){if(OD.at&&Date.now()<OD.exp-60000)return OD.at;if(!OD.r
   OD.at=d.access_token;OD.exp=Date.now()+(+d.expires_in||3600)*1000;if(d.refresh_token)OD.rt=d.refresh_token;await saveOd();return OD.at}
 async function odGraph(path,o){o=o||{};const t=await odToken();const r=await httpReq('https://graph.microsoft.com/v1.0'+path,{...o,headers:{Authorization:'Bearer '+t,...(o.headers||{})}});
   if(r.status>=400){const e=r.data&&r.data.error;throw new Error('OneDrive 오류: '+((e&&(e.message||e.code))||r.status))}return r.data}
-async function odUpload(){if(!IS_NATIVE)throw new Error('OneDrive 자동 백업은 안드로이드 앱에서만 됩니다.');const b=await collectBackup(SET.bkPhotos!==false);if(b.empty)throw new Error('저장된 기록이 없어 올리지 않았습니다(기존 백업 보호)');const nm=`${APPN}_자동백업_${stamp()}.txt`;
+async function odUpload(force){if(!IS_NATIVE)throw new Error('OneDrive 자동 백업은 안드로이드 앱에서만 됩니다.');const b=await collectBackup(SET.bkPhotos!==false);if(b.empty||(b.light&&!force))throw new Error('저장된 기록이 없어 올리지 않았습니다(기존 백업 보호)');const nm=`${APPN}_자동백업_${stamp()}.txt`;
   await odGraph(`/me/drive/special/approot:/${encodeURIComponent(nm)}:/content`,{method:'PUT',headers:{'Content-Type':'text/plain; charset=utf-8'},data:b.txt});
   let kept='';try{const L=await odGraph('/me/drive/special/approot/children?$select=id,name,createdDateTime&$top=200');const fs=((L&&L.value)||[]).filter(f=>/_자동백업_/.test(f.name)).sort((a,b)=>a.createdDateTime<b.createdDateTime?1:-1);
     for(const f of fs.slice(+OD.keep||20)){await odGraph('/me/drive/items/'+f.id,{method:'DELETE'}).catch(()=>{})}kept=` · ${Math.min(fs.length,+OD.keep||20)}개 보관`}catch(e){}
@@ -7296,7 +7314,7 @@ function renderCloudCard(){renderSyncCard();const C=$('#bkcloud');if(!C)return;c
     <label class="f" style="margin-top:8px">알림 주기<select id="bkciv">${[['week','매주 알려 주기'],['2w','2주마다'],['month','매월'],['off','알리지 않기']].map(([k,l])=>`<option value="${k}" ${iv===k?'selected':''}>${l}</option>`).join('')}</select></label>
     <p class="hint" style="margin:6px 0 0">${IS_NATIVE?'누르면 공유 창이 뜹니다. <b>드라이브</b>(‘드라이브에 저장’) 또는 <b>OneDrive</b>를 고르고 폴더를 정해 저장하십시오. 휴대폰을 잃어버려도 새 휴대폰에서 복원의 ‘백업 파일 선택’으로 드라이브의 파일을 바로 고를 수 있습니다.':'백업 파일을 만든 뒤 드라이브로 보내거나 내려받습니다. 내려받은 파일은 drive.google.com 또는 onedrive.live.com에 올려 두십시오.'} 사진 포함 여부는 아래 자동 백업의 설정을 따릅니다. 구글 드라이브와 OneDrive는 위의 자동 백업을 설정하면 알아서 올라갑니다. 이 버튼은 원할 때 직접 보내는 방법입니다.</p><p class="hint" id="bkclmsg"></p>`;
   $('#bkcl').onclick=async()=>{$('#bkclmsg').textContent='백업 파일을 만드는 중…';let r;try{r=await cloudBackup()}catch(e){r='백업하지 못했습니다: '+(e&&e.message||e)}renderCloudCard();$('#bkclmsg').textContent=r};
-  $('#bkciv').onchange=e=>{SET.cloudIv=e.target.value;saveSet().catch(()=>{})};$('#gdset').onclick=openGdSetup;$('#odset').onclick=openOdSetup;{const b=$('#odnow2');if(b)b.onclick=async()=>{b.disabled=true;b.textContent='올리는 중…';try{toast('☁️ '+await odUpload())}catch(e){OD.msg='❌ '+(e.message||e);saveOd();toast('❌ '+(e.message||e))}renderCloudCard()}}const gn=$('#gdnow');if(gn)gn.onclick=async()=>{gn.disabled=true;gn.textContent='올리는 중…';try{toast('☁️ '+await gdUpload())}catch(e){gdS().msg='❌ '+(e.message||e);saveSet().catch(()=>{});toast('❌ '+(e.message||e))}renderCloudCard()}}
+  $('#bkciv').onchange=e=>{SET.cloudIv=e.target.value;saveSet().catch(()=>{})};$('#gdset').onclick=openGdSetup;$('#odset').onclick=openOdSetup;{const b=$('#odnow2');if(b)b.onclick=async()=>{b.disabled=true;b.textContent='올리는 중…';try{toast('☁️ '+await odUpload(true))}catch(e){OD.msg='❌ '+(e.message||e);saveOd();toast('❌ '+(e.message||e))}renderCloudCard()}}const gn=$('#gdnow');if(gn)gn.onclick=async()=>{gn.disabled=true;gn.textContent='올리는 중…';try{toast('☁️ '+await gdUpload(true))}catch(e){gdS().msg='❌ '+(e.message||e);saveSet().catch(()=>{});toast('❌ '+(e.message||e))}renderCloudCard()}}
 function cloudDue(){const iv=SET.cloudIv||'week';if(iv==='off')return 0;const n={week:7,'2w':14,month:30}[iv]||7;const ds=daysSince(SET.lastCloud);return ds>=n?ds:0}
 const APP_VER='3.29';const BUILD='__BUILD__';
 const plugOK=n=>!!(window.Capacitor&&Capacitor.isPluginAvailable&&Capacitor.isPluginAvailable(n));
@@ -16387,7 +16405,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/625})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/626})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -17715,7 +17733,7 @@ async function sbDec(buf,pass){const u=new Uint8Array(buf);if(new TextDecoder().
   if(u[4]===1)raw=await sbPipe(raw,'gun');return new TextDecoder().decode(raw)}
 async function sbList(){const c=await sbEnsure();const r=await sbF('/storage/v1/object/list/backups',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prefix:c.ses.uid+'/',limit:100,sortBy:{column:'name',order:'desc'}})});if(!r.ok)throw new Error('목록 실패: '+await sbErr(r));return(await r.json()).filter(x=>/\.enc$/.test(x.name))}
 async function sbBackup(auto){const c=await sbEnsure();const pass=SBP||c.pass;if(!pass)throw new Error('백업 암호를 입력하십시오.');
-  const b=await collectBackup(SET.bkPhotos!==false);if(b.empty){if(!auto)throw new Error('저장된 기록이 아직 없어 올리지 않았습니다.');return'empty'}
+  const b=await collectBackup(SET.bkPhotos!==false);if(b.empty||(b.light&&auto)){if(!auto)throw new Error('저장된 기록이 아직 없어 올리지 않았습니다.');return'empty'}
   const bin=await sbEnc(b.txt,pass);const name=today()+'.enc';
   const r=await sbF(`/storage/v1/object/backups/${c.ses.uid}/${name}`,{method:'POST',headers:{'Content-Type':'application/octet-stream','x-upsert':'true'},body:bin});if(!r.ok)throw new Error('올리기 실패: '+await sbErr(r));
   try{const L=await sbList();const old=L.slice(30).map(x=>`${c.ses.uid}/${x.name}`);if(old.length)await sbF('/storage/v1/object/backups',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({prefixes:old})})}catch(e){}
@@ -21718,6 +21736,64 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
  function refresh(){mkBackup();info();restList()}
  const _g=setGrid;setGrid=function(){const r=_g.apply(this,arguments);try{refresh()}catch(e){}return r};
  try{refresh()}catch(e){}
+})();
+</script>
+<script id="v626-cloud">
+/* v626: 드라이브 백업을 실제로 — 기록이 바뀌면 30분에 한 번까지 자동으로 올리고, 앱에서 바로 드라이브 백업을 골라 복원 */
+(function(){'use strict';
+ if(typeof gdS!=='function'||typeof gdSend!=='function')return;
+ const G0=gdS();if(!G0.v626){G0.v626=1;if(!G0.iv||G0.iv==='day')G0.iv='live';saveSet().catch(()=>{})}
+ let ver=0,done=-1,busy=false;
+ let wrapped=null;const wrap=()=>{try{if(!store||store===wrapped)return;for(const k of['save','putDoc','delDoc']){const f=store[k];if(typeof f!=='function')continue;store[k]=function(...a){if(!(k==='putDoc'&&(a[0]==='settings'||a[0]==='_sync'||String(a[0]).startsWith('secret'))))ver++;return f.apply(this,a)}}wrapped=store}catch(e){}};
+ const wiv=setInterval(()=>{if(document.documentElement.classList.contains('gjready')){wrap();if(wrapped)clearInterval(wiv)}},500);
+ async function tick(why){
+  wrap();const G=gdS();if(busy||!G.url||G.iv!=='live')return;
+  if(ver===done&&why!=='open')return;
+  if(G.failAt&&Date.now()-G.failAt<30*6e4)return;
+  if(Date.now()-(+G.lastT||0)<30*6e4)return;
+  busy=true;const v=ver;
+  try{await gdUpload(false);done=v}catch(e){const m=String(e&&e.message||e);if(/거의 없어/.test(m)){done=v}else{G.failAt=Date.now();G.msg='❌ '+m;saveSet().catch(()=>{})}}
+  finally{busy=false;try{const c=document.getElementById('v626-gd');if(c)drawRow()}catch(e){}}
+ }
+ window.__gdTick=tick;
+ setInterval(()=>tick('timer'),5*6e4);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')tick('hide')});
+ setTimeout(()=>tick('open'),60000);
+ /* 드라이브 목록·내려받기 (Apps Script v3 필요) */
+ async function gdList(){const d=await gdSend({list:1});if(!Array.isArray(d.files))throw new Error('드라이브 쪽 코드가 예전 것입니다. ⚙️ 드라이브 설정에서 코드를 복사해 Apps Script에 다시 붙여넣고 ‘배포 › 배포 관리 › 수정 › 새 버전’으로 배포하십시오.');return d.files}
+ window.gdList=gdList;
+ async function openDriveRestore(){
+  const S=document.getElementById('sheet');S.hidden=false;
+  S.innerHTML='<div class="sheetbox" role="dialog" aria-label="드라이브에서 복원"><div class="shead"><b>☁️ 구글 드라이브에서 복원</b><button class="del" id="v626x">닫기</button></div><div id="v626l"><p class="hint">목록을 불러오는 중…</p></div></div>';
+  const close=()=>{S.hidden=true;S.innerHTML=''};S.querySelector('#v626x').onclick=close;S.onclick=e=>{if(e.target===S)close()};
+  const L=S.querySelector('#v626l');
+  try{const fl=await gdList();
+   if(!fl.length){L.innerHTML='<p class="hint">드라이브 폴더에 백업 파일이 없습니다.</p>';return}
+   const dt=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+   L.innerHTML='<p class="hint" style="margin:0 0 6px">크기가 큰 파일일수록 기록이 많이 들어 있습니다.</p><ul class="list">'+fl.map((f,i)=>'<li style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>'+dt(f.t)+' <small class="hint">'+Math.max(1,Math.round(f.size/1024))+'KB</small></span><button class="btn small" data-v626g="'+i+'">복원</button></li>').join('')+'</ul>';
+   L.querySelectorAll('[data-v626g]').forEach(b=>b.onclick=async()=>{const f=fl[+b.dataset.v626g];b.disabled=true;b.textContent='받는 중…';try{const d=await gdSend({get:f.id});close();await importText(d.data)}catch(e){b.disabled=false;b.textContent='복원';toast('받지 못했습니다: '+(e.message||e))}});
+  }catch(e){L.innerHTML='<p class="hint">❌ '+esc(String(e.message||e))+'</p>'}
+ }
+ window.openDriveRestore=openDriveRestore;
+ /* 백업 화면: 드라이브 줄 · 복원 화면: 드라이브에서 복원 */
+ function drawRow(){
+  const host=document.getElementById('v623-bk');if(!host)return;
+  let r=document.getElementById('v626-gd');
+  if(!r){r=document.createElement('div');r.id='v626-gd';r.className='lkcard';r.style.margin='10px 0 0';const a=host.querySelector('#v623-advb');a?a.before(r):host.appendChild(r)}
+  const G=gdS();const ok=G.okInfo&&G.okInfo.t;const old=!ok||Date.now()-ok>3*864e5;
+  r.innerHTML=G.url?('<h4 style="margin:0 0 4px">☁️ 구글 드라이브 '+(G.iv==='live'?'<span class="cytag">자동</span>':'')+'</h4><p class="hint" style="margin:0 0 6px'+(old?';color:var(--c-mis,#d84315)':'')+'">'+esc(G.msg||'아직 올린 적 없음')+'</p><div class="row"><button class="btn small" id="v626now">지금 올리기</button><button class="btn ghost small" id="v626set">설정</button></div>')
+   :('<h4 style="margin:0 0 4px">☁️ 구글 드라이브 <span class="cytag" style="background:#d84315">꺼짐</span></h4><p class="hint" style="margin:0 0 6px">폰을 지우거나 잃어버려도 남는 백업입니다. 한 번만 설정하면 기록이 바뀔 때마다 알아서 올립니다.</p><button class="btn small" id="v626set">설정하기</button>');
+  const n=r.querySelector('#v626now');if(n)n.onclick=async()=>{n.disabled=true;n.textContent='올리는 중…';try{toast('☁️ '+await gdUpload(true))}catch(e){G.msg='❌ '+(e.message||e);saveSet().catch(()=>{});toast('❌ '+(e.message||e))}drawRow()};
+  r.querySelector('#v626set').onclick=()=>{try{openGdSetup()}catch(e){}};
+ }
+ function restRow(){
+  const R=document.getElementById('v623-rest');if(!R)return;let b=document.getElementById('v626-rb');
+  if(!b){b=document.createElement('button');b.id='v626-rb';b.type='button';b.className='btn';b.style.cssText='display:block;width:100%;margin:10px 0 0';b.textContent='☁️ 구글 드라이브에서 복원';b.onclick=()=>{if(!gdS().url){toast('먼저 백업 › 구글 드라이브 설정을 해 주십시오. 앱을 다시 깔았다면 웹 앱 URL과 KEY를 넣으면 됩니다.');try{openGdSetup()}catch(e){}return}openDriveRestore()};const row=R.querySelector('.row');row?row.after(b):R.appendChild(b)}
+ }
+ const run=()=>{try{drawRow();restRow()}catch(e){}};
+ if(typeof setGrid==='function'){const _g=setGrid;setGrid=function(){const r=_g.apply(this,arguments);run();return r}}
+ if(typeof renderCloudCard==='function'){const _c=renderCloudCard;renderCloudCard=function(){const r=_c.apply(this,arguments);run();return r}}
+ run();
 })();
 </script>
 </body><script id="v601-note-lifecycle">
