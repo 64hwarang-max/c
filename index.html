@@ -6206,8 +6206,8 @@ async function collectBackup(withPhotos){await flush();const days=[...(await all
   if(withPhotos){for(const p of photoRefs([GOALS,TASKS,STUFF,BOOKS,[...NOTES.values()],days])){try{if(p.doc&&!photos[p.doc]){let d=PHOTO_CACHE.get(p.doc);if(!d){const o=await store.getDoc(p.doc);d=o&&o.data}if(d){photos[p.doc]=d;pn++}else miss++}else if(p.id&&!photos['photo-a'+p.id]){photos['photo-a'+p.id]=await blobToData(p.url||'/_blob/'+p.id);pn++}else if(p.src&&p.src.startsWith('data:')){pn++}}catch(e){miss++}}}
   let rc={recs:{},n:0};if(SET.bkRecs!==false){try{rc=await collectRecs()}catch(e){}}
   const txt=JSON.stringify(data,(k,v)=>((k==='photos'||k==='vphotos')&&Array.isArray(v))?v.map(p=>p&&p.id&&photos['photo-a'+p.id]?{doc:'photo-a'+p.id}:p):v).replace(/}$/,`,"photos":${JSON.stringify(withPhotos?photos:{})},"recs":${JSON.stringify(rc.recs)}}`);
-  const ln=x=>{try{return (x&&(x.list||x.items)||[]).length}catch(e){return 0}};const empty=!days.length&&!NOTES.size&&!ln(GOALS)&&!ln(TASKS)&&!ln(PEOPLE)&&!ln(BOOKS)&&!ln(STUFF);
-  return{txt,days:days.length,notes:NOTES.size,photos:pn,recs:rc.n,miss,empty}}
+  const ln=x=>{try{return (x&&(x.list||x.items)||[]).length}catch(e){return 0}};const rest0=!NOTES.size&&!ln(GOALS)&&!ln(TASKS)&&!ln(PEOPLE)&&!ln(BOOKS)&&!ln(STUFF);const empty=!days.length&&rest0;const light=days.length<=1&&rest0;
+  return{txt,days:days.length,notes:NOTES.size,photos:pn,recs:rc.n,miss,empty,light}}
 async function shrinkData(d){if(d.length<190000)return d;const b=await (await fetch(d)).blob();let max=1280,q=.72,out=d;for(let k=0;k<6;k++){const s=await shrink(b,max,q);out=await toData(s);if(out.length<190000)break;max=Math.round(max*.78);q=Math.max(.45,q-.07)}return out}
 async function blob2data(b){return toData(b)}
 async function collectRecs(){const out={};let n=0,bytes=0;for(const nt of NOTES.values())for(const r of(nt.recs||[])){if(out[r.id])continue;try{const o=await nrIdb('readonly',st=>st.get(r.id));if(o&&o.blob){out[r.id]={d:await blob2data(o.blob),mime:o.mime||o.blob.type,dur:o.dur||r.dur,nid:nt.id,at:o.at||r.at};n++;bytes+=o.blob.size}}catch(e){}}return{recs:out,n,bytes}}
@@ -6228,7 +6228,7 @@ async function rescueOrphans(){const o=await findOrphans();if(o===null){toast('�
 function daysSince(d){return d?Math.round((parseD(today())-parseD(d))/864e5):9999}
 async function markBackup(){SET.lastBackup=today();try{await saveSet()}catch(e){}}
 async function autoBackup(force){if(!IS_NATIVE)return null;const FS=NP('Filesystem');if(!FS)return null;const iv=SET.autoBk||'week';if(!force&&(iv==='off'||daysSince((SET.lastAuto||{}).date)<(iv==='day'?1:7)))return null;
-  try{const b=await collectBackup(SET.bkPhotos!==false);if(b.empty){if(force)toast('저장된 기록이 아직 없어 백업하지 않았습니다. 기존 백업 파일은 그대로 둡니다.');return null}const name=`${APPN}_자동백업_${stamp()}.txt`;let dir='DOCUMENTS',path=`${APPN}/${name}`;
+  try{const b=await collectBackup(SET.bkPhotos!==false);if(b.empty||(b.light&&!force)){if(force)toast('저장된 기록이 아직 없어 백업하지 않았습니다. 기존 백업 파일은 그대로 둡니다.');return null}const name=`${APPN}_자동백업_${stamp()}.txt`;let dir='DOCUMENTS',path=`${APPN}/${name}`;
     try{await FS.mkdir({path:APPN,directory:dir,recursive:true})}catch(e){}
     try{await FS.writeFile({path,data:b.txt,directory:dir,encoding:'utf8'})}catch(e){dir='DATA';try{await FS.mkdir({path:APPN,directory:dir,recursive:true})}catch(x){}await FS.writeFile({path,data:b.txt,directory:dir,encoding:'utf8'})}
     try{const ls=await FS.readdir({path:APPN,directory:dir});const fl=(ls.files||[]).map(x=>typeof x==='string'?x:x.name).filter(n=>n.includes('_자동백업_')).sort();for(const old of fl.slice(0,Math.max(0,fl.length-5)))await FS.deleteFile({path:`${APPN}/${old}`,directory:dir}).catch(()=>{})}catch(e){}
@@ -6240,7 +6240,7 @@ function liveInit(){if(!IS_NATIVE||LIVE.on)return;LIVE.on=true;
   setInterval(()=>{if(document.visibilityState==='visible')liveBackup()},180000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')liveBackup()})}
 async function liveBackup(){if(!IS_NATIVE||LIVE.busy||LIVE.ver===LIVE.done||SET.liveBk===false)return;const FS=NP('Filesystem');if(!FS)return;LIVE.busy=true;const v=LIVE.ver;
-  try{const b=await collectBackup(SET.bkPhotos!==false);if(b.empty){LIVE.done=v;return}
+  try{const b=await collectBackup(SET.bkPhotos!==false);if(b.empty||b.light){LIVE.done=v;return}
     const slot=SET.liveSlot==='A'?'B':'A';const name=`${APPN}_최신백업${slot}.txt`;let dir='DOCUMENTS';
     try{await FS.mkdir({path:APPN,directory:dir,recursive:true})}catch(e){}
     try{await FS.writeFile({path:`${APPN}/${name}`,data:b.txt,directory:dir,encoding:'utf8'})}catch(e){dir='DATA';try{await FS.mkdir({path:APPN,directory:dir,recursive:true})}catch(x){}await FS.writeFile({path:`${APPN}/${name}`,data:b.txt,directory:dir,encoding:'utf8'})}
@@ -16387,7 +16387,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/624})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/625})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
