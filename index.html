@@ -16386,7 +16386,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/618})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/619})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -21555,6 +21555,40 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
  const arm=()=>{const R=document.querySelector('#pbody');if(R)mo.observe(R,{childList:true})};
  arm();document.addEventListener('click',()=>setTimeout(arm,0),true);
  window.GrowthJournalV616={goalsMain:true};
+})();
+</script>
+<script id="v618-screens">
+/* v618: 기록·성장 화면 — 위쪽 안내 줄 숨김, 노트북 카드 낮춤, 카드 제목을 누르면 접기(기존 접기 장치 재사용), 길고 덜 쓰는 칸은 처음에만 접어 둠 */
+(function(){'use strict';
+ const st=document.createElement('style');st.id='v618-css';st.textContent=`
+ section[id^="v-"]:not(#v-day) #v606-flow{display:none!important}
+ .nbgrid{grid-template-columns:repeat(2,1fr)!important;gap:8px!important}
+ .nbcv{aspect-ratio:auto!important;min-height:84px!important;justify-content:center!important;padding:10px 10px 10px 18px!important}
+ .card[data-cx]>:is(h3,h2,.w168h,.shead){cursor:pointer}
+ `;document.head.appendChild(st);
+ const SKIP='#v-day,#pbody';
+ document.addEventListener('click',e=>{
+  try{
+   const t=e.target;if(!t.closest)return;
+   if(t.closest('button,input,select,textarea,a,summary,label,.cxctl'))return;
+   const head=t.closest('.card[data-cx] > :is(h3,h2,.w168h,.shead)');if(!head)return;
+   const card=head.parentElement;if(card.closest(SKIP))return;
+   const b=head.querySelector('[data-cxf]');if(b)b.click();
+  }catch(_){}
+ });
+ // 처음 한 번만: 길이가 긴 '나를 이루는 것' 카드는 접어 둔다(이후는 사용자가 정한 대로)
+ let tries=0;const iv=setInterval(()=>{
+  try{
+   if(++tries>400){clearInterval(iv);return}
+   if(typeof SET==='undefined'||!SET)return;
+   if(SET.v618df){clearInterval(iv);return}
+   const c=[...document.querySelectorAll('#minebody > .card[data-cx]')].find(x=>/나를 이루는 것/.test((x.querySelector('h3')||{}).textContent||''));
+   if(!c)return;
+   const b=c.querySelector('[data-cxf]');if(b&&!c.classList.contains('cxfold'))b.click();
+   SET.v618df=1;if(typeof saveSet==='function')saveSet().catch(()=>{});clearInterval(iv);
+  }catch(_){}
+ },900);
+ window.GrowthJournalV618={screens:true};
 })();
 </script>
 </body><script id="v601-note-lifecycle">
