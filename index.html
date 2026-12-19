@@ -16386,7 +16386,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/619})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/620})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -19823,7 +19823,7 @@ body.nbfull #v-note .nbbar{position:sticky;top:0;z-index:6;background:var(--bg);
 <script id="zmq-js">
 /* v568: 계획 — 조그 대신 버튼으로 기간 고르기(하루·한 주·한 달·3개월·1년) */
 (function(){
-const Q=[[0,'하루'],[9,'한 주'],[13,'한 달'],[15,'3개월'],[17,'1년']];
+const Q=[[0,'하루'],[9,'한 주'],[13,'한 달'],[15,'분기'],[16,'반기'],[17,'한 해']];
 function cur(){const r=document.getElementById('zmr');return r?+r.value:-1}
 function paint(){const P=document.querySelector('#v-plan .ptop');if(!P)return;let b=P.querySelector('.zmq');const c=cur();
   const h=Q.map(([i,l])=>`<button type="button" data-zmq="${i}" class="${c===i?'on':''}">${l}</button>`).join('');
@@ -21467,7 +21467,7 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
 (function(){'use strict';
  if(typeof plPaint!=='function'||typeof goalsAt!=='function')return;
  const NAME={w:'이번 주',m:'이번 달',q:'이번 분기',h:'이번 반기',y:'올해'};
- let moreOpen=false,doneOpen=false;const folded=new Set();
+ let moreOpen=false,doneOpen=false,stepsOpen=false;const folded=new Set();
  const css=document.createElement('style');css.id='v616-css';css.textContent=`
  #v-plan #v606-flow{display:none!important}
  #v-plan .ptop{margin:0 0 4px}
@@ -21505,6 +21505,24 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
  #pbody.v616-open>.v616-fc>:first-child:after{content:'▾';float:right;color:var(--muted);margin-left:8px}
  #pbody.v616-open>.v616-fc.v616-c>:first-child:after{content:'▸'}
  #pbody.v616-open>.v616-fc.v616-c>:not(:first-child){display:none!important}
+ /* v619: 기간 단추 5개 — 한 주·한 달·분기·반기·한 해 */
+ #v-plan .ptop .zmq.seg button[data-zmq="15"],#v-plan .ptop .zmq.seg button[data-zmq="16"]{display:block!important}
+ /* v619: 한 해/한 달 카드 — 기둥별 목표를 맨 위로, 세우기·돌아보기는 접이식 */
+ #pbody.v616-on:not(.v616-open)>:not(.ptop):not(.v616-goals):not(.v616-tog):not(#wkcard){display:none!important}
+ #pbody.v616-on #wkcard{display:flex!important;flex-direction:column}
+ #pbody.v616-on #wkcard>*{order:5}
+ #pbody.v616-on #wkcard>.wkch{order:0}
+ #pbody.v616-on #wkcard>details.pdd[data-yrg="wg"]{order:1}
+ #pbody.v616-on #wkcard>.v619-stog{order:2}
+ #pbody.v616-on #wkcard>.wbsteps{order:3}
+ #pbody.v616-on #wkcard>.keyc{order:4}
+ #pbody.v616-on #wkcard.v619-sf>:is(.wbsteps,.keyc,.apbar2,p.hint){display:none!important}
+ #pbody.v616-on:not(.v616-open) #wkcard>details.pdd:not([data-yrg="wg"]){display:none!important}
+ .v619-stog{display:flex;align-items:center;justify-content:space-between;width:100%;margin:8px 0 2px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--muted);font:inherit;font-size:.78rem;text-align:left}
+ .v619-stog:after{content:'＋'}#wkcard:not(.v619-sf) .v619-stog:after{content:'－'}
+ .v616-goals.v616-compact{padding:10px 12px}
+ .v616-goals.v616-compact .v616-list,.v616-goals.v616-compact .v616-done{display:none}
+ .v616-goals.v616-compact .v616-h{margin-bottom:0}
  `;document.head.appendChild(css);
  const keyNow=R=>{const c=R.querySelector('#wkcard[data-key]');const k=c&&c.dataset.key||'';const lv=k.charAt(0);return(NAME[lv]&&k.length>1)?{lv,per:k.slice(1),k}:null};
  const sig=K=>goalsAt(K.lv,K.per).map(x=>x.id+(x.done?1:0)+x.title+(x.area||'')).join('|');
@@ -21530,8 +21548,13 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
     top.insertAdjacentElement('afterend',g);
     g.querySelector('.v616-done')?.addEventListener('toggle',e=>{doneOpen=e.target.open});
    }
-   if(!tg){tg=document.createElement('button');tg.type='button';tg.className='v616-tog';tg.dataset.v616Tog='1';tg.innerHTML='<span>세부 설정 · 핵심 · 돌아보기 · 시간 배분<small>필요할 때 열기</small></span>'}
+   if(!tg){tg=document.createElement('button');tg.type='button';tg.className='v616-tog';tg.dataset.v616Tog='1';tg.innerHTML='<span>세부 설정 · 프로젝트 · 시간 배분<small>필요할 때 열기</small></span>'}
    if(tg.previousElementSibling!==g)g.insertAdjacentElement('afterend',tg);
+   const wk=R.querySelector(':scope > #wkcard');const hasPil=!!(wk&&wk.querySelector(':scope > details.pdd[data-yrg="wg"]'));
+   g.classList.toggle('v616-compact',hasPil);
+   if(wk){const ws=wk.querySelector(':scope > .wbsteps');let st=wk.querySelector(':scope > .v619-stog');
+    if(ws&&!st){st=document.createElement('button');st.type='button';st.className='v619-stog';st.dataset.v619Stog='1';st.innerHTML='<span>① 세우기 · ② 돌아보기 · 핵심<small></small></span>';ws.before(st)}
+    wk.classList.toggle('v619-sf',!stepsOpen)}
    for(const c of R.children){if(c.classList.contains('card')&&!c.classList.contains('v616-goals')){c.classList.add('v616-fc');c.classList.toggle('v616-c',folded.has(fp(c)))}}
   }catch(e){}
  }
@@ -21539,6 +21562,8 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
  document.addEventListener('click',async e=>{
   const T=e.target.closest&&e.target.closest('[data-v616-tog]');
   if(T){moreOpen=!moreOpen;xf();return}
+  const ST=e.target.closest&&e.target.closest('[data-v619-stog]');
+  if(ST){stepsOpen=!stepsOpen;xf();return}
   if(e.target.closest&&e.target.closest('[data-v616-auto]')){if(typeof window.apOpen==='function')window.apOpen();return}
   const a=e.target.closest&&e.target.closest('[data-v616-add]');
   if(a){const R=document.querySelector('#pbody');const K=R&&keyNow(R);if(!K)return;
@@ -21552,7 +21577,7 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
   const card=head.parentElement;card.classList.toggle('v616-c');const f=fp(card);card.classList.contains('v616-c')?folded.add(f):folded.delete(f);
  });
  let t=0;const mo=new (window.__MO0||MutationObserver)(()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;xf()})});
- const arm=()=>{const R=document.querySelector('#pbody');if(R)mo.observe(R,{childList:true})};
+ const arm=()=>{const R=document.querySelector('#pbody');if(R){mo.observe(R,{childList:true});const w=R.querySelector('#wkcard');if(w)mo.observe(w,{childList:true})}};
  arm();document.addEventListener('click',()=>setTimeout(arm,0),true);
  window.GrowthJournalV616={goalsMain:true};
 })();
