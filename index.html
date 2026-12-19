@@ -16386,7 +16386,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/614})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/615})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -21395,6 +21395,73 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
 #dayBody .today-extra[open]>summary:after{content:'−'}
 #dayBody .today-extra .hint{font-weight:400}
 </style>
+
+<script id="v614-goals-first">
+/* v614: 계획 화면을 목표 중심으로 재배치하고 입력 UI는 요청 시에만 노출 */
+(function(){'use strict';
+ if(typeof goalsAt!=='function'||typeof perKey!=='function'||typeof plGroupHTML!=='function')return;
+ const periodName={w:'이번 주',m:'이번 달',q:'3개월',h:'6개월',y:'1년'};
+ const old=plGoalsHTML;
+ plGoalsHTML=function(){
+   const lv=({w:'w',m:'m',q:'q',h:'h',y:'y'})[pZoom]||'m';
+   const name=periodName[lv]||'이번 달';
+   let items=[];try{items=goalsAt(lv,perKey(lv,today())).filter(g=>g&&g.title)}catch(e){}
+   const active=items.filter(g=>!g.done),done=items.filter(g=>g.done);
+   const render=g=>`<label class="v614-goal ${g.done?'done':''}"><input type="checkbox" data-plgd="${g.id}" ${g.done?'checked':''}><span>${AREA_E[g.area]||''} ${esc(g.title)}</span></label>`;
+   const C=lifeCfg(),long=C.filter(x=>x.y>=10).map(x=>x.k),mid=C.filter(x=>x.y<10).map(x=>x.k);
+   const archive=`<details class="v614-archive"><summary>장기·중기·언젠가 목표 <small>필요할 때 보기</small></summary>${long.length?plGroupHTML('long','🏔️ 장기',long):''}${mid.length?plGroupHTML('mid','🧗 중기',mid):''}${plGroupHTML('far','🌠 언젠가',['S'])}</details>`;
+   return `<section class="card nocol plcard v614-plan">
+     <header class="v614-head"><div><h3>🎯 ${name} 목표</h3><small>${active.length}개 진행 중${done.length?` · ${done.length}개 완료`:''}</small></div>
+       <button type="button" class="btn small" data-pladd="${lv}">＋ 목표 추가</button></header>
+     <div class="v614-list">${active.length?active.map(render).join(''):'<p class="v614-empty">아직 등록한 목표가 없습니다.<br><span>목표를 정하지 않아도 괜찮습니다. 필요할 때 추가하세요.</span></p>'}</div>
+     ${done.length?`<details class="v614-done"><summary>완료한 목표 ${done.length}개</summary>${done.map(render).join('')}</details>`:''}
+     ${archive}
+   </section>`;
+ };
+ const st=document.createElement('style');st.id='v614-goals-first-css';st.textContent=`
+ /* 기간 선택: 큰 탭 대신 낮은 높이의 선택 칩 */
+ #v-plan .ptop{margin:2px 0 7px}
+ #v-plan .ptop .pzoom{display:flex;gap:4px;padding:3px;background:transparent;border:0;min-height:0}
+ #v-plan .ptop .pzoom button{flex:0 1 auto;min-width:0;padding:5px 10px;border-radius:8px;font-size:.76rem;line-height:1.2}
+ #v-plan .ptop .wk{margin:4px 0!important;padding:3px 0}
+ #v-plan .ptop .wk b{font-size:.9rem}
+ #v-plan .ptop .wk .del{padding:3px 7px;font-size:.72rem}
+ #v-plan .v614-plan{margin:7px 0 10px;padding:12px}
+ .v614-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+ .v614-head h3{margin:0;font-size:1rem}
+ .v614-head small{display:block;color:var(--muted);font-size:.72rem;margin-top:2px}
+ .v614-head .btn{white-space:nowrap;padding:6px 10px;font-size:.76rem}
+ .v614-list{display:grid;gap:5px}
+ .v614-goal{display:flex;align-items:center;gap:8px;padding:8px 9px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-size:.88rem}
+ .v614-goal input{margin:0;flex:none}
+ .v614-goal.done{opacity:.55}
+ .v614-goal.done span{text-decoration:line-through}
+ .v614-empty{margin:4px 0 7px;padding:13px 8px;text-align:center;color:var(--muted);font-size:.84rem}
+ .v614-empty span{font-size:.74rem}
+ .v614-done,.v614-archive{border-top:1px solid var(--line);margin-top:8px;padding-top:7px}
+ .v614-done>summary,.v614-archive>summary{cursor:pointer;list-style:none;font-size:.78rem;color:var(--muted);padding:4px 1px}
+ .v614-done>summary::-webkit-details-marker,.v614-archive>summary::-webkit-details-marker{display:none}
+ .v614-done>summary:after,.v614-archive>summary:after{content:'＋';float:right}
+ .v614-done[open]>summary:after,.v614-archive[open]>summary:after{content:'－'}
+ .v614-done .v614-goal{margin-top:5px}
+ .v614-archive>summary small{font-size:.7rem;margin-left:5px}
+ /* 주간 중점·시간 배분은 보조 영역으로 낮추고, 기본은 접어 둠 */
+ #v-plan .plfoc{padding:8px 10px;margin:6px 0}
+ #v-plan .plfoc .chips,#v-plan .plfoc p{display:none}
+ #v-plan .plfoc .w168h{margin:0}
+ #v-plan .plfoc .w168h h3{font-size:.78rem;color:var(--muted)}
+ #v-plan .w168{margin-top:6px}
+ `;
+ document.head.appendChild(st);
+ // 기존 plPaint가 추가하는 중점 기둥 카드는 목표 카드 뒤에 두고, 보조 정보를 시각적으로 축소
+ const oldPaint=plPaint;
+ plPaint=function(){oldPaint.apply(this,arguments);const R=document.querySelector('#pbody');if(!R)return;
+   const g=R.querySelector('.v614-plan'),f=R.querySelector('.plfoc');
+   if(g&&f&&g.nextElementSibling!==f)g.insertAdjacentElement('afterend',f);
+ };
+ window.GrowthJournalV614={version:614,goalsFirst:true,compactPeriodControls:true,addOnDemand:true};
+})();
+</script>
 </body><script id="v601-note-lifecycle">
 /* v601: 노트의 기록-정리-실행-보관 흐름을 가볍게 표시한다. 기존 노트 데이터 구조·저장 방식은 유지하고 선택 필드만 추가한다. */
 (function(){'use strict';
