@@ -16407,7 +16407,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/644})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/645})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -20219,7 +20219,7 @@ try{const _ph=pillarHTML;pillarHTML=function(){prSync();return _ph.apply(this,ar
 function paint(){const S=on();const B=document.body;B.classList.toggle('simp',S);try{B.dataset.sec=curSection}catch(e){}
   if(!S)return;
   /* 계획: 달력·시간표 접기 */
-  const pb=document.getElementById('pbody');if(pb){const z=pb.querySelector(':scope>.zmv');if(z){let d=pb.querySelector(':scope>details.zfold');if(!d){d=document.createElement('details');d.className='zfold';d.open=LSg('gj-zfold','0')==='1';d.innerHTML='<summary>📅 달력·시간표</summary>';z.before(d);d.addEventListener('toggle',()=>LSs('gj-zfold',d.open?'1':'0'))}
+  const pb=document.getElementById('pbody');if(pb){const z=pb.querySelector(':scope>.zmv');if(z){let d=pb.querySelector(':scope>details.zfold');if(!d){d=document.createElement('details');d.className='zfold';d.open=LSg('gj-zfold','1')==='1';d.innerHTML='<summary>📅 달력·시간표</summary>';z.before(d);d.addEventListener('toggle',()=>LSs('gj-zfold',d.open?'1':'0'))}
     d.appendChild(z);const zb=pb.querySelector(':scope>.zbtn');if(zb)d.appendChild(zb)}}
   /* 기록: 노트북·노트·하루 노트·찾기 + 더보기 */
   exTagSafe();
@@ -22631,6 +22631,7 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window.gjDrRefresh)setTimeout(gjDrRefresh,500)});
 })();
 </script>
+<style id="v645-plcal">#pbody.v616-on:not(.v616-open):not(#v645a)>details.zfold:not(#v645b):not(#v645c){display:block!important}#pbody.v616-on{display:flex;flex-direction:column}#pbody.v616-on>*{order:3}#pbody.v616-on>.ptop{order:0}#pbody.v616-on>.v616-goals{order:1}#pbody.v616-on>details.zfold{order:2;margin:0 0 10px}#pbody>details.zfold>summary{list-style:none}#pbody>details.zfold>summary::-webkit-details-marker{display:none}</style>
 </body><script id="v601-note-lifecycle">
 /* v601: 노트의 기록-정리-실행-보관 흐름을 가볍게 표시한다. 기존 노트 데이터 구조·저장 방식은 유지하고 선택 필드만 추가한다. */
 (function(){'use strict';
