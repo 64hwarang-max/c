@@ -942,6 +942,9 @@ jobs:
                   if ("body".equals(k)) return BodyTxtWidget.class;
                   if ("budget".equals(k)) return BudgetTxtWidget.class;
                   if ("verse".equals(k)) return VerseTxtWidget.class;
+                  if ("routine".equals(k)) return RoutineTxtWidget.class;
+                  if ("streak".equals(k)) return StreakTxtWidget.class;
+                  if ("habweek".equals(k)) return HabWeekTxtWidget.class;
                   return NowTxtWidget.class;
               }
 
@@ -958,6 +961,9 @@ jobs:
                   if ("body".equals(k)) return "🩺 몸 상태";
                   if ("budget".equals(k)) return "💰 이번 달 생활비";
                   if ("verse".equals(k)) return "📖 오늘의 말씀";
+                  if ("routine".equals(k)) return "✅ 오늘의 루틴";
+                  if ("streak".equals(k)) return "🔥 연속 기록";
+                  if ("habweek".equals(k)) return "📊 습관 주간표";
                   return "▶ 지금·다음";
               }
 
@@ -1027,7 +1033,7 @@ jobs:
               }
           }
           `);
-          for(const [c,k] of [['NowTxtWidget','now'],['GoalTxtWidget','goal'],['BodyTxtWidget','body'],['BudgetTxtWidget','budget'],['VerseTxtWidget','verse']])W(c+'.java',`package __PKG__;
+          for(const [c,k] of [['NowTxtWidget','now'],['GoalTxtWidget','goal'],['BodyTxtWidget','body'],['BudgetTxtWidget','budget'],['VerseTxtWidget','verse'],['RoutineTxtWidget','routine'],['StreakTxtWidget','streak'],['HabWeekTxtWidget','habweek']])W(c+'.java',`package __PKG__;
 
           public class ${c} extends TxtWidget {
               @Override
@@ -1116,7 +1122,7 @@ jobs:
               android:resizeMode="horizontal|vertical"
               android:widgetCategory="home_screen" />
           `;
-          R('xml/txt_now_info.xml',info(110,40,2,1));R('xml/txt_goal_info.xml',info(250,110,4,2));R('xml/txt_body_info.xml',info(250,110,4,2));R('xml/txt_budget_info.xml',info(180,110,3,2));R('xml/txt_verse_info.xml',info(250,110,4,2));
+          R('xml/txt_now_info.xml',info(110,40,2,1));R('xml/txt_goal_info.xml',info(250,110,4,2));R('xml/txt_body_info.xml',info(250,110,4,2));R('xml/txt_budget_info.xml',info(180,110,3,2));R('xml/txt_verse_info.xml',info(250,110,4,2));R('xml/txt_routine_info.xml',info(180,180,3,3));R('xml/txt_streak_info.xml',info(110,110,2,2));R('xml/txt_habweek_info.xml',info(250,180,4,3));
           const ma=path.join(javaDir,'MainActivity.java');let m=fs.readFileSync(ma,'utf8');
           if(!m.includes('TxtBridge')){m=m.replace('registerPlugin(WidgetBridge.class);','registerPlugin(WidgetBridge.class);\n        registerPlugin(TxtBridge.class);');fs.writeFileSync(ma,m)}
           const mp='android/app/src/main/AndroidManifest.xml';let x=fs.readFileSync(mp,'utf8');
@@ -1128,7 +1134,7 @@ jobs:
                       <meta-data android:name="android.appwidget.provider" android:resource="@xml/${inf}" />
                   </receiver>
           `;
-            x=x.replace('</application>',rcv('NowTxtWidget','지금·다음','txt_now_info')+rcv('GoalTxtWidget','목표 진행','txt_goal_info')+rcv('BodyTxtWidget','몸 상태','txt_body_info')+rcv('BudgetTxtWidget','생활비','txt_budget_info')+rcv('VerseTxtWidget','말씀·다짐','txt_verse_info')+'    </application>');
+            x=x.replace('</application>',rcv('NowTxtWidget','지금·다음','txt_now_info')+rcv('GoalTxtWidget','목표 진행','txt_goal_info')+rcv('BodyTxtWidget','몸 상태','txt_body_info')+rcv('BudgetTxtWidget','생활비','txt_budget_info')+rcv('VerseTxtWidget','말씀·다짐','txt_verse_info')+rcv('RoutineTxtWidget','오늘의 루틴','txt_routine_info')+rcv('StreakTxtWidget','연속 기록','txt_streak_info')+rcv('HabWeekTxtWidget','습관 주간표','txt_habweek_info')+'    </application>');
             fs.writeFileSync(mp,x)}
           console.log('글자형 위젯 추가 완료:',pkg);
           TJS
