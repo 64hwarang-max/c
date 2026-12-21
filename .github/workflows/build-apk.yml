@@ -5148,6 +5148,142 @@ jobs:
           const mp='android/app/src/main/AndroidManifest.xml';fs.writeFileSync(mp,fs.readFileSync(mp,'utf8').replace(/\s*<service android:name="\.MusicService"[^>]*\/>/,''));console.log('음악 부품 뺌');
           SMJ
           node add-music.js
+          cat > add-tts.js <<'TTJ'
+          const fs=require('fs'),path=require('path');const cfg=JSON.parse(fs.readFileSync('capacitor.config.json','utf8'));const pkg=cfg.appId;
+          const jd=path.join('android/app/src/main/java',...pkg.split('.'));
+          fs.writeFileSync(path.join(jd,'TtsBridge.java'),`package ${pkg};
+
+          import android.content.Context;
+          import android.media.AudioAttributes;
+          import android.media.AudioFocusRequest;
+          import android.media.AudioManager;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.speech.tts.TextToSpeech;
+          import android.speech.tts.UtteranceProgressListener;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          import java.util.Locale;
+
+          // 성경 듣기: 폰에 깔린 한국어 음성으로 한 절씩 읽고, 끝나면 앱에 알림 (다른 음악은 끊지 않음)
+          @CapacitorPlugin(name = "TtsBridge")
+          public class TtsBridge extends Plugin {
+              TextToSpeech tts;
+              boolean ready = false;
+              boolean focused = false;
+              AudioManager am;
+              AudioFocusRequest afr;
+
+              @Override
+              public void load() {
+                  am = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+                  tts = new TextToSpeech(getContext(), st -> {
+                      ready = st == TextToSpeech.SUCCESS;
+                      if (!ready) return;
+                      try { tts.setLanguage(Locale.KOREAN); } catch (Exception e) { /* 무시 */ }
+                      try {
+                          tts.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
+                      } catch (Exception e) { /* 무시 */ }
+                      tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                          @Override
+                          public void onStart(String id) {
+                              JSObject o = new JSObject();
+                              o.put("id", id);
+                              notifyListeners("start", o);
+                          }
+
+                          @Override
+                          public void onDone(String id) {
+                              JSObject o = new JSObject();
+                              o.put("id", id);
+                              notifyListeners("done", o);
+                          }
+
+                          @Override
+                          public void onError(String id) {
+                              JSObject o = new JSObject();
+                              o.put("id", id);
+                              o.put("error", true);
+                              notifyListeners("done", o);
+                          }
+                      });
+                  });
+              }
+
+              void focus(boolean on) {
+                  if (am == null) return;
+                  try {
+                      if (on && !focused) {
+                          if (Build.VERSION.SDK_INT >= 26) {
+                              afr = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                                  .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                                  .build();
+                              am.requestAudioFocus(afr);
+                          } else {
+                              am.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK);
+                          }
+                          focused = true;
+                      } else if (!on && focused) {
+                          if (Build.VERSION.SDK_INT >= 26 && afr != null) am.abandonAudioFocusRequest(afr);
+                          else am.abandonAudioFocus(null);
+                          focused = false;
+                      }
+                  } catch (Exception e) {
+                      // 무시
+                  }
+              }
+
+              @PluginMethod
+              public void status(PluginCall call) {
+                  JSObject o = new JSObject();
+                  o.put("ready", ready);
+                  call.resolve(o);
+              }
+
+              @PluginMethod
+              public void speak(PluginCall call) {
+                  if (tts == null || !ready) {
+                      call.reject("음성 엔진이 아직 준비되지 않았습니다");
+                      return;
+                  }
+                  String t = call.getString("text", "");
+                  String id = call.getString("id", "u");
+                  Float r = call.getFloat("rate", 1f);
+                  Boolean d = call.getBoolean("duck", false);
+                  try { tts.setSpeechRate(r == null ? 1f : r); } catch (Exception e) { /* 무시 */ }
+                  focus(d != null && d);
+                  Bundle b = new Bundle();
+                  int res = tts.speak(t, TextToSpeech.QUEUE_FLUSH, b, id);
+                  if (res == TextToSpeech.ERROR) call.reject("읽지 못했습니다");
+                  else call.resolve();
+              }
+
+              @PluginMethod
+              public void stop(PluginCall call) {
+                  try { if (tts != null) tts.stop(); } catch (Exception e) { /* 무시 */ }
+                  focus(false);
+                  call.resolve();
+              }
+
+              @Override
+              protected void handleOnDestroy() {
+                  try { if (tts != null) { tts.stop(); tts.shutdown(); } } catch (Exception e) { /* 무시 */ }
+                  focus(false);
+              }
+          }
+          `);
+          const ma=path.join(jd,'MainActivity.java');let m=fs.readFileSync(ma,'utf8');
+          if(!m.includes('registerPlugin(TtsBridge.class)'))m=m.replace('registerPlugin(WidgetBridge.class);','registerPlugin(WidgetBridge.class);\n        registerPlugin(TtsBridge.class);');
+          if(!m.includes('registerPlugin(TtsBridge.class)')){console.error('TtsBridge를 등록하지 못했습니다');process.exit(1)}
+          fs.writeFileSync(ma,m);
+          const mp='android/app/src/main/AndroidManifest.xml';let x=fs.readFileSync(mp,'utf8');
+          if(!x.includes('android.intent.action.TTS_SERVICE'))x=x.replace('</manifest>','    <queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>\n</manifest>');
+          fs.writeFileSync(mp,x);console.log('성경 듣기(TTS) 추가');
+          TTJ
+          node add-tts.js
       - name: 앱 아이콘 (손그림 새싹)
         run: |
           R=android/app/src/main/res

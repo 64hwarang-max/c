@@ -13109,7 +13109,7 @@ function eoHomeHTML(){const E=eoSt();const L=eoPlan(E.n);const done=L.filter(d=>
     <div class="row eoaf"><span class="hint">오늘 책은</span><input id="eotd" type="number" inputmode="numeric" min="1" max="365" placeholder="Day"><button class="btn ghost small" id="eotds">오늘로 맞추기</button></div>
     ${A.length?'<button class="del" id="eoadef" style="margin-top:6px">내가 적은 기준 모두 지우기</button>':''}</details>`}
   if(nd)h+=`<div class="card nocol eo" style="--k:#7e57c2"><h3>📖 Day ${next+1} <span class="hint" style="font-weight:400">${esc(EO_D.eras[nd.era])} · ${nd.e-nd.s}절</span></h3>
-    <p class="eoref">${esc(eoDayRef(nd))}</p><div class="row" style="margin-top:8px"><button class="btn" data-eoopen="${next}">📖 본문 읽기</button><button class="btn ghost" data-eonote="${next}">✍️ 느낀점${eoNoteGet(next)?' ✓':''}</button><button class="btn ghost" data-eodone="${next}">✓ 다 읽었어요</button></div>
+    <p class="eoref">${esc(eoDayRef(nd))}</p><div class="row" style="margin-top:8px"><button class="btn" data-eoopen="${next}">📖 본문 읽기</button><button class="btn ghost" data-eolisten="${next}">🔊 듣기</button><button class="btn ghost" data-eonote="${next}">✍️ 느낀점${eoNoteGet(next)?' ✓':''}</button><button class="btn ghost" data-eodone="${next}">✓ 다 읽었어요</button></div>
     ${E.start?'':'<p class="hint" style="margin:6px 0 0">처음 ‘다 읽었어요’를 누른 날이 시작일이 됩니다.</p>'}</div>`;
   else h+=`<div class="card nocol eo" style="--k:#7e57c2"><h3>🎉 ${L.length}일 일독을 마쳤습니다</h3><button class="del" data-eoreset="1">처음부터 다시 읽기</button></div>`;
   h+=`<p class="fl" style="margin:14px 2px 6px">시대별 흐름</p>`;
@@ -13120,7 +13120,7 @@ function eoHomeHTML(){const E=eoSt();const L=eoPlan(E.n);const done=L.filter(d=>
   return h}
 async function eoDayHTML(i){const E=eoSt();const L=eoPlan(E.n);const d=L[i];if(!d)return'<p class="empty">없는 날입니다.</p>';let B;try{B=await bbLoad()}catch(e){return`<p class="empty">${esc(e.message||e)}</p>`}
   const ok=eoCovered(d.s,d.e);const note=eoNoteGet(i);let h=`<div class="bbhd" style="margin:8px 0"><button class="del" id="eoback">‹ 어성경</button><h3>Day ${i+1}</h3><span class="hint">${esc(EO_D.eras[d.era])}</span></div>
-  <p class="eoref">${esc(eoDayRef(d))}</p><div class="bbtxt eotxt">`;
+  <p class="eoref">${esc(eoDayRef(d))}</p><div class="row" style="margin:6px 0 8px"><button class="btn small" data-eolisten="${i}">🔊 듣기</button><small class="hint">약 ${Math.max(1,Math.round(((d.e-d.s)*44)/(5.8*60)))}분 · 1배속</small></div><div class="bbtxt eotxt">`;
   d.p.forEach(p=>{h+=`<div class="eoh">${p.fill===1?'<em>＋ 함께 읽기</em> ':p.fill===2?'<em class="eopar">병행</em> ':''}${esc(BBN[p.b])} ${p.c1===p.c2?`${p.c1}${eoJ(p.b)}${p.v1!==1||p.v2!==eoVC(p.b,p.c1)?` ${p.v1===p.v2?p.v1:p.v1+'-'+p.v2}절`:''}`:`${p.c1}:${p.v1} – ${p.c2}:${p.v2}`}</div>`;
     for(let c=p.c1;c<=p.c2;c++){const a=c===p.c1?p.v1:1,z=c===p.c2?p.v2:eoVC(p.b,c);if(p.c1!==p.c2)h+=`<div class="eoch">${c}${eoJ(p.b)}</div>`;
       for(let v=a;v<=z;v++){const t=B[p.b]&&B[p.b][c-1]&&B[p.b][c-1][v-1];if(t!=null)h+=`<p data-eov="${p.b}-${c}-${v}"><sup>${v}</sup>${esc(t)}</p>`}}});
@@ -16407,7 +16407,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/636})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/637})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -22021,7 +22021,7 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
  let OPEN=null;
  async function paint(){const host=document.getElementById('v-day');if(!host||!D||D.date!==today())return rm();
   const L=await pending();let el=document.getElementById('v629-chk');
-  const none=!DR().length;if(!L.length&&!(none&&!SET.drHide))return rm();
+  if(!L.length)return rm();
   if(!el){el=document.createElement('div');el.id='v629-chk';el.className='card nocol';el.style.cssText='--k:var(--pen);margin:8px 0';const db=host.querySelector('.datebar');db?db.after(el):host.prepend(el)}
   if(!L.length){el.innerHTML=`<div style="display:flex;align-items:center;gap:8px"><span style="flex:1">🕘 <b>하루 일과</b>를 정해 두면 매일 계획에 채우고, 안 적으면 물어봅니다.</span><button class="btn small" data-v629="set">정하기</button><button class="del" data-v629="hide">✕</button></div>`;return}
   const x=L[0];const more=L.length-1;
@@ -22214,10 +22214,12 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
  if(typeof crqTodoHTML==='function'){const _cq=crqTodoHTML;crqTodoHTML=function(){let h=_cq.apply(this,arguments);try{if(D&&D.date===today()){const due=SET.habits.filter(x=>dueOn(x,D.date,D)),hd=due.filter(x=>D.habits[x.id]).length;
    h=h.replace(/<small>([^<]*?)(\d+)\/(\d+) ▾<\/small>/,(m0,a,d,n)=>{const N=+n+due.length,Dn=+d+hd,L=N-Dn;return`<small>${N?(L?`남은 ${L}개`:'모두 했음 🎉'):'항목 없음'} ${Dn}/${N} ▾</small>`})}}catch(e){}return h}}
  {const MO2=window.__MO0||MutationObserver;let q2=0;const iv2=setInterval(()=>{const dv=document.getElementById('v-day');if(!dv)return;clearInterval(iv2);new MO2(()=>{const IN=document.getElementById('v633-rbin');if(!IN||IN.dataset.h)return;clearTimeout(q2);q2=setTimeout(paint,30)}).observe(dv,{childList:true,subtree:true})},500)}
+ function menu(){try{openSection('routine')}catch(e){menuOld()}}
+ window.gjRB={packs,modeEdit,chal,statSheet};
  window.gjRBx={emo,COL,dueOn,dStreak:m=>dStreak({get:d=>m.get(d)}),hStreak};
  /* 시트 */
  function sheet(title,html,bind){const S=$('#sheet');S.hidden=false;S.innerHTML=`<div class="sheetbox" role="dialog" aria-label="${esc(title)}"><div class="shead"><b>${title}</b><button class="del" id="v633x">닫기</button></div>${html}</div>`;const close=()=>{S.hidden=true;S.innerHTML=''};S.querySelector('#v633x').onclick=close;S.onclick=e=>{if(e.target===S)close()};bind&&bind(S,close)}
- function menu(){sheet('🔁 루틴',`<div style="display:grid;gap:8px"><button class="btn ghost" data-rbo="pack">⭐ 추천 루틴으로 습관 더하기</button><button class="btn ghost" data-rbo="mode">🎛️ 루틴 모드 고치기</button><button class="btn ghost" data-rbo="chal">🏁 챌린지 (D-day)</button><button class="btn ghost" data-rbo="stat">📊 습관 통계</button><button class="btn ghost" data-rbo="edit">✏️ 습관 고치기·시각 정하기</button></div>`,(S,close)=>S.querySelectorAll('[data-rbo]').forEach(b=>b.onclick=()=>{const k=b.dataset.rbo;close();if(k==='pack')packs();else if(k==='mode')modeEdit();else if(k==='chal')chal();else if(k==='stat')statSheet();else{try{openSection('habit')}catch(e){}}}))}
+ function menuOld(){sheet('🔁 루틴',`<div style="display:grid;gap:8px"><button class="btn ghost" data-rbo="pack">⭐ 추천 루틴으로 습관 더하기</button><button class="btn ghost" data-rbo="mode">🎛️ 루틴 모드 고치기</button><button class="btn ghost" data-rbo="chal">🏁 챌린지 (D-day)</button><button class="btn ghost" data-rbo="stat">📊 습관 통계</button><button class="btn ghost" data-rbo="edit">✏️ 습관 고치기·시각 정하기</button></div>`,(S,close)=>S.querySelectorAll('[data-rbo]').forEach(b=>b.onclick=()=>{const k=b.dataset.rbo;close();if(k==='pack')packs();else if(k==='mode')modeEdit();else if(k==='chal')chal();else if(k==='stat')statSheet();else{try{openSection('habit')}catch(e){}}}))}
  const PACKS=[['🌅','모닝 루틴','눈 뜨면 바로',['이불 정리','공복에 물 한 잔','아침 기도','스트레칭 5분','감사 세 줄']],['🙏','신앙 루틴','하루를 말씀으로',['큐티','성경 1장 읽기','새벽기도','감사 기도']],['💪','건강 루틴','몸이 가벼워지는 습관',['물 2L 마시기','영양제 먹기','하루 8천 걸음','야식 안 먹기']],['🔥','도전 루틴','새해 인기 목표',['독서 30분','운동 30분','칼럼 필사','영어 공부 20분']],['🧹','청소 루틴','하루 10분, 깨끗한 집',['10분 정리','설거지 바로 하기','환기하기','빨래 개기']],['🌙','나이트 루틴','좋게 하루를 마무리',['내일 할 일 미리 정리','저녁 일지','휴대폰 멀리 두기','23시 전 취침']]];
  function packs(){const have=new Set(SET.habits.map(h=>h.name));sheet('⭐ 추천 루틴',`<div style="display:grid;gap:10px">${PACKS.map(([e,n,d,L],i)=>`<div style="border-radius:16px;padding:12px;background:${['#e3f0ff','#efe7ff','#ffe5e5','#fff6d6','#e8f7d9','#e7e9f7'][i]};color:#222"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">${e} ${n}</b><button class="btn small" data-pk="${i}">＋ 모두</button></div><small style="opacity:.7">${d}</small><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${L.map(x=>`<button type="button" class="chip" data-pi="${esc(x)}" ${have.has(x)?'disabled style="opacity:.45"':''}>${emo(x)} ${esc(x)}${have.has(x)?' ✓':''}</button>`).join('')}</div></div>`).join('')}</div>`,(S,close)=>{
    const add=L=>{let n=0;L.forEach(x=>{if(SET.habits.some(h=>h.name===x)||SET.habits.length>=20)return;SET.habits.push({id:'h'+uid(),name:x});n++});if(n)habSave();return n};
@@ -22341,6 +22343,83 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
 })();
 </script>
 <style id="v636-rbin">#v633-rbin [data-rbh]{padding:7px 10px!important;margin-top:4px!important;border-radius:10px!important}#v633-rbin [data-rbh]>span:last-child{width:21px!important;height:21px!important}#v633-rbin [data-rbd] span{width:28px!important;height:28px!important}</style>
+<script id="v637-bible-tts">
+/* v637: 📖 어성경 듣기 — 순서대로 한 절씩 소리 내어 읽기(0.8~2배속), 화면을 꺼도 계속, 음악과 함께 */
+(function(){'use strict';
+ const SP=[0.8,1,1.2,1.5,1.8,2];const SPS=5.8;/* 1배속 초당 음절(대략) */
+ const TK='gj-tts';const ld=()=>{try{return JSON.parse(localStorage.getItem(TK)||'{}')}catch(e){return{}}};const sv=o=>{try{localStorage.setItem(TK,JSON.stringify(Object.assign(ld(),o)))}catch(e){}};
+ const S={on:false,play:false,day:-1,items:[],k:0,rate:+(ld().rate||1),duck:!!ld().duck,cont:ld().cont===true,mark:ld().mark!==false,seq:0,wake:false,ev:null};
+ const TB=()=>{try{return IS_NATIVE&&plugOK('TtsBridge')?NP('TtsBridge'):null}catch(e){return null}};
+ const webOK=()=>typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined';
+ function itemsFor(i){const E=eoSt(),L=eoPlan(E.n),d=L[i];if(!d||!BIB)return[];const out=[];let lb=-1,lc=-1;
+  d.p.forEach(p=>{for(let c=p.c1;c<=p.c2;c++){if(p.b!==lb||c!==lc){out.push({t:`${BBN[p.b]} ${c}${p.b===18?'편':'장'}`,h:1});lb=p.b;lc=c}const a=c===p.c1?p.v1:1,z=c===p.c2?p.v2:eoVC(p.b,c);
+    for(let v=a;v<=z;v++){const t=BIB[p.b]&&BIB[p.b][c-1]&&BIB[p.b][c-1][v-1];if(t)out.push({t:String(t).replace(/[\[\]{}<>]/g,''),r:`${p.b}-${c}-${v}`,lab:`${BBA[p.b]} ${c}:${v}`})}}});return out}
+ const syl=s=>(String(s).match(/[가-힣]/g)||[]).length;
+ const left=()=>{let n=0;for(let j=S.k;j<S.items.length;j++)n+=syl(S.items[j].t);return Math.round(n/(SPS*S.rate)/60)};
+ /* 앱 음악: 읽는 동안 줄이기 */
+ let mpV=null;const mpDuck=on=>{try{const a=MP&&MP.el;if(!a||a.paused)return;if(on){if(mpV==null){mpV=a.volume;a.volume=Math.max(.05,mpV*.35)}}else if(mpV!=null){a.volume=mpV;mpV=null}}catch(e){}};
+ const mpPlaying=()=>{try{return!!(MP&&MP.el&&!MP.el.paused)}catch(e){return false}};
+ function keep(on){try{if(!IS_NATIVE||!plugOK('MusicBridge'))return;const B=NP('MusicBridge');if(on){if(S.wake)return;S.wake=true;B.start({title:`📖 어성경 Day ${S.day+1} 듣기`}).catch(()=>{S.wake=false})}else{if(!S.wake)return;S.wake=false;if(!(typeof MP!=='undefined'&&MP.fgsOn))B.stop().catch(()=>{})}}catch(e){}}
+ async function say(){const it=S.items[S.k];if(!it){return finish()}const id='t'+(++S.seq);S.cur=id;paint();hi();mpDuck(true);
+  const tb=TB();if(tb){try{await tb.speak({text:it.t,id,rate:S.rate,duck:S.duck&&!mpPlaying()})}catch(e){toast('음성으로 읽지 못했습니다: '+(e.message||e));stop();}return}
+  if(webOK()){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(it.t);u.lang='ko-KR';u.rate=S.rate;const vs=speechSynthesis.getVoices().filter(v=>/ko/i.test(v.lang));if(vs[0])u.voice=vs[0];u.onend=()=>onDone(id);u.onerror=()=>onDone(id);speechSynthesis.speak(u)}catch(e){toast('이 브라우저는 소리 내어 읽기를 지원하지 않습니다.');stop()}return}
+  toast('이 기기에서는 소리 내어 읽을 수 없습니다.');stop()}
+ function onDone(id){if(!S.play||id!==S.cur)return;S.k++;sv({day:S.day,k:S.k});setTimeout(()=>{if(S.play&&S.cur===id)say()},it_gap())}
+ const it_gap=()=>{const it=S.items[S.k];return it&&it.h?450:120};
+ async function finish(){const d=S.day;S.play=false;mpDuck(false);try{const tb=TB();if(tb)await tb.stop()}catch(e){}
+  const L=eoPlan(eoSt().n);if(S.mark&&L[d]&&!eoCovered(L[d].s,L[d].e)){try{eoMark(L[d],true);toast(`✓ Day ${d+1} 다 들어 읽음으로 표시했습니다.`)}catch(e){}}
+  sv({day:d+1,k:0});
+  if(S.cont&&L[d+1]){await start(d+1,0);return}
+  keep(false);S.on=false;paint();try{if(typeof eoRefresh==='function')eoRefresh()}catch(e){}}
+ async function start(i,k){try{await bbLoad()}catch(e){toast(e.message||String(e));return}
+  S.day=i;S.items=itemsFor(i);if(!S.items.length){toast('본문을 찾지 못했습니다.');return}
+  const st=ld();S.k=k!=null?k:(st.day===i&&st.k<S.items.length?st.k:0);S.on=true;S.play=true;keep(true);sv({day:i,k:S.k});say()}
+ async function pause(){S.play=false;S.cur='';mpDuck(false);try{const tb=TB();if(tb)await tb.stop();else if(webOK())speechSynthesis.cancel()}catch(e){}paint()}
+ function resume(){if(!S.on)return;S.play=true;keep(true);say()}
+ async function stop(){await pause();S.on=false;keep(false);paint();hi()}
+ function jump(n){let k=S.k+n;while(k>0&&k<S.items.length&&S.items[k].h&&n<0)k--;S.k=Math.max(0,Math.min(S.items.length-1,k));sv({day:S.day,k:S.k});if(S.play){pause().then(()=>{S.play=true;say()})}else{paint();hi()}}
+ window.gjTts={start,pause,resume,stop,S};
+ /* 네이티브 끝 알림 */
+ (function bind(){const tb=TB();if(tb&&tb.addListener){try{tb.addListener('done',e=>onDone(e&&e.id))}catch(e){}}})();
+ /* 지금 읽는 절 표시 */
+ let lastEl=null;function hi(){try{if(lastEl)lastEl.classList.remove('ttsnow');lastEl=null;if(!S.on)return;const it=S.items[S.k];if(!it||!it.r)return;const el=document.querySelector(`[data-eov="${it.r}"]`);if(el){el.classList.add('ttsnow');lastEl=el;if(!document.hidden&&el.offsetParent){const r=el.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight-180)el.scrollIntoView({block:'center',behavior:'smooth'})}}}catch(e){}}
+ /* 플레이어 */
+ function paint(){let el=document.getElementById('v637-tts');if(!S.on){if(el)el.remove();return}
+  if(!el){el=document.createElement('div');el.id='v637-tts';document.body.appendChild(el)}
+  const it=S.items[S.k]||{},prev=S.items.slice(0,S.k+1).reverse().find(x=>x.r)||{};const pct=S.items.length?Math.round(S.k/S.items.length*100):0;
+  el.innerHTML=`<div class="tt1"><b>📖 Day ${S.day+1}</b><span>${esc(it.lab||prev.lab||it.t||'')}</span><small>약 ${left()}분 남음</small></div><i class="ttbar"><em style="width:${pct}%"></em></i>
+   <div class="tt2"><button data-tt="prev" aria-label="이전 절">⏮</button><button data-tt="pp" class="pp" aria-label="${S.play?'멈춤':'재생'}">${S.play?'⏸':'▶'}</button><button data-tt="next" aria-label="다음 절">⏭</button><button data-tt="rate" class="ch">${S.rate}×</button><button data-tt="music" class="ch" title="앱 음악 켜기">🎵</button><button data-tt="menu" class="ch" aria-label="듣기 설정">⋯</button><button data-tt="stop" aria-label="끄기">✕</button></div>`}
+ const st=document.createElement('style');st.textContent=`#v637-tts{position:fixed;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;background:var(--ink);color:var(--paper);border-radius:16px;padding:10px 12px 8px;box-shadow:0 6px 24px rgba(0,0,0,.28)}#v637-tts .tt1{display:flex;align-items:baseline;gap:8px;white-space:nowrap;overflow:hidden}#v637-tts .tt1 span{flex:1;overflow:hidden;text-overflow:ellipsis;opacity:.85;font-size:.86rem}#v637-tts .tt1 small{opacity:.6;font-size:.72rem}#v637-tts .ttbar{display:block;height:3px;border-radius:3px;background:rgba(255,255,255,.18);margin:7px 0 6px;overflow:hidden}#v637-tts .ttbar em{display:block;height:100%;background:#9ccc65}#v637-tts .tt2{display:flex;align-items:center;gap:4px}#v637-tts .tt2 button{background:none;border:0;color:inherit;font:inherit;font-size:1.15rem;padding:4px 8px;min-height:36px}#v637-tts .tt2 .pp{font-size:1.4rem}#v637-tts .tt2 .ch{font-size:.82rem;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:3px 10px;min-height:30px}#v637-tts .tt2 [data-tt="stop"]{margin-left:auto;opacity:.7}.ttsnow{background:color-mix(in srgb,#9ccc65 28%,transparent);border-radius:6px}`;document.head.appendChild(st);
+ function menu(){const S2=$('#sheet');S2.hidden=false;const row=(k,l,on)=>`<label style="display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)"><input type="checkbox" data-ttm="${k}" ${on?'checked':''} style="width:20px;height:20px"><span style="flex:1">${l}</span></label>`;
+  S2.innerHTML=`<div class="sheetbox" role="dialog" aria-label="듣기 설정"><div class="shead"><b>🔊 어성경 듣기</b><button class="del" id="ttmx">닫기</button></div>
+   <div style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px">${SP.map(r=>`<button class="chip ${S.rate===r?'on':''}" data-ttr="${r}">${r}×</button>`).join('')}</div>
+   ${row('mark','다 들으면 읽음으로 표시',S.mark)}${row('cont','다음 Day 이어서 듣기',S.cont)}${row('duck','읽는 동안 다른 음악 앱 소리 줄이기',S.duck)}
+   <div class="row" style="margin-top:12px;gap:8px"><button class="btn ghost small" id="ttm0">이 Day 처음부터</button><button class="btn ghost small" id="ttmmp">🎵 앱 음악 열기</button></div></div>`;
+  const close=()=>{S2.hidden=true;S2.innerHTML=''};S2.querySelector('#ttmx').onclick=close;
+  S2.querySelectorAll('[data-ttr]').forEach(b=>b.onclick=()=>{S.rate=+b.dataset.ttr;sv({rate:S.rate});S2.querySelectorAll('[data-ttr]').forEach(x=>x.classList.toggle('on',x===b));paint()});
+  S2.querySelectorAll('[data-ttm]').forEach(c=>c.onchange=()=>{S[c.dataset.ttm]=c.checked;sv({[c.dataset.ttm]:c.checked})});
+  S2.querySelector('#ttm0').onclick=()=>{close();start(S.day,0)};S2.querySelector('#ttmmp').onclick=()=>{close();try{mpOpen()}catch(e){}}}
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tt],[data-eolisten]');if(!b)return;e.preventDefault();e.stopPropagation();
+  if(b.dataset.eolisten!=null){const i=+b.dataset.eolisten;if(S.on&&S.day===i){S.play?pause():resume()}else start(i);return}
+  const k=b.dataset.tt;if(k==='pp')S.play?pause():resume();else if(k==='prev')jump(-1);else if(k==='next')jump(1);else if(k==='stop')stop();else if(k==='menu')menu();else if(k==='music'){try{mpOpen()}catch(x){}}
+  else if(k==='rate'){S.rate=SP[(SP.indexOf(S.rate)+1)%SP.length];sv({rate:S.rate});paint();if(S.play){const tb=TB();/* 다음 절부터 적용 */}}},true);
+ /* 절이 다시 그려지면 표시 다시 */
+ const MO=window.__MO0||MutationObserver;let q=0;new MO(()=>{if(!S.on)return;clearTimeout(q);q=setTimeout(hi,200)}).observe(document.body,{childList:true,subtree:true});
+ /* 성경 화면이 아닐 때 하단 메뉴를 가리지 않게: 키보드 열리면 숨김 */
+ document.addEventListener('focusin',e=>{const el=document.getElementById('v637-tts');if(el&&/INPUT|TEXTAREA/.test(e.target.tagName))el.style.display='none'});document.addEventListener('focusout',()=>{const el=document.getElementById('v637-tts');if(el)el.style.display=''});
+})();
+</script>
+<script id="v637-routine-setup">
+/* v637: 정하는 것은 계획 › 루틴 화면으로 — 하루 일과·습관·추천·모드·챌린지·통계 */
+(function(){'use strict';
+ const ITEMS=[['dr','🕘','하루 일과',()=>{const n=(SET.planRep||[]).filter(r=>r.dr).length;return n?`${n}개`:'정하기'}],['hab','✏️','습관',()=>`${SET.habits.length}개`],['pack','⭐','추천 루틴',()=>''],['mode','🎛️','루틴 모드',()=>''],['chal','🏁','챌린지',()=>SET.chal&&SET.chal.name?esc(SET.chal.name):'끔'],['stat','📊','습관 통계',()=>'']];
+ function card(){const c=document.createElement('section');c.className='v637-rset';c.innerHTML=`<b style="display:block;margin:0 0 8px">⚙️ 루틴 정하기</b><div class="v637-g">${ITEMS.map(([k,e,l,f])=>`<button type="button" data-rset="${k}"><span>${e}</span><b>${l}</b><small>${f()}</small></button>`).join('')}</div>`;return c}
+ if(typeof renderRoutine==='function'){const _r=renderRoutine;renderRoutine=function(){const r=_r.apply(this,arguments);try{const B=document.getElementById('routineov')&&!document.getElementById('routineov').hidden?document.getElementById('rtBody'):document.getElementById('rtHost');if(B&&!B.querySelector('.v637-rset')){const top=B.querySelector('.v617-overview');const c=card();top?top.after(c):B.prepend(c)}}catch(e){}return r}}
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rset]');if(!b)return;e.preventDefault();const k=b.dataset.rset,R=window.gjRB||{};
+  if(k==='dr')try{gjRoutineOpen()}catch(x){}else if(k==='hab')try{openSection('habit')}catch(x){}else if(R[{pack:'packs',mode:'modeEdit',chal:'chal',stat:'statSheet'}[k]])R[{pack:'packs',mode:'modeEdit',chal:'chal',stat:'statSheet'}[k]]()},true);
+ const st=document.createElement('style');st.textContent='.v637-rset{border:1px solid var(--line);border-radius:16px;padding:12px;margin:0 0 12px;background:var(--card,var(--paper))}.v637-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.v637-g button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font:inherit}.v637-g button span{font-size:1.2rem}.v637-g button b{font-size:.8rem}.v637-g button small{font-size:.68rem;opacity:.6;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}';document.head.appendChild(st);
+})();
+</script>
 </body><script id="v601-note-lifecycle">
 /* v601: 노트의 기록-정리-실행-보관 흐름을 가볍게 표시한다. 기존 노트 데이터 구조·저장 방식은 유지하고 선택 필드만 추가한다. */
 (function(){'use strict';
