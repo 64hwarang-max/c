@@ -5047,7 +5047,16 @@ jobs:
                       Intent open = getPackageManager().getLaunchIntentForPackage(getPackageName());
                       PendingIntent po = PendingIntent.getActivity(this, 41, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
                       Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, "music") : new Notification.Builder(this);
-                      b.setSmallIcon(android.R.drawable.ic_media_play).setContentTitle("🎧 " + title).setContentText("화면을 꺼도 계속 재생합니다").setContentIntent(po).setOngoing(true);
+                      boolean tts = i != null && i.getBooleanExtra("tts", false);
+                      b.setSmallIcon(android.R.drawable.ic_media_play).setContentTitle(tts ? title : "🎧 " + title).setContentText(tts ? "화면을 꺼도 계속 읽습니다" : "화면을 꺼도 계속 재생합니다").setContentIntent(po).setOngoing(true);
+                      if (tts) {
+                          String[][] acts = {{"pp", "⏯ 멈춤·재생"}, {"next", "⏭ 다음 절"}, {"stop", "■ 끄기"}};
+                          for (int q = 0; q < acts.length; q++) {
+                              Intent a = new Intent("gj.tts.ctl").setPackage(getPackageName()).putExtra("a", acts[q][0]);
+                              PendingIntent pa = PendingIntent.getBroadcast(this, 60 + q, a, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                              b.addAction(new Notification.Action.Builder(null, acts[q][1], pa).build());
+                          }
+                      }
                       if (Build.VERSION.SDK_INT >= 29) startForeground(79, b.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
                       else startForeground(79, b.build());
                   } catch (Exception e) {
@@ -5090,7 +5099,7 @@ jobs:
               @PluginMethod
               public void start(PluginCall call) {
                   try {
-                      Intent i = new Intent(getContext(), MusicService.class).putExtra("title", call.getString("title", "음악"));
+                      Intent i = new Intent(getContext(), MusicService.class).putExtra("title", call.getString("title", "음악")).putExtra("tts", Boolean.TRUE.equals(call.getBoolean("tts", false)));
                       if (Build.VERSION.SDK_INT >= 26) getContext().startForegroundService(i);
                       else getContext().startService(i);
                       call.resolve();
@@ -5153,7 +5162,10 @@ jobs:
           const jd=path.join('android/app/src/main/java',...pkg.split('.'));
           fs.writeFileSync(path.join(jd,'TtsBridge.java'),`package ${pkg};
 
+          import android.content.BroadcastReceiver;
           import android.content.Context;
+          import android.content.Intent;
+          import android.content.IntentFilter;
           import android.media.AudioAttributes;
           import android.media.AudioFocusRequest;
           import android.media.AudioManager;
@@ -5177,9 +5189,26 @@ jobs:
               AudioManager am;
               AudioFocusRequest afr;
 
+              BroadcastReceiver ctl;
+
               @Override
               public void load() {
                   am = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+                  try {
+                      ctl = new BroadcastReceiver() {
+                          @Override
+                          public void onReceive(Context c, Intent it) {
+                              JSObject o = new JSObject();
+                              o.put("a", it.getStringExtra("a"));
+                              notifyListeners("ctl", o);
+                          }
+                      };
+                      IntentFilter f = new IntentFilter("gj.tts.ctl");
+                      if (Build.VERSION.SDK_INT >= 33) getContext().registerReceiver(ctl, f, Context.RECEIVER_NOT_EXPORTED);
+                      else getContext().registerReceiver(ctl, f);
+                  } catch (Exception e) {
+                      // 무시
+                  }
                   tts = new TextToSpeech(getContext(), st -> {
                       ready = st == TextToSpeech.SUCCESS;
                       if (!ready) return;
@@ -5270,6 +5299,7 @@ jobs:
 
               @Override
               protected void handleOnDestroy() {
+                  try { if (ctl != null) getContext().unregisterReceiver(ctl); } catch (Exception e) { /* 무시 */ }
                   try { if (tts != null) { tts.stop(); tts.shutdown(); } } catch (Exception e) { /* 무시 */ }
                   focus(false);
               }

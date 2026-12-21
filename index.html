@@ -16407,7 +16407,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/640})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/641})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -22331,10 +22331,12 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
 (function(){'use strict';
  const SP=[0.8,1,1.2,1.5,1.8,2];const SPS=5.8;/* 1배속 초당 음절(대략) */
  const TK='gj-tts';const ld=()=>{try{return JSON.parse(localStorage.getItem(TK)||'{}')}catch(e){return{}}};const sv=o=>{try{localStorage.setItem(TK,JSON.stringify(Object.assign(ld(),o)))}catch(e){}};
- const S={on:false,play:false,day:-1,items:[],k:0,rate:+(ld().rate||1),duck:!!ld().duck,cont:ld().cont===true,mark:ld().mark!==false,seq:0,wake:false,ev:null};
+ const S={on:false,play:false,day:-1,items:[],k:0,rate:+(ld().rate||1),duck:!!ld().duck,cont:ld().cont===true,mark:ld().mark!==false,seq:0,wake:false,ev:null,src:'eo',sl:0};
  const TB=()=>{try{return IS_NATIVE&&plugOK('TtsBridge')?NP('TtsBridge'):null}catch(e){return null}};
  const webOK=()=>typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined';
- function itemsFor(i){const E=eoSt(),L=eoPlan(E.n),d=L[i];if(!d||!BIB)return[];const out=[];let lb=-1,lc=-1;
+ function qtItems(i){const x=qtFlat()[i];if(!x||!BIB)return[];const out=[];x.runs.forEach(r=>{for(let c=r[1];c<=r[3];c++){out.push({t:`${BBN[r[0]]} ${c}${r[0]===18?'편':'장'}`,h:1});const a=c===r[1]?r[2]:1,z=c===r[3]?r[4]:(BIB[r[0]][c-1]||[]).length;
+   for(let v=a;v<=z;v++){const t=BIB[r[0]]&&BIB[r[0]][c-1]&&BIB[r[0]][c-1][v-1];if(t)out.push({t:String(t).replace(/[\[\]{}<>]/g,''),r:`${r[0]}-${c}-${v}`,lab:`${BBA[r[0]]} ${c}:${v}`})}}});return out}
+ function itemsFor(i){if(S.src==='qt')return qtItems(i);const E=eoSt(),L=eoPlan(E.n),d=L[i];if(!d||!BIB)return[];const out=[];let lb=-1,lc=-1;
   d.p.forEach(p=>{for(let c=p.c1;c<=p.c2;c++){if(p.b!==lb||c!==lc){out.push({t:`${BBN[p.b]} ${c}${p.b===18?'편':'장'}`,h:1});lb=p.b;lc=c}const a=c===p.c1?p.v1:1,z=c===p.c2?p.v2:eoVC(p.b,c);
     for(let v=a;v<=z;v++){const t=BIB[p.b]&&BIB[p.b][c-1]&&BIB[p.b][c-1][v-1];if(t)out.push({t:String(t).replace(/[\[\]{}<>]/g,''),r:`${p.b}-${c}-${v}`,lab:`${BBA[p.b]} ${c}:${v}`})}}});return out}
  const syl=s=>(String(s).match(/[가-힣]/g)||[]).length;
@@ -22342,48 +22344,57 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
  /* 앱 음악: 읽는 동안 줄이기 */
  let mpV=null;const mpDuck=on=>{try{const a=MP&&MP.el;if(!a||a.paused)return;if(on){if(mpV==null){mpV=a.volume;a.volume=Math.max(.05,mpV*.35)}}else if(mpV!=null){a.volume=mpV;mpV=null}}catch(e){}};
  const mpPlaying=()=>{try{return!!(MP&&MP.el&&!MP.el.paused)}catch(e){return false}};
- function keep(on){try{if(!IS_NATIVE||!plugOK('MusicBridge'))return;const B=NP('MusicBridge');if(on){if(S.wake)return;S.wake=true;B.start({title:`📖 어성경 Day ${S.day+1} 듣기`}).catch(()=>{S.wake=false})}else{if(!S.wake)return;S.wake=false;if(!(typeof MP!=='undefined'&&MP.fgsOn))B.stop().catch(()=>{})}}catch(e){}}
- async function say(){const it=S.items[S.k];if(!it){return finish()}const id='t'+(++S.seq);S.cur=id;paint();hi();mpDuck(true);
+ function keep(on){try{if(!IS_NATIVE||!plugOK('MusicBridge'))return;const B=NP('MusicBridge');if(on){if(S.wake)return;S.wake=true;B.start({title:ttl()+' 듣기',tts:true}).catch(()=>{S.wake=false})}else{if(!S.wake)return;S.wake=false;if(!(typeof MP!=='undefined'&&MP.fgsOn))B.stop().catch(()=>{})}}catch(e){}}
+ const ttl=()=>{if(S.src==='qt'){const x=qtFlat()[S.day];return x?`🙏 큐티 ${x.w}주 ${x.wd}요일`:'🙏 큐티'}return`📖 어성경 Day ${S.day+1}`};
+ async function say(){const it=S.items[S.k];if(!it){return finish()}if(S.sl&&Date.now()>=S.sl){S.sl=0;toast('⏲ 잠자기 타이머로 멈췄습니다.');return stop()}const id='t'+(++S.seq);S.cur=id;paint();hi();mpDuck(true);
   const tb=TB();if(tb){try{await tb.speak({text:it.t,id,rate:S.rate,duck:S.duck&&!mpPlaying()})}catch(e){toast('음성으로 읽지 못했습니다: '+(e.message||e));stop();}return}
   if(webOK()){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(it.t);u.lang='ko-KR';u.rate=S.rate;const vs=speechSynthesis.getVoices().filter(v=>/ko/i.test(v.lang));if(vs[0])u.voice=vs[0];u.onend=()=>onDone(id);u.onerror=()=>onDone(id);speechSynthesis.speak(u)}catch(e){toast('이 브라우저는 소리 내어 읽기를 지원하지 않습니다.');stop()}return}
   toast('이 기기에서는 소리 내어 읽을 수 없습니다.');stop()}
- function onDone(id){if(!S.play||id!==S.cur)return;S.k++;sv({day:S.day,k:S.k});setTimeout(()=>{if(S.play&&S.cur===id)say()},it_gap())}
+ function onDone(id){if(!S.play||id!==S.cur)return;S.k++;sv({src:S.src,day:S.day,k:S.k});setTimeout(()=>{if(S.play&&S.cur===id)say()},it_gap())}
  const it_gap=()=>{const it=S.items[S.k];return it&&it.h?450:120};
  async function finish(){const d=S.day;S.play=false;mpDuck(false);try{const tb=TB();if(tb)await tb.stop()}catch(e){}
+  if(S.src==='qt'){sv({src:'qt',day:d,k:0});keep(false);S.on=false;paint();hi();toast('✓ 오늘 큐티 본문을 다 들었습니다.');return}
   const L=eoPlan(eoSt().n);if(S.mark&&L[d]&&!eoCovered(L[d].s,L[d].e)){try{eoMark(L[d],true);toast(`✓ Day ${d+1} 다 들어 읽음으로 표시했습니다.`)}catch(e){}}
-  sv({day:d+1,k:0});
+  sv({src:'eo',day:d+1,k:0});
   if(S.cont&&L[d+1]){await start(d+1,0);return}
   keep(false);S.on=false;paint();try{if(typeof eoRefresh==='function')eoRefresh()}catch(e){}}
- async function start(i,k){try{await bbLoad()}catch(e){toast(e.message||String(e));return}
+ async function start(i,k,src){try{await bbLoad()}catch(e){toast(e.message||String(e));return}
+  if(S.on&&S.play)await pause();S.src=src||'eo';
   S.day=i;S.items=itemsFor(i);if(!S.items.length){toast('본문을 찾지 못했습니다.');return}
-  const st=ld();S.k=k!=null?k:(st.day===i&&st.k<S.items.length?st.k:0);S.on=true;S.play=true;keep(true);sv({day:i,k:S.k});say()}
+  const st=ld();S.k=k!=null?k:((st.src||'eo')===S.src&&st.day===i&&st.k<S.items.length?st.k:0);S.on=true;S.play=true;S.wake=false;keep(true);sv({src:S.src,day:i,k:S.k});say()}
  async function pause(){S.play=false;S.cur='';mpDuck(false);try{const tb=TB();if(tb)await tb.stop();else if(webOK())speechSynthesis.cancel()}catch(e){}paint()}
  function resume(){if(!S.on)return;S.play=true;keep(true);say()}
  async function stop(){await pause();S.on=false;keep(false);paint();hi()}
- function jump(n){let k=S.k+n;while(k>0&&k<S.items.length&&S.items[k].h&&n<0)k--;S.k=Math.max(0,Math.min(S.items.length-1,k));sv({day:S.day,k:S.k});if(S.play){pause().then(()=>{S.play=true;say()})}else{paint();hi()}}
- window.gjTts={start,pause,resume,stop,S};
+ function jump(n){let k=S.k+n;while(k>0&&k<S.items.length&&S.items[k].h&&n<0)k--;S.k=Math.max(0,Math.min(S.items.length-1,k));sv({src:S.src,day:S.day,k:S.k});if(S.play){pause().then(()=>{S.play=true;say()})}else{paint();hi()}}
+ window.gjTts={start,pause,resume,stop,S,jump};
+ /* 큐티 본문에 듣기 버튼 */
+ try{const _q=qtDayHTML;qtDayHTML=async function(i){const h=await _q.apply(this,arguments);return String(h).replace('<span class="hint">Day',`<button class="del" data-qtlisten="${i}" style="margin-left:auto">🔊 듣기</button><span class="hint">Day`)}}catch(e){}
  /* 네이티브 끝 알림 */
- (function bind(){const tb=TB();if(tb&&tb.addListener){try{tb.addListener('done',e=>onDone(e&&e.id))}catch(e){}}})();
+ (function bind(){const tb=TB();if(tb&&tb.addListener){try{tb.addListener('done',e=>onDone(e&&e.id))}catch(e){}
+  try{tb.addListener('ctl',e=>{const a=e&&e.a;if(!S.on)return;if(a==='pp')S.play?pause():resume();else if(a==='next')jump(1);else if(a==='stop')stop()})}catch(e){}}})();
  /* 지금 읽는 절 표시 */
  let lastEl=null;function hi(){try{if(lastEl)lastEl.classList.remove('ttsnow');lastEl=null;if(!S.on)return;const it=S.items[S.k];if(!it||!it.r)return;const el=document.querySelector(`[data-eov="${it.r}"]`);if(el){el.classList.add('ttsnow');lastEl=el;if(!document.hidden&&el.offsetParent){const r=el.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight-180)el.scrollIntoView({block:'center',behavior:'smooth'})}}}catch(e){}}
  /* 플레이어 */
  function paint(){let el=document.getElementById('v637-tts');if(!S.on){if(el)el.remove();return}
   if(!el){el=document.createElement('div');el.id='v637-tts';document.body.appendChild(el)}
   const it=S.items[S.k]||{},prev=S.items.slice(0,S.k+1).reverse().find(x=>x.r)||{};const pct=S.items.length?Math.round(S.k/S.items.length*100):0;
-  el.innerHTML=`<div class="tt1"><b>📖 Day ${S.day+1}</b><span>${esc(it.lab||prev.lab||it.t||'')}</span><small>약 ${left()}분 남음</small></div><i class="ttbar"><em style="width:${pct}%"></em></i>
+  el.innerHTML=`<div class="tt1"><b>${S.src==='qt'?'🙏 큐티':'📖 Day '+(S.day+1)}</b><span>${esc(it.lab||prev.lab||it.t||'')}</span><small>${S.sl?`⏲ ${Math.max(1,Math.ceil((S.sl-Date.now())/60000))}분 · `:''}약 ${left()}분 남음</small></div><i class="ttbar"><em style="width:${pct}%"></em></i>
    <div class="tt2"><button data-tt="prev" aria-label="이전 절">⏮</button><button data-tt="pp" class="pp" aria-label="${S.play?'멈춤':'재생'}">${S.play?'⏸':'▶'}</button><button data-tt="next" aria-label="다음 절">⏭</button><button data-tt="rate" class="ch">${S.rate}×</button><button data-tt="music" class="ch" title="앱 음악 켜기">🎵</button><button data-tt="menu" class="ch" aria-label="듣기 설정">⋯</button><button data-tt="stop" aria-label="끄기">✕</button></div>`}
  const st=document.createElement('style');st.textContent=`#v637-tts{position:fixed;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;background:var(--ink);color:var(--paper);border-radius:16px;padding:10px 12px 8px;box-shadow:0 6px 24px rgba(0,0,0,.28)}#v637-tts .tt1{display:flex;align-items:baseline;gap:8px;white-space:nowrap;overflow:hidden}#v637-tts .tt1 span{flex:1;overflow:hidden;text-overflow:ellipsis;opacity:.85;font-size:.86rem}#v637-tts .tt1 small{opacity:.6;font-size:.72rem}#v637-tts .ttbar{display:block;height:3px;border-radius:3px;background:rgba(255,255,255,.18);margin:7px 0 6px;overflow:hidden}#v637-tts .ttbar em{display:block;height:100%;background:#9ccc65}#v637-tts .tt2{display:flex;align-items:center;gap:4px}#v637-tts .tt2 button{background:none;border:0;color:inherit;font:inherit;font-size:1.15rem;padding:4px 8px;min-height:36px}#v637-tts .tt2 .pp{font-size:1.4rem}#v637-tts .tt2 .ch{font-size:.82rem;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:3px 10px;min-height:30px}#v637-tts .tt2 [data-tt="stop"]{margin-left:auto;opacity:.7}.ttsnow{background:color-mix(in srgb,#9ccc65 28%,transparent);border-radius:6px}`;document.head.appendChild(st);
  function menu(){const S2=$('#sheet');S2.hidden=false;const row=(k,l,on)=>`<label style="display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)"><input type="checkbox" data-ttm="${k}" ${on?'checked':''} style="width:20px;height:20px"><span style="flex:1">${l}</span></label>`;
-  S2.innerHTML=`<div class="sheetbox" role="dialog" aria-label="듣기 설정"><div class="shead"><b>🔊 어성경 듣기</b><button class="del" id="ttmx">닫기</button></div>
+  S2.innerHTML=`<div class="sheetbox" role="dialog" aria-label="듣기 설정"><div class="shead"><b>🔊 성경 듣기</b><button class="del" id="ttmx">닫기</button></div>
    <div style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px">${SP.map(r=>`<button class="chip ${S.rate===r?'on':''}" data-ttr="${r}">${r}×</button>`).join('')}</div>
+   <small style="opacity:.6">⏲ 잠자기 타이머</small><div style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px">${[0,15,30,60].map(m=>{const on=m?S.sl&&S.slm===m:!S.sl;return`<button class="chip ${on?'on':''}" data-tts="${m}">${m?m+'분':'끄기'}</button>`}).join('')}</div>
    ${row('mark','다 들으면 읽음으로 표시',S.mark)}${row('cont','다음 Day 이어서 듣기',S.cont)}${row('duck','읽는 동안 다른 음악 앱 소리 줄이기',S.duck)}
    <div class="row" style="margin-top:12px;gap:8px"><button class="btn ghost small" id="ttm0">이 Day 처음부터</button><button class="btn ghost small" id="ttmmp">🎵 앱 음악 열기</button></div></div>`;
   const close=()=>{S2.hidden=true;S2.innerHTML=''};S2.querySelector('#ttmx').onclick=close;
   S2.querySelectorAll('[data-ttr]').forEach(b=>b.onclick=()=>{S.rate=+b.dataset.ttr;sv({rate:S.rate});S2.querySelectorAll('[data-ttr]').forEach(x=>x.classList.toggle('on',x===b));paint()});
+  S2.querySelectorAll('[data-tts]').forEach(b=>b.onclick=()=>{const m=+b.dataset.tts;S.slm=m;S.sl=m?Date.now()+m*60000:0;clearTimeout(S.slT);if(m)S.slT=setTimeout(()=>{if(S.sl&&Date.now()>=S.sl-500&&S.on){S.sl=0;toast('⏲ 잠자기 타이머로 멈췄습니다.');stop()}},m*60000);S2.querySelectorAll('[data-tts]').forEach(x=>x.classList.toggle('on',x===b));paint()});
   S2.querySelectorAll('[data-ttm]').forEach(c=>c.onchange=()=>{S[c.dataset.ttm]=c.checked;sv({[c.dataset.ttm]:c.checked})});
-  S2.querySelector('#ttm0').onclick=()=>{close();start(S.day,0)};S2.querySelector('#ttmmp').onclick=()=>{close();try{mpOpen()}catch(e){}}}
- document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tt],[data-eolisten]');if(!b)return;e.preventDefault();e.stopPropagation();
-  if(b.dataset.eolisten!=null){const i=+b.dataset.eolisten;if(S.on&&S.day===i){S.play?pause():resume()}else start(i);return}
+  S2.querySelector('#ttm0').onclick=()=>{close();start(S.day,0,S.src)};S2.querySelector('#ttmmp').onclick=()=>{close();try{mpOpen()}catch(e){}}}
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tt],[data-eolisten],[data-qtlisten]');if(!b)return;e.preventDefault();e.stopPropagation();
+  if(b.dataset.eolisten!=null){const i=+b.dataset.eolisten;if(S.on&&S.src==='eo'&&S.day===i){S.play?pause():resume()}else start(i,null,'eo');return}
+  if(b.dataset.qtlisten!=null){const i=+b.dataset.qtlisten;if(S.on&&S.src==='qt'&&S.day===i){S.play?pause():resume()}else start(i,null,'qt');return}
   const k=b.dataset.tt;if(k==='pp')S.play?pause():resume();else if(k==='prev')jump(-1);else if(k==='next')jump(1);else if(k==='stop')stop();else if(k==='menu')menu();else if(k==='music'){try{mpOpen()}catch(x){}}
   else if(k==='rate'){S.rate=SP[(SP.indexOf(S.rate)+1)%SP.length];sv({rate:S.rate});paint();if(S.play){const tb=TB();/* 다음 절부터 적용 */}}},true);
  /* 절이 다시 그려지면 표시 다시 */
@@ -22483,6 +22494,59 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
 })();
 </script>
 <style id="v640-uni">body:not(.v640-pil) .crq.crqt .crtbody>.crqg,body:not(.v640-pil) .crq.crqt .crtbody>.crqtop{display:none!important}#v633-rbin .v640-cr{padding:7px 10px!important;margin-top:4px!important;border-radius:10px!important}#v633-rbin .v640-cr>span:last-child{width:21px!important;height:21px!important}</style>
+<script id="v641-week-cls">
+/* v641: 주간 리포트 알림(일요일 밤) · 이번 주 한눈에 · 분류 바로잡기 */
+(function(){'use strict';
+ const hmm=m=>m>=60?Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':''):m+'분';
+ const mn=b=>{try{return b.s&&b.e?Math.max(0,mins(b.s,b.e)):0}catch(e){return 0}};
+ async function week(mon){const m=await allMap();const T=today();let due=0,done=0,mustDays=0,days=0,waste=0;const X=window.gjRBx||{};
+  for(let i=0;i<7;i++){const d=addD(mon,i);if(d>T)break;days++;const o=D&&D.date===d?D:m.get(d);
+   const hs=(SET.habits||[]).filter(h=>{try{return X.dueOn?X.dueOn(h,d,o):habDue(h.id,d)}catch(e){return false}});const ok=h=>!!(o&&o.habits&&o.habits[h.id]);
+   due+=hs.length;done+=hs.filter(ok).length;const must=hs.filter(h=>((SET.tier||{})['h:'+h.id])==='must');if(must.length?must.every(ok):hs.length&&hs.every(ok))mustDays++;
+   waste+=((o&&o.time)||[]).filter(b=>b&&b.cat==='흘려보냄').reduce((a,b)=>a+mn(b),0)}
+  let st=0;try{st=X.dStreak?X.dStreak(m):0}catch(e){}
+  return{days,due,done,pct:due?Math.round(done/due*100):null,mustDays,waste,st}}
+ window.gjWeek=week;
+ /* 이번 주 한눈에 — 주간 리포트 맨 위 */
+ async function card(){try{if(typeof rpPer!=='undefined'&&rpPer!=='w')return;if(typeof rpMode!=='undefined'&&rpMode!=='rv'&&rpMode!=='')return;const host=document.getElementById('rpbody');if(!host)return;
+  const mon=(typeof rpWk!=='undefined'&&rpWk)||mondayOf(today());const w=await week(mon);
+  const h=`<div class="v641-wk"><div><b>${w.pct==null?'—':w.pct+'%'}</b><small>습관</small></div><div><b>${w.mustDays}/${w.days}일</b><small>⭐ 필수 다 함</small></div><div><b>🔥 ${w.st}</b><small>연속</small></div><div><b>${w.waste?hmm(w.waste):'0분'}</b><small>📵 버린 시간</small></div></div>`;
+  let el=document.getElementById('v641-wk');if(!el||!host.contains(el)){el=document.createElement('section');el.id='v641-wk';el.className='card';host.prepend(el)}if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}}catch(e){}}
+ if(typeof renderReport0==='function'){const _r=renderReport0;renderReport0=async function(){const r=await _r.apply(this,arguments);setTimeout(card,0);return r}}
+ const st=document.createElement('style');st.textContent=`.v641-wk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.v641-wk b{display:block;font-size:1.05rem}.v641-wk small{font-size:.7rem;opacity:.65}
+ .v641-cl{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid var(--line)}.v641-cl span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.v641-cl small{opacity:.55;margin-right:4px}.v641-cl select{max-width:42%;font-size:.85rem;padding:4px}`;document.head.appendChild(st);
+ /* 일요일 밤 주간 리포트 알림 */
+ if(typeof scheduleNative==='function'){const _sn=scheduleNative;scheduleNative=async function(){const r=await _sn.apply(this,arguments);try{const LN=NP('LocalNotifications');if(!LN||!D||SET.wkRep===false)return r;const p=await LN.checkPermissions();if(p.display!=='granted')return r;
+   const at=new Date();const dw=at.getDay();at.setDate(at.getDate()+((7-dw)%7));at.setHours(21,0,0,0);if(at<=new Date())at.setDate(at.getDate()+7);
+   const w=await week(mondayOf(today()));
+   await LN.schedule({notifications:[{id:2311,title:'📈 이번 주 돌아보기',body:`습관 ${w.pct==null?'—':w.pct+'%'} · ⭐ 필수 ${w.mustDays}일 · 🔥 ${w.st}${w.waste?` · 📵 ${hmm(w.waste)}`:''}`,schedule:{at,allowWhileIdle:true},extra:{wkrep:1}}]})}catch(e){}return r}}
+ if(IS_NATIVE){try{const LN=NP('LocalNotifications');if(LN&&LN.addListener)LN.addListener('localNotificationActionPerformed',a=>{const ex=a&&a.notification&&a.notification.extra||{};if(ex.wkrep){try{rpPer='w';rpMode='rv';rpWk=null}catch(e){}setTimeout(()=>go('report'),300)}})}catch(e){}}
+ /* 🏷️ 분류 바로잡기 */
+ let TAB='b';
+ const catOpts=cur=>{const L=(SET.cats||[]).map(c=>c.name);if(cur&&!L.includes(cur))L.unshift(cur);return`<option value="">— 없음</option>`+L.map(n=>`<option ${n===cur?'selected':''}>${esc(n)}</option>`).join('')};
+ const nCur=n=>{try{return noteCat(n)||((SET.topics||[]).find(t=>t.id===n.topic)||{}).cat||''}catch(e){return''}};
+ async function rows(){const T=today();const out=[];
+  if(TAB==='b'){const m=await allMap();for(let i=0;i<7;i++){const d=addD(T,-i);const o=D&&D.date===d?D:m.get(d);((o&&o.time)||[]).forEach((b,j)=>{if(b&&(b.act||b.cat))out.push({k:`b|${d}|${j}`,t:b.act||'(이름 없음)',d:d.slice(5).replace('-','/'),c:b.cat||''})})}}
+  else if(TAB==='t'){(TASKS.items||[]).filter(t=>!t.del).slice(-60).reverse().forEach(t=>out.push({k:'t|'+t.id,t:t.title||'',d:t.done?'✓':'',c:t.cat||''}))}
+  else{const L=[...(NOTES&&NOTES.values?NOTES.values():[])].filter(n=>!n.del).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,60);L.forEach(n=>out.push({k:'n|'+n.id,t:n.title||String(n.body||'').slice(0,30),d:String(n.date||'').slice(5).replace('-','/'),c:nCur(n)}))}
+  return out}
+ async function apply(k,v){const[a,x,y]=k.split('|');
+  if(a==='b'){let act='';await wcEdit(x,o=>{const b=(o.time||[])[+y];if(b){b.cat=v;act=(b.act||'').trim()}});if(act){SET.catLearn=SET.catLearn||{};if(v)SET.catLearn[act]=v;else delete SET.catLearn[act];await saveSet().catch(()=>{})}}
+  else if(a==='t'){const t=(TASKS.items||[]).find(z=>z.id===x);if(t){t.cat=v;t.sub='';t.dk='';saveTasks();const tt=(t.title||'').trim();if(tt&&v){SET.catLearn=SET.catLearn||{};SET.catLearn[tt]=v;await saveSet().catch(()=>{})}}}
+  else{const n=NOTES.get(x);if(n&&v){try{nMove(n,{cat:v})}catch(e){}saveNote(n,true)}}
+  try{if(typeof gjClsRebuild==='function')gjClsRebuild()}catch(e){}}
+ async function open(){const S=$('#sheet');S.hidden=false;const R=await rows();
+  S.innerHTML=`<div class="sheetbox" role="dialog" aria-label="분류 바로잡기"><div class="shead"><b>🏷️ 분류 바로잡기</b><button class="del" id="clx">닫기</button></div>
+   <div class="chips" style="margin:2px 0 6px">${[['b','🕘 일정 7일'],['t','✅ 할 일'],['n','📝 노트']].map(([k,l])=>`<button class="chip ${TAB===k?'on':''}" data-clt="${k}">${l}</button>`).join('')}</div>
+   <div>${R.length?R.map(r=>`<div class="v641-cl"><span><small>${esc(r.d)}</small>${esc(r.t)}</span><select data-clk="${esc(r.k)}">${catOpts(r.c)}</select></div>`).join(''):'<p class="empty">없음</p>'}</div></div>`;
+  S.querySelector('#clx').onclick=()=>{S.hidden=true;S.innerHTML=''};
+  S.querySelectorAll('[data-clt]').forEach(b=>b.onclick=()=>{TAB=b.dataset.clt;open()});
+  S.querySelectorAll('[data-clk]').forEach(s=>s.onchange=async()=>{await apply(s.dataset.clk,s.value);s.style.outline='2px solid #2e7d6b';toast('🏷️ 바꿨습니다. 다음부터 이렇게 분류합니다.')})}
+ window.gjClsFix=open;
+ try{if(typeof SGX!=='undefined'&&!SGX.some(x=>x[0]==='clsfix'))SGX.push(['clsfix','🏷️','분류 바로잡기','data-clsfix'])}catch(e){}
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-clsfix]');if(!b)return;e.preventDefault();e.stopPropagation();open()},true);
+})();
+</script>
 </body><script id="v601-note-lifecycle">
 /* v601: 노트의 기록-정리-실행-보관 흐름을 가볍게 표시한다. 기존 노트 데이터 구조·저장 방식은 유지하고 선택 필드만 추가한다. */
 (function(){'use strict';
