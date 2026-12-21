@@ -1860,6 +1860,7 @@ const AXK=new Proxy({},{get:(t,k)=>typeof k==='string'&&SCORE.some(x=>x[0]===k)?
 function secOf(x){const o=sec;sec=x;try{return secHTML()}finally{sec=o}}
 function arMin(o,k){return arF(k).filter(f=>f.kind==='min').reduce((a,f)=>a+(+((o.ar||{})[k]||{})[f.id]||0),0)}
 function arFieldsHTML(k){if(k==='spirit'&&!window.ARF_SP)return'';const F=arF(k);D.ar=D.ar||{};const V=D.ar[k]||{};const tm=(D.time||[]).filter(b=>(b.area||catArea(b.cat))===k).reduce((a,b)=>a+mins(b.s,b.e),0),pm=(D.plan||[]).filter(b=>(b.area||catArea(b.cat))===k).reduce((a,b)=>a+mins(b.s,b.e),0);
+  if(!F.length){const L=[...NOTES.values()].filter(n=>n&&n.kind==='note'&&n.date===cur&&noteArea(n)===k);return`<div class="arfx"><button class="del" data-newnote="${k}">📝 긴 글은 노트로</button>${L.map(n=>`<button class="del" data-opennote="${n.id}">📄 ${esc(n.title||'제목 없음')}</button>`).join('')}<button class="del" data-arfm="${k}">＋ 칸</button></div>`}
   return`<div class="panel sub arf2"><h2>${AREA_E[k]||''} ${esc(areaName(k))} ${F.length?'기록':'노트'}</h2>${tm||pm?`<p class="hint" style="margin:0 0 6px">⏱️ 오늘 일정에서 계획 ${hm(pm)} · 실제 ${hm(tm)}</p>`:''}
     ${F.map(f=>{const v=V[f.id]??'';const P=`ar.${k}.${f.id}`;return f.kind==='min'?`<label class="arfl"><span>${esc(f.n)}</span><input type="number" inputmode="numeric" min="0" data-p="${P}" value="${esc(v)}" placeholder="0"><small>분</small></label>`:f.kind==='chk'?`<label class="chk arfl"><input type="checkbox" data-p="${P}" ${v?'checked':''}>${esc(f.n)}</label>`:f.kind==='area'?`<label class="fl">${esc(f.n)}</label><textarea rows="2" data-p="${P}">${esc(v)}</textarea>${String(v).length>120?`<button class="del" data-mvnote="${k}|${f.id}">📝 길어요 · 노트로 옮기기</button>`:''}`:`<label class="fl">${esc(f.n)}</label><input type="text" data-p="${P}" value="${esc(v)}">${String(v).length>80?`<button class="del" data-mvnote="${k}|${f.id}">📝 길어요 · 노트로 옮기기</button>`:''}`}).join('')}
     ${areaNoteRow(k)}<button class="del" data-arfm="${k}" style="margin-top:6px">✏️ 기록 칸 ${F.length?'고치기·':''}추가</button></div>`}
@@ -2070,11 +2071,11 @@ function secHTML(){
   }
   if(sec==='meet'){
     h+=pbCardHTML();h+=nurtureHTML();
-    h+=D.meet.map((m,i)=>`<div class="item"><div class="hd"><span>🤝 만남 ${i+1} ${splitNames(m.who).map(n=>`<button class="del" data-pcard="${esc(n)}" style="padding:0 4px">👤${esc(n)}›</button>`).join('')}</span><button class="del" data-del="meet" data-i="${i}">지우기</button></div>
+    h+=D.meet.map((m,i)=>`<div class="item"><div class="hd"><span>${splitNames(m.who).length?'':'🤝'}${splitNames(m.who).map(n=>`<button class="del" data-pcard="${esc(n)}" style="padding:0 4px">👤${esc(n)}›</button>`).join('')}</span><button class="del" data-del="meet" data-i="${i}">지우기</button></div>
       <div class="g2"><input type="text" data-p="meet.${i}.who" value="${esc(m.who)}" placeholder="누구" list="people"><select data-p="meet.${i}.kind">${MKIND.map(k=>`<option ${(m.kind||'교제')===k?'selected':''}>${k}</option>`).join('')}</select></div>
-      ${ta(`meet.${i}.what`,'어떤 이야기를 나눴나')}${ta(`meet.${i}.learn`,'배운 점 / 내가 도울 수 있는 것')}
+      ${ta(`meet.${i}.what`,'어떤 이야기를 나눴나')}<details class="mlearn" ${tx(m.learn)?'open':''}><summary>＋ 배운 점·도울 것</summary>${ta(`meet.${i}.learn`,'배운 점 / 내가 도울 수 있는 것')}</details>
       <label class="chk"><input type="checkbox" data-p="meet.${i}.follow" ${m.follow?'checked':''}>다시 연락하거나 챙길 사람</label></div>`).join('');
-    h+=`<datalist id="people"></datalist><button class="add" data-add="meet">만남 기록</button>`;
+    h+=`<datalist id="people"></datalist><button class="add" data-add="meet">＋ 만남</button>`;
   }
   if(sec==='fin'){
     h+=weekBudHTML()+recCardHTML(cur);
@@ -14890,7 +14891,7 @@ function pbSheet(rows){const S=$('#sheet');S.hidden=false;const names=(PEOPLE.li
         else{p.sit.push({id:'s'+uid(),d:dd,t:r.t.slice(0,300),k:'news',via:r.via||''});nn++}p.updated=today()}
       savePeople();schedule();S.hidden=true;S.innerHTML='';toast(`👥 만남 ${nm}건 · 들은 소식 ${nn}건을 기록했습니다.${miss?` (이름 없는 ${miss}건은 빼고)`:''}`);try{renderDay()}catch(e){}};
   };draw()}
-function pbCardHTML(){return`<details class="card nocol pbcard"><summary><b>👥 여러 사람 한꺼번에 적기</b> <small class="hint">· 만남·들은 소식으로 자동 분류</small></summary>
+function pbCardHTML(){return`<details class="card nocol pbcard"><summary><b>👥 여러 사람 한꺼번에</b></summary>
   <textarea id="pbt" rows="4" placeholder="예) 오늘 김철수 만나서 이영희 소식을 전해들음&#10;&#10;사람별로 여러 줄:&#10;- 김민수 : 점심 먹으며 이직 고민 들음&#10;- 이영호, 박진우 : 모임에서 안부 나눔&#10;[소식] 한상철 : 병원에 입원했다고 함 (김민수에게)"></textarea>
   <button type="button" class="btn small" id="pbgo">🔎 분류해서 보기</button>
   <p class="hint" style="margin:6px 0 0">‘A 만나서 B 소식을 들음’처럼 쓰면 A는 만남, B는 들은 소식으로 나뉩니다. ‘이름 : 내용’ 줄은 사람마다 따로 들어가고, 이름이 여럿이면 쉼표로 적으십시오. 저장 전에 고칠 수 있습니다.</p></details>`}
@@ -16405,7 +16406,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/629})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/630})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -17420,7 +17421,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 #blockedit #bmemo{min-height:11em;font-size:1rem;line-height:1.55;resize:vertical}#blockedit .tecard.tnote{padding-top:10px}`;document.head.appendChild(st)})();
 const MEMO_SKIP=new Set(['smt','uiin','vcpaste','vcq','wquick','wxdin','tpt','stm','rls']);
 function memoStamp(){const n=new Date();return`${md(ymd(n))}(${WD[n.getDay()]}) ${pad(n.getHours())}:${pad(n.getMinutes())} `}
-document.addEventListener('focusin',e=>{const t=e.target;if(!t||t.tagName!=='TEXTAREA'||MEMO_SKIP.has(t.id)||t.readOnly||t.disabled||t.dataset.nostamp)return;if(t.value.trim())return;
+document.addEventListener('focusin',e=>{const t=e.target;if(!t||t.tagName!=='TEXTAREA'||MEMO_SKIP.has(t.id)||t.readOnly||t.disabled||t.dataset.nostamp||t.dataset.p)return;if(t.value.trim())return;
   if(t.closest('#sheet .shead,.bdpop'))return;const s=memoStamp();t.value=s;t.dataset.stamp=s;try{t.setSelectionRange(s.length,s.length)}catch(x){}t.dispatchEvent(new Event('input',{bubbles:true}))},true);
 document.addEventListener('focusout',e=>{const t=e.target;if(!t||t.tagName!=='TEXTAREA'||!t.dataset.stamp)return;if(t.value.trim()===t.dataset.stamp.trim()){t.value='';t.dispatchEvent(new Event('input',{bubbles:true}))}delete t.dataset.stamp},true);
 
@@ -19394,7 +19395,7 @@ const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorag
 const EVO=(()=>{try{return new Set(JSON.parse(LS('gj-evo')||'[]'))}catch(e){return new Set()}})();
 const sv=()=>LS('gj-evo',JSON.stringify([...EVO]));
 function chipsOf(k){try{const X=crqData();const g=X.G.find(([kk])=>kk===k);if(!g||!g[1].length)return'';return`<div class="xevc"><small>체크</small>${crmSub?crmSub(k,g[1]):g[1].map(r=>crqChip(k,r)).join('')}</div>`}catch(e){return''}}
-function panelHTML(k){let h=chipsOf(k);try{if(typeof cyPilLine==='function')h+=cyPilLine(k)}catch(e){}  try{h+=areaExtraHTML(k)}catch(e){}try{h+=areaNoteRow(k)}catch(e){}
+function panelHTML(k){let h=chipsOf(k);try{if(typeof cyPilLine==='function')h+=cyPilLine(k)}catch(e){}  try{h+=areaExtraHTML(k)}catch(e){}try{if(!/data-newnote/.test(h))h+=areaNoteRow(k)}catch(e){}
   return h||'<p class="hint">이 기둥에 적을 기록 칸이 없습니다.</p>'}
 function build(row,k){const p=document.createElement('div');p.className='xevp';p.dataset.k=k;p.dataset.date=D.date;p.innerHTML=panelHTML(k);row.after(p);
   try{xUnwrap(p)}catch(e){}
@@ -19413,7 +19414,7 @@ window.xevInto=(host,k)=>{host.innerHTML='';const an=document.createElement('i')
 DECO.add('평가 기둥 펼치기',{root:'#dayBody',deep:true,wait:200,run:paint,now:true});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-xevk]');if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.xevk;EVO.has(k)?EVO.delete(k):EVO.add(k);sv();paint()},true);
 const st=document.createElement('style');st.textContent=`[data-xevk]{cursor:pointer;display:inline-flex;align-items:center;gap:2px}[data-xevk]::after{content:'▸';color:var(--muted);font-size:.7rem;margin-left:4px}[data-xevk].xon::after{content:'▾'}.xevp{margin:2px 0 8px;padding:6px 8px 8px;border-left:3px solid var(--pen);background:color-mix(in srgb,var(--pen) 5%,transparent);border-radius:0 8px 8px 0}.xevp .panel.sub{margin:6px 0!important;box-shadow:none!important}.xevp .panel.sub h2{font-size:.88rem}.xevc{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:4px}.xevc>small{color:var(--muted);font-size:.72rem;margin-right:2px}.xevc .crqc{font-size:.76rem;padding:3px 8px;min-height:28px}.xevc .crsd{flex-basis:100%}.xevwk .wkp{margin:6px 0!important;box-shadow:none!important}.xevwk .wkp>h3{font-size:.88rem}`;document.head.appendChild(st);
-function xUnwrap(d){d.querySelectorAll('.axv').forEach(w=>{const ps=[...w.querySelectorAll('.panel')].filter(p=>!p.parentElement.closest('.panel'));const f=document.createDocumentFragment();ps.forEach(p=>{f.appendChild(p)});w.replaceWith(f)});d.querySelectorAll('.panel').forEach(p=>{p.classList.remove('pclosed','pcol');p.classList.add('nocol');p.removeAttribute('data-col');p.removeAttribute('data-pkey');p.removeAttribute('data-defopen')})}
+function xUnwrap(d){d.querySelectorAll('.axv').forEach(w=>{const ps=[...w.querySelectorAll('.panel,.arfx')].filter(p=>!p.parentElement.closest('.panel'));const f=document.createDocumentFragment();ps.forEach(p=>{f.appendChild(p)});w.replaceWith(f)});d.querySelectorAll('.panel').forEach(p=>{p.classList.remove('pclosed','pcol');p.classList.add('nocol');p.removeAttribute('data-col');p.removeAttribute('data-pkey');p.removeAttribute('data-defopen')})}
 window.xUnwrap=xUnwrap;
 /* v559: 챙길 것 — 기둥마다 일지(기록판)를 골라 보이기, 누르면 그 기둥에 맞는 판이 그 자리에 열림 */
 function jtToday(id){return[...NOTES.values()].find(n=>n.jt===id&&n.date===D.date)}
@@ -22081,6 +22082,7 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
  const iv=setInterval(()=>{if(!document.documentElement.classList.contains('gjready'))return;clearInterval(iv);paint();setInterval(()=>{if(!document.hidden)paint()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)paint()})},600);
 })();
 </script>
+<style id="v630-tidy">.arfx{display:flex;flex-wrap:wrap;gap:4px 10px;margin:8px 2px 0}.arfx .del{font-size:.8rem}.mlearn>summary{list-style:none;cursor:pointer;color:var(--muted);font-size:.8rem;padding:4px 2px}.mlearn>summary::-webkit-details-marker{display:none}.mlearn[open]>summary{display:none}.pbcard>summary b{font-size:.82rem;font-weight:600}.pbcard{padding:8px 12px!important}.xevp .item .hd .del[data-pcard]{font-weight:700}</style>
 </body><script id="v601-note-lifecycle">
 /* v601: 노트의 기록-정리-실행-보관 흐름을 가볍게 표시한다. 기존 노트 데이터 구조·저장 방식은 유지하고 선택 필드만 추가한다. */
 (function(){'use strict';
