@@ -1139,6 +1139,272 @@ jobs:
           console.log('글자형 위젯 추가 완료:',pkg);
           TJS
           node add-txtwidget.js
+      - name: 체크 위젯 추가 (앱을 열지 않고 체크)
+        run: |
+          cat > add-chkwidget.js <<'CJS'
+          const fs=require('fs'),path=require('path');
+          const cfg=JSON.parse(fs.readFileSync('capacitor.config.json','utf8'));
+          const pkg=cfg.appId,name=cfg.appName||'앱';
+          const javaDir=path.join('android/app/src/main/java',...pkg.split('.'));
+          const res='android/app/src/main/res';
+          ['layout','xml'].forEach(d=>fs.mkdirSync(path.join(res,d),{recursive:true}));
+          const W=(f,s)=>fs.writeFileSync(path.join(javaDir,f),s.replace(/__PKG__/g,pkg));
+          const R=(f,s)=>fs.writeFileSync(path.join(res,f),s);
+          W('ChkWidget.java',`package __PKG__;
+
+          import android.app.PendingIntent;
+          import android.appwidget.AppWidgetManager;
+          import android.appwidget.AppWidgetProvider;
+          import android.content.ComponentName;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.view.View;
+          import android.widget.RemoteViews;
+          import java.text.SimpleDateFormat;
+          import java.util.Date;
+          import java.util.Locale;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+
+          public class ChkWidget extends AppWidgetProvider {
+              static final String ACT = "gj.chk.TOGGLE";
+              static final int[] ROWS = {R.id.chk_r0, R.id.chk_r1, R.id.chk_r2, R.id.chk_r3, R.id.chk_r4, R.id.chk_r5};
+
+              static String today() {
+                  return new SimpleDateFormat("yyyy-MM-dd", Locale.KOREA).format(new Date());
+              }
+
+              static SharedPreferences sp(Context c) {
+                  return c.getSharedPreferences("chkw", Context.MODE_PRIVATE);
+              }
+
+              static void refreshAll(Context c) {
+                  AppWidgetManager m = AppWidgetManager.getInstance(c);
+                  int[] ids = m.getAppWidgetIds(new ComponentName(c, ChkWidget.class));
+                  for (int id : ids) render(c, m, id);
+              }
+
+              @Override
+              public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
+                  for (int id : ids) render(c, m, id);
+              }
+
+              @Override
+              public void onReceive(Context c, Intent i) {
+                  super.onReceive(c, i);
+                  if (!ACT.equals(i.getAction())) return;
+                  int idx = i.getIntExtra("i", -1);
+                  try {
+                      SharedPreferences p = sp(c);
+                      JSONObject o = new JSONObject(p.getString("data", "{}"));
+                      JSONArray a = o.optJSONArray("items");
+                      if (today().equals(o.optString("date")) && a != null && idx >= 0 && idx < a.length()) {
+                          JSONObject it = a.getJSONObject(idx);
+                          boolean d = !it.optBoolean("d", false);
+                          it.put("d", d);
+                          JSONArray q = new JSONArray(p.getString("pending", "[]"));
+                          JSONObject e = new JSONObject();
+                          e.put("k", it.optString("k"));
+                          e.put("d", d);
+                          e.put("date", today());
+                          q.put(e);
+                          p.edit().putString("data", o.toString()).putString("pending", q.toString()).apply();
+                      }
+                  } catch (Exception e) {
+                      // 무시
+                  }
+                  refreshAll(c);
+              }
+
+              static void render(Context c, AppWidgetManager m, int id) {
+                  RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_chk);
+                  String title = "✅ 오늘 챙길 것";
+                  String foot = "앱을 한 번 열면 오늘 목록이 나옵니다.";
+                  int n = 0;
+                  try {
+                      JSONObject o = new JSONObject(sp(c).getString("data", "{}"));
+                      JSONArray a = o.optJSONArray("items");
+                      if (today().equals(o.optString("date")) && a != null) {
+                          title = o.optString("title", title);
+                          int done = 0;
+                          for (int k = 0; k < a.length(); k++) {
+                              JSONObject it = a.getJSONObject(k);
+                              boolean d = it.optBoolean("d", false);
+                              if (d) done++;
+                              if (k < ROWS.length) {
+                                  v.setTextViewText(ROWS[k], (d ? "☑  " : "☐  ") + it.optString("t"));
+                                  v.setTextColor(ROWS[k], d ? 0x99FFFFFF : 0xFFFFFFFF);
+                                  v.setViewVisibility(ROWS[k], View.VISIBLE);
+                                  Intent t = new Intent(c, ChkWidget.class).setAction(ACT).putExtra("i", k);
+                                  v.setOnClickPendingIntent(ROWS[k], PendingIntent.getBroadcast(c, id * 10 + k, t, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+                                  n++;
+                              }
+                          }
+                          foot = done + "/" + a.length() + (a.length() > ROWS.length ? " · 나머지는 앱에서" : "");
+                      }
+                  } catch (Exception e) {
+                      // 기본 문구 유지
+                  }
+                  for (int k = n; k < ROWS.length; k++) v.setViewVisibility(ROWS[k], View.GONE);
+                  v.setTextViewText(R.id.chk_title, title);
+                  v.setTextViewText(R.id.chk_foot, foot);
+                  PendingIntent main = CalWidget.open(c, "today", today(), id * 10 + 9);
+                  v.setOnClickPendingIntent(R.id.chk_title, main);
+                  v.setOnClickPendingIntent(R.id.chk_foot, main);
+                  m.updateAppWidget(id, v);
+              }
+          }
+          `);
+          W('ChkBridge.java',`package __PKG__;
+
+          import android.content.Context;
+          import android.content.SharedPreferences;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+
+          @CapacitorPlugin(name = "ChkBridge")
+          public class ChkBridge extends Plugin {
+              @PluginMethod
+              public void save(PluginCall call) {
+                  getContext().getSharedPreferences("chkw", Context.MODE_PRIVATE).edit().putString("data", call.getString("data", "{}")).apply();
+                  ChkWidget.refreshAll(getContext());
+                  call.resolve();
+              }
+
+              @PluginMethod
+              public void pending(PluginCall call) {
+                  SharedPreferences p = getContext().getSharedPreferences("chkw", Context.MODE_PRIVATE);
+                  String q = p.getString("pending", "[]");
+                  p.edit().putString("pending", "[]").apply();
+                  JSObject r = new JSObject();
+                  r.put("q", q);
+                  call.resolve(r);
+              }
+          }
+          `);
+          R('layout/widget_chk.xml',`<?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:orientation="vertical"
+              android:padding="10dp"
+              android:background="@drawable/txt_bg">
+              <TextView
+                  android:id="@+id/chk_title"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:maxLines="1"
+                  android:ellipsize="end"
+                  android:textColor="#FFFFFFFF"
+                  android:textSize="16sp"
+                  android:textStyle="bold"
+                  android:paddingBottom="4dp" />
+              <TextView
+                  android:id="@+id/chk_r0"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:paddingTop="7dp"
+                  android:paddingBottom="7dp"
+                  android:maxLines="1"
+                  android:ellipsize="end"
+                  android:textColor="#FFFFFFFF"
+                  android:textSize="15sp"
+                  android:visibility="gone" />
+              <TextView
+                  android:id="@+id/chk_r1"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:paddingTop="7dp"
+                  android:paddingBottom="7dp"
+                  android:maxLines="1"
+                  android:ellipsize="end"
+                  android:textColor="#FFFFFFFF"
+                  android:textSize="15sp"
+                  android:visibility="gone" />
+              <TextView
+                  android:id="@+id/chk_r2"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:paddingTop="7dp"
+                  android:paddingBottom="7dp"
+                  android:maxLines="1"
+                  android:ellipsize="end"
+                  android:textColor="#FFFFFFFF"
+                  android:textSize="15sp"
+                  android:visibility="gone" />
+              <TextView
+                  android:id="@+id/chk_r3"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:paddingTop="7dp"
+                  android:paddingBottom="7dp"
+                  android:maxLines="1"
+                  android:ellipsize="end"
+                  android:textColor="#FFFFFFFF"
+                  android:textSize="15sp"
+                  android:visibility="gone" />
+              <TextView
+                  android:id="@+id/chk_r4"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:paddingTop="7dp"
+                  android:paddingBottom="7dp"
+                  android:maxLines="1"
+                  android:ellipsize="end"
+                  android:textColor="#FFFFFFFF"
+                  android:textSize="15sp"
+                  android:visibility="gone" />
+              <TextView
+                  android:id="@+id/chk_r5"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:paddingTop="7dp"
+                  android:paddingBottom="7dp"
+                  android:maxLines="1"
+                  android:ellipsize="end"
+                  android:textColor="#FFFFFFFF"
+                  android:textSize="15sp"
+                  android:visibility="gone" />
+              <TextView
+                  android:id="@+id/chk_foot"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:maxLines="1"
+                  android:textColor="#99FFFFFF"
+                  android:textSize="11sp"
+                  android:paddingTop="4dp" />
+          </LinearLayout>
+          `);
+          R('xml/chk_info.xml',`<?xml version="1.0" encoding="utf-8"?>
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+              android:minWidth="180dp"
+              android:minHeight="180dp"
+              android:minResizeWidth="110dp"
+              android:minResizeHeight="110dp"
+              android:targetCellWidth="3"
+              android:targetCellHeight="3"
+              android:updatePeriodMillis="1800000"
+              android:initialLayout="@layout/widget_chk"
+              android:resizeMode="horizontal|vertical"
+              android:widgetCategory="home_screen" />
+          `);
+          const ma=path.join(javaDir,'MainActivity.java');let m=fs.readFileSync(ma,'utf8');
+          if(!m.includes('ChkBridge')){m=m.replace('registerPlugin(WidgetBridge.class);','registerPlugin(WidgetBridge.class);\n        registerPlugin(ChkBridge.class);');fs.writeFileSync(ma,m)}
+          const mp='android/app/src/main/AndroidManifest.xml';let x=fs.readFileSync(mp,'utf8');
+          if(!x.includes('.ChkWidget')){x=x.replace('</application>',`        <receiver android:name=".ChkWidget" android:exported="false" android:label="${name} 체크">
+                      <intent-filter>
+                          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                      </intent-filter>
+                      <meta-data android:name="android.appwidget.provider" android:resource="@xml/chk_info" />
+                  </receiver>
+              </application>`);fs.writeFileSync(mp,x)}
+          console.log('체크 위젯 추가 완료');
+          CJS
+          node add-chkwidget.js
       - name: 떠 있는 오늘 버튼 추가
         run: |
           cat > add-float.js <<'FJS'

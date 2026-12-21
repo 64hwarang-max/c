@@ -16407,7 +16407,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/641})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/642})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -17633,7 +17633,7 @@ document.addEventListener('click',async e=>{const col=e.target.closest&&e.target
 const ntColGet=()=>{try{return localStorage.getItem('gj-ntcol')==='1'}catch(e){return false}};
 function ntColApply(){const V=$('#v-note');if(!V)return;const on=V.classList.contains('ntwide'),c=on&&ntColGet();V.classList.toggle('ntcol',c);
   let b=document.getElementById('ntcolb');if(!b){b=document.createElement('button');b.id='ntcolb';b.type='button';document.body.appendChild(b);b.onclick=()=>{try{localStorage.setItem('gj-ntcol',ntColGet()?'0':'1')}catch(e){}ntColApply()}}
-  b.hidden=!on||curSection!=='note';b.textContent=c?'▶ 목록':'◀ 접기';b.setAttribute('aria-label',c?'노트 목록 펼치기':'노트 목록 접기')}
+  const hd=!on||curSection!=='note',tx=c?'▶ 목록':'◀ 접기',al=c?'노트 목록 펼치기':'노트 목록 접기';if(b.hidden!==hd)b.hidden=hd;if(b.textContent!==tx)b.textContent=tx;if(b.getAttribute('aria-label')!==al)b.setAttribute('aria-label',al)}
 {const _s=ntSide;ntSide=function(){const r=_s.apply(this,arguments);try{ntColApply()}catch(e){}return r}}
 document.addEventListener('visibilitychange',()=>{try{ntColApply()}catch(e){}});
 setInterval(()=>{try{if(!document.hidden)ntColApply()}catch(e){}},1500);
@@ -22228,6 +22228,12 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
  function menu(){try{openSection('routine')}catch(e){menuOld()}}
  window.gjRB={packs,modeEdit,chal,statSheet};
  window.gjRBx={emo,COL,dueOn,dStreak:m=>dStreak({get:d=>m.get(d)}),hStreak};
+ /* v642: 지금 모드의 오늘 목록(위젯용) */
+ window.gjTodayList=function(){if(!D)return[];const T=D.date,MD=modeOf(D),out=[];const tg={must:0,base:1,bonus:2};
+  SET.habits.forEach(h=>{try{if(!habDueRaw(h.id,T))return}catch(e){}const t=tierOf('h:'+h.id);if(TL[t]>MD.lv)return;out.push({k:'h:'+h.id,t:emo(h.name)+' '+h.name,d:!!D.habits[h.id],o:tg[t]})});
+  try{const X=(window.gjCrqDataRaw||crqData)();X.G.forEach(([k,R])=>R.forEach(r=>{if(r.rev||r.man===-1)return;const key=`c:${k}|${r.it.id}`,t=tierOf(key);if(TL[t]>MD.lv)return;out.push({k:key,t:(AREA_E[k]||'•')+' '+r.it.n,d:r.v>=1,o:tg[t]})}))}catch(e){}
+  return out.map((x,i)=>Object.assign(x,{i})).sort((a,b)=>(a.d-b.d)||(a.o-b.o)||(a.i-b.i)).map(({k,t,d})=>({k,t,d}))};
+ window.gjTodayMode=()=>{try{const M=modeOf(D);return M.emo+' '+M.name}catch(e){return''}};
  /* 시트 */
  function sheet(title,html,bind){const S=$('#sheet');S.hidden=false;S.innerHTML=`<div class="sheetbox" role="dialog" aria-label="${esc(title)}"><div class="shead"><b>${title}</b><button class="del" id="v633x">닫기</button></div>${html}</div>`;const close=()=>{S.hidden=true;S.innerHTML=''};S.querySelector('#v633x').onclick=close;S.onclick=e=>{if(e.target===S)close()};bind&&bind(S,close)}
  function menuOld(){sheet('🔁 루틴',`<div style="display:grid;gap:8px"><button class="btn ghost" data-rbo="pack">⭐ 추천 루틴으로 습관 더하기</button><button class="btn ghost" data-rbo="mode">🎛️ 루틴 모드 고치기</button><button class="btn ghost" data-rbo="chal">🏁 챌린지 (D-day)</button><button class="btn ghost" data-rbo="stat">📊 습관 통계</button><button class="btn ghost" data-rbo="edit">✏️ 습관 고치기·시각 정하기</button></div>`,(S,close)=>S.querySelectorAll('[data-rbo]').forEach(b=>b.onclick=()=>{const k=b.dataset.rbo;close();if(k==='pack')packs();else if(k==='mode')modeEdit();else if(k==='chal')chal();else if(k==='stat')statSheet();else{try{openSection('habit')}catch(e){}}}))}
@@ -22545,6 +22551,26 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
  window.gjClsFix=open;
  try{if(typeof SGX!=='undefined'&&!SGX.some(x=>x[0]==='clsfix'))SGX.push(['clsfix','🏷️','분류 바로잡기','data-clsfix'])}catch(e){}
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-clsfix]');if(!b)return;e.preventDefault();e.stopPropagation();open()},true);
+})();
+</script>
+<script id="v642-chk-widget">
+/* v642: 체크 위젯 — 앱을 열지 않고 홈 화면에서 바로 체크, 앱을 열면 반영 */
+(function(){'use strict';
+ const CB=()=>{try{return IS_NATIVE&&plugOK('ChkBridge')?NP('ChkBridge'):null}catch(e){return null}};
+ let sig='',t=0;
+ async function push(){const B=CB();if(!B||!D||D.date!==today()||typeof gjTodayList!=='function')return;const L=gjTodayList();const data=JSON.stringify({date:D.date,title:`✅ 오늘 챙길 것 · ${gjTodayMode()}`,items:L});if(data===sig)return;sig=data;try{await B.save({data})}catch(e){sig=''}}
+ window.chkSoon=()=>{clearTimeout(t);t=setTimeout(push,1500)};
+ async function pull(){const B=CB();if(!B||!D)return;let q=[];try{const r=await B.pending();q=JSON.parse(r&&r.q||'[]')}catch(e){return}
+  q=q.filter(x=>x&&x.date===D.date&&x.k);if(!q.length)return;const last=new Map();q.forEach(x=>last.set(x.k,!!x.d));
+  last.forEach((d,k)=>{if(k.startsWith('h:')){const id=k.slice(2);if(d)D.habits[id]=true;else delete D.habits[id]}
+   else if(k.startsWith('c:')){const[ck,id]=k.slice(2).split('|');D.crit=D.crit||{};const M=D.crit[ck]=D.crit[ck]||{};if(d)M[id]=Math.max(1,+M[id]||0);else delete M[id];if(!Object.keys(M).length)delete D.crit[ck];if(D.scUser)delete D.scUser[ck]}});
+  try{applyDraft(D)}catch(e){}schedule();try{if(curSection==='day')renderDay()}catch(e){}sig='';toast(`✅ 위젯에서 체크한 ${last.size}개를 반영했습니다.`)}
+ window.gjChkPull=pull;
+ if(typeof schedule==='function'){const _s=schedule;schedule=function(){const r=_s.apply(this,arguments);try{chkSoon()}catch(e){}return r}}
+ if(IS_NATIVE){const AP=NP('App');if(AP&&AP.addListener)AP.addListener('resume',()=>{setTimeout(async()=>{await pull();chkSoon()},900)})}
+ document.addEventListener('gjready',()=>setTimeout(async()=>{await pull();push()},3000));
+ setTimeout(async()=>{await pull();push()},6000);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)push()});
 })();
 </script>
 </body><script id="v601-note-lifecycle">
