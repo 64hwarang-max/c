@@ -16405,7 +16405,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/626})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/627})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -21794,6 +21794,146 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
  if(typeof setGrid==='function'){const _g=setGrid;setGrid=function(){const r=_g.apply(this,arguments);run();return r}}
  if(typeof renderCloudCard==='function'){const _c=renderCloudCard;renderCloudCard=function(){const r=_c.apply(this,arguments);run();return r}}
  run();
+})();
+</script>
+<script id="v627-classify">
+/* v627: 대·중·소 분류 체계 + 공통 자동 분류기 (일정·할 일·노트) + 한 번 정리 */
+(function(){'use strict';
+ /* 대분류(기둥) · 중분류 · 중분류 단어 · 소분류[이름, 단어] — 누구에게나 통하는 일반 단어만 */
+ const TAX=[
+  ['spirit','예배','예배,설교,주일,수련회,수양회,찬양,부흥회',[['주일예배','주일'],['새벽예배','새벽예배,새벽설교'],['수련회','수련회,수양회']]],
+  ['spirit','말씀','큐티,QT,묵상,말씀,성경,통독,본문',[['큐티','큐티,QT'],['성경 읽기','성경 읽,성경읽,통독'],['묵상','묵상']]],
+  ['spirit','기도','기도,중보,철야,금식',[['새벽기도','새벽기도'],['기도 제목','기도제목,기도 제목']]],
+  ['spirit','양육','양육,풍삶,제자훈련,멘티,성경공부',[['풍삶 첫걸음','풍삶첫,첫걸음'],['풍삶 기초','풍삶초,풍삶 기초'],['풍삶 기도','풍삶기,풍삶 기도'],['멘티','멘티']]],
+  ['spirit','섬김·나눔','섬김,봉사,후원,헌금,구제,십일조,나눔',[['후원','후원'],['헌금','헌금,십일조']]],
+  ['work','업무','업무,보고,회의,결재,출장,공문,부장님,원장님,과장,행사,방송,시사회,원고,보고서',[['보고·회의','보고,회의,결재'],['출장','출장'],['업무일지','업무일지']]],
+  ['work','정신전력 연구','정신전력,논문,교안,연구,학회,투고,IRB',[['논문','논문,투고,IRB,학회'],['교안','교안']]],
+  ['grow','독서','독서,책 읽,서평,완독,독서일지',[]],
+  ['grow','공부','공부,강의,대학원,영어,오픽,자격증,수업,특강,자기계발',[['대학원','대학원'],['어학','영어,오픽,토익,외국어']]],
+  ['grow','글쓰기','글쓰기,필사,칼럼,에세이',[]],
+  ['grow','앱 개발','앱 개발,어플,코딩,프로그래밍,위젯',[]],
+  ['body','운동','운동,러닝,달리기,조깅,걷기,헬스,웨이트,스쿼트,골프,스트레칭,요가,수영,자전거,테니스,축구,운동일지',[['유산소','러닝,달리기,조깅,걷기,자전거,수영'],['웨이트','헬스,웨이트,스쿼트,벤치,데드'],['골프','골프'],['스트레칭','스트레칭,요가']]],
+  ['body','식사','식사,밥,점심,저녁식사,아침식사,브런치,외식,회식,간식',[]],
+  ['body','수면','수면,낮잠,취침,잠자기,잠들',[]],
+  ['body','병원·검진','병원,검진,내시경,진료,치과,건강검진,약 처방',[['검진','검진,내시경'],['병원','병원,진료,치과']]],
+  ['home','가족','아내,남편,부모님,어머니,아버지,엄마,아빠,가족,장모님,장인어른,처가,경조사,장례,결혼식,집안일,김장,생신',[['아내','아내'],['부모님·형제','부모님,어머니,아버지,엄마,아빠,형님,누나,동생'],['경조사','경조사,장례,결혼식,돌잔치,생신'],['집안일','집안일,청소,빨래,김장,설거지']]],
+  ['rel','교제','교제,차담,모임,만남,식사교제,식사 교제',[['식사 교제','식사교제,식사 교제'],['차담','차담']]],
+  ['rel','선후배·멘토','선배,후배,멘토,동기',[]],
+  ['rel','연락·통화','통화,연락,전화',[]],
+  ['fin','가계부','가계부,지출,수입,예산,용돈',[]],
+  ['fin','보험','보험',[]],
+  ['fin','자산','저축,적금,투자,주식,연금,자산,대출',[]],
+  ['life','이동','이동,출근,퇴근,기차,버스,지하철,KTX,운전,택시',[]],
+  ['life','생활','생활,샤워,세면,이발,미용실,쇼핑,당근',[['샤워·세면','샤워,세면,세수'],['이발','이발,미용실'],['물건 정리','당근,중고,물건 정리']]],
+  ['life','휴식','휴식,영화,산책,여행',[]],
+  ['mind','일기','일기,다이어리',[]],
+  ['mind','감사','감사',[]],
+  ['mind','생각·반성','반성,깨달음,다짐,회고',[]]];
+ /* 같은 뜻 다른 이름 → 하나로 (중분류|소분류) */
+ const MERGE={'밥':'식사','잠':'수면','설교':'예배','신앙':'말씀','가족·관계':'가족','가정':'가족','일반':'교제','업무일지':'업무|업무일지','업무·연구':'정신전력 연구','정신전력':'정신전력 연구','자기계발':'공부','개인일상':'생활','반성':'생각·반성','이발':'생활|이발'};
+ window.GJ_TAX=TAX;
+ const sp=s=>String(s||'').split(',').map(x=>x.trim()).filter(x=>x.length>=2);
+ const live=k=>!k||typeof SCORE==='undefined'||SCORE.some(x=>x[0]===k);
+ /* ---------- 배운 단어 (지난 일정·할 일·노트에서) ---------- */
+ let IDX=null,IDXT=0,building=false;
+ const tok=t=>{const o=new Set();String(t||'').replace(/<[^>]+>/g,' ').replace(/[^가-힣A-Za-z0-9\s]/g,' ').split(/\s+/).forEach(w=>{try{w=nadStem(w)}catch(e){}if(w.length>=2&&w.length<=12)o.add(w.toLowerCase())});return[...o]};
+ async function build(){if(building)return;building=true;try{const cnt=new Map(),df=new Map(),sub=new Map();
+   const add=(text,cat,s)=>{if(!text||!cat||!catObj(cat)||cat==='흘려보냄'||cat==='자유 노트')return;tok(text).forEach(w=>{let m=cnt.get(w);if(!m){m=new Map();cnt.set(w,m)}m.set(cat,(m.get(cat)||0)+1);df.set(w,(df.get(w)||0)+1);if(s){const k=cat+'|'+s;let q=sub.get(w);if(!q){q=new Map();sub.set(w,q)}q.set(k,(q.get(k)||0)+1)}})};
+   try{const m=await allMap(true);for(const o of m.values())['plan','time'].forEach(k=>(o[k]||[]).forEach(b=>add(b.act,b.cat,b.sub)))}catch(e){}
+   try{TASKS.items.forEach(t=>add(t.title,t.cat,t.sub))}catch(e){}
+   try{NOTES.forEach(n=>{if(!n||n.kind!=='note')return;const t=topicOf(n.topic);const c=noteCat(n)||(t&&t.cat);if(c&&c!=='일기')add(n.title,c,n.sub)})}catch(e){}
+   IDX={cnt,df,sub};IDXT=Date.now()}finally{building=false}}
+ window.gjClsRebuild=build;
+ /* ---------- 공통 분류기 ---------- */
+ function cls(text,title){const T=String(text||''),H=String(title||'');const all=H+' '+T;const sc=new Map(),why=new Map();const bump=(c,v,w)=>{sc.set(c,(sc.get(c)||0)+v);if(w)why.set(c,w)};
+  (SET.cats||[]).forEach(c=>{if(!c||!c.name||c.name==='흘려보냄'||c.name==='자유 노트'||!live(c.area))return;
+   const ws=new Set([...sp(c.kw),c.name.length>=2?c.name:''].filter(Boolean));
+   ws.forEach(w=>{const lw=w.toLowerCase();const inH=H&&H.toLowerCase().includes(lw),inT=T.toLowerCase().includes(lw);if(!inH&&!inT)return;let v=Math.min(w.length,4)*(w===c.name?1.5:1);if(inH)v*=2;bump(c.name,v,w)})});
+  try{(SET.tagRules||[]).forEach(r=>{const w=String(r.w||'').replace(/^#/,'').trim();if(w&&all.includes(w)&&r.cat&&catObj(r.cat))bump(r.cat,8,w)})}catch(e){}
+  if(IDX){tok(all).forEach(w=>{const d=IDX.df.get(w)||0;if(d<2)return;const m=IDX.cnt.get(w);m.forEach((k,c)=>{const p=k/d;if(p>=.6&&k>=2)bump(c,2*p*Math.min(1,k/4),w)})})}
+  const R=[...sc.entries()].sort((a,b)=>b[1]-a[1]);if(!R.length)return{};const[cat,b1]=R[0],b2=R[1]?R[1][1]:0;const c=catObj(cat);
+  const conf=b1>=2&&b1>=b2*1.25+.3;
+  /* 소분류 */
+  let sub='';if(c){const skw=c.skw||{};let best=0;Object.entries(skw).forEach(([s,kw])=>sp(kw).forEach(w=>{if(all.includes(w)&&w.length>best){best=w.length;sub=s}}));
+   if(!sub)(c.subs||[]).forEach(s=>{if(s&&s.length>=2&&all.includes(s)&&s.length>best){best=s.length;sub=s}});
+   if(!sub&&IDX){const cw=new Set([cat.toLowerCase(),...sp(c.kw).map(x=>x.toLowerCase())]);const v=new Map();tok(all).forEach(w=>{if(cw.has(w))return;const q=IDX.sub.get(w);if(!q)return;let tot=0,top=null;q.forEach((k,key)=>{if(!key.startsWith(cat+'|'))return;tot+=k;if(!top||k>top[1])top=[key,k]});if(top&&top[1]>=2&&top[1]>=tot*.6)v.set(top[0],(v.get(top[0])||0)+top[1])});const t=[...v.entries()].sort((a,b)=>b[1]-a[1])[0];if(t)sub=t[0].split('|')[1]}}
+  return{cat,sub,area:c?dkOf(c):'',score:b1,conf,why:why.get(cat)||''}}
+ window.gjCls=cls;
+ /* 일정·할 일: 정확한 학습(catLearn)과 단어 규칙이 없을 때 공통 분류기를 따름 */
+ {const _gb=guessBlock;guessBlock=function(t){const g=_gb.apply(this,arguments)||{};try{const tt=String(t||'').trim();if(!tt||g.rule||(SET.catLearn||{})[tt])return g;const r=cls(tt,tt);if(r.cat&&r.conf){g.cat=r.cat;if(r.sub)g.sub=r.sub}else if(g.cat&&r.cat===g.cat&&r.sub)g.sub=r.sub}catch(e){}return g}}
+ {const _ta=tkAuto;tkAuto=function(t,P){const r=_ta.apply(this,arguments);try{if(t&&t.cat&&!t.sub&&!(P&&P.cat)){const g=cls(t.title,t.title);if(g.cat===t.cat&&g.sub)t.sub=g.sub}}catch(e){}return r}}
+ {const _s=schedule;schedule=function(){try{if(D)['plan','time'].forEach(k=>(D[k]||[]).forEach(b=>{if(!b||!b.act||b.sub||b.subNo||!b.cat)return;const g=cls(b.act,b.act);if(g.cat===b.cat&&g.sub)b.sub=g.sub}))}catch(e){}return _s.apply(this,arguments)}}
+ /* 노트: 자유 노트·분류 없는 주제에 적은 글은 내용을 보고 중분류(·소분류)를 붙임 (직접 고르면 그대로) */
+ {const _sn=saveNote;saveNote=function(n){try{if(n&&n.kind==='note'&&n.dk==null&&!n.ccat&&!n.block&&!n.clsNo){const t=topicOf(n.topic);const gen=!t||!t.cat||!catObj(t.cat)||t.cat==='자유 노트';const txt=(n.body||'').replace(/<[^>]+>/g,' ');const L=(n.title||'').length+txt.length;
+   if(gen&&L>=6&&(n.clsL||0)*2<=L){n.clsL=L;const g=cls(txt.slice(0,800),n.title||'');if(g.cat&&g.conf){n.ccat=g.cat;n.clsAuto=1;if(g.sub&&!n.sub)n.sub=g.sub}}}}catch(e){}return _sn.apply(this,arguments)}}
+ try{if(typeof NAD_N==='object'){NAD_N['양육']='양육 풍삶 제자훈련 멘티 성경공부';NAD_N['가정']='아내 남편 가족 부모 살림 이사'}}catch(e){}
+ /* ---------- 한 번 정리 ---------- */
+ async function migrate(){
+  const pal=['#5e35b1','#3949ab','#1e88e5','#43a047','#e53935','#ff5c7a','#f29900','#8d6e63','#13b5b1'];
+  const col=k=>{try{return dkColor(k)}catch(e){return pal[0]}};
+  const rep={blocks:0,tasks:0,notes:0,topics:0,cats:0};
+  /* 1) 중분류 만들기·고치기 */
+  const DIA=(()=>{try{return majList().some(m=>m.id==='diary')}catch(e){return false}})();
+  TAX.forEach(([ar,nm,kw,subs])=>{let c=catObj(nm);if(!c){c={name:nm,color:col(ar),area:ar};SET.cats.push(c);rep.cats++}
+   if(nm==='일기'&&DIA)setDk(c,'m:diary');else if(!c.area&&!c.maj)c.area=ar;
+   if(!c.kw)c.kw=kw;else{const have=new Set(sp(c.kw));sp(kw).forEach(w=>have.add(w));c.kw=[...have].join(',')}
+   const S=new Set(c.subs||[]);subs.forEach(([s])=>S.add(s));c.subs=[...S];c.skw=Object.assign({},Object.fromEntries(subs.map(([s,k])=>[s,k])),c.skw||{})});
+  /* 2) 같은 뜻 이름 합치기 */
+  const mc=v=>String(v).split('|')[0],ms=v=>String(v).split('|')[1]||'';
+  const fixB=b=>{let ch=false;if(b.cat==='섬김·나눔'&&b.sub==='양육'){b.cat='양육';b.sub='';ch=true}const m=MERGE[b.cat];if(m&&catObj(mc(m))){b.cat=mc(m);if(ms(m)&&!b.sub)b.sub=ms(m);ch=true}
+   if(b.cat&&!b.sub&&b.act){const g=cls(b.act,b.act);if(g.cat===b.cat&&g.sub){b.sub=g.sub;ch=true}}if(ch)rep.blocks++;return ch};
+  const fixDay=o=>{let ch=false;['plan','time'].forEach(k=>(o[k]||[]).forEach(b=>{if(b&&fixB(b))ch=true}));return ch};
+  if(D&&fixDay(D))schedule();
+  try{const m=await allMap(true);for(const o of m.values()){if(o===D||(D&&o.date===D.date))continue;if(fixDay(o))await store.save(o.date,o)}}catch(e){}
+  TASKS.items.forEach(t=>{let ch=false;const m=t.cat&&MERGE[t.cat];if(m&&catObj(mc(m))){t.cat=mc(m);if(ms(m)&&!t.sub)t.sub=ms(m);ch=true}
+   if(!t.cat&&!t.dk&&t.title){const g=cls(t.title,t.title);if(g.cat&&g.conf){t.cat=g.cat;t.sub=g.sub||'';ch=true}}else if(t.cat&&!t.sub&&t.title){const g=cls(t.title,t.title);if(g.cat===t.cat&&g.sub){t.sub=g.sub;ch=true}}if(ch)rep.tasks++});
+  saveTasks();
+  (SET.tagRules||[]).forEach(r=>{const m=r.cat&&MERGE[r.cat];if(m&&catObj(mc(m)))r.cat=mc(m)});
+  if(SET.catLearn)Object.keys(SET.catLearn).forEach(k=>{const m=MERGE[SET.catLearn[k]];if(m&&catObj(mc(m)))SET.catLearn[k]=mc(m)});
+  if(SET.w168)Object.keys(SET.w168).forEach(k=>{const m=MERGE[k];if(m&&catObj(mc(m))){SET.w168[mc(m)]=(+SET.w168[mc(m)]||0)+(+SET.w168[k]||0);delete SET.w168[k]}});
+  /* 3) 노트 주제: 같은 중분류 주제는 하나로, 이름 잃은 주제는 내용을 보고 다시 연결 */
+  const tFor=cat=>{let t=SET.topics.find(x=>x.cat===cat);if(!t){const c=catObj(cat);t={id:'t-'+uid(),name:cat,c:SET.topics.length%8,cat};if(c&&c.area)t.area=c.area;SET.topics.push(t);rep.topics++}return t.id};
+  const move={};
+  SET.topics.forEach(t=>{const m=t.cat&&MERGE[t.cat];if(m&&catObj(mc(m))){t.cat=mc(m)}const c=catObj(t.cat);if(c&&c.area)t.area=c.area;else if(c)delete t.area});
+  const seen={};SET.topics=SET.topics.filter(t=>{if(!t.cat)return true;if(seen[t.cat]){move[t.id]=seen[t.cat];return false}seen[t.cat]=t.id;if(t.name!==t.cat&&MERGE[t.name])t.name=t.cat;return true});
+  if(!SET.topics.some(t=>t.id==='t-diarium')&&[...NOTES.values()].some(n=>n&&n.topic==='t-diarium')){const ex=SET.topics.find(t=>t.cat==='일기');if(ex)move['t-diarium']=ex.id;else SET.topics.push({id:'t-diarium',name:'일기',c:4,cat:'일기'})}
+  const ok=new Set(SET.topics.map(t=>t.id));const groups=new Map();
+  NOTES.forEach(n=>{if(!n||n.kind!=='note')return;{const m=n.ccat&&MERGE[n.ccat];if(m&&catObj(mc(m))){n.ccat=mc(m);n._ch=1}const mb=n.block&&n.block.cat&&MERGE[n.block.cat];if(mb&&catObj(mc(mb))){n.block.cat=mc(mb);n._ch=1}}if(move[n.topic]){n.topic=move[n.topic];n._ch=1}if(!ok.has(n.topic)){const k=n.topic||'_';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(n)}});
+  await build();
+  groups.forEach((L,k)=>{const v=new Map(),ar=new Map();L.forEach(n=>{const g=cls((n.body||'').replace(/<[^>]+>/g,' ').slice(0,800),n.title||'');if(g.cat&&g.conf)v.set(g.cat,(v.get(g.cat)||0)+1);if(n.area)ar.set(n.area,(ar.get(n.area)||0)+1)});
+   let cat='';const top=[...v.entries()].sort((a,b)=>b[1]-a[1])[0];if(top&&top[1]>=Math.max(1,L.length*.3))cat=top[0];
+   if(!cat){const a=[...ar.entries()].sort((a,b)=>b[1]-a[1])[0];if(a){const t=TAX.find(x=>x[0]===a[0]);if(t)cat=t[1]}}
+   const id=tFor(cat||(catObj('자유 노트')?'자유 노트':'일기'));
+   L.forEach(n=>{n._ch=1;let tid=id;
+    if(n.dk==='m:diary'){tid=tFor('일기');delete n.dk}
+    else if(n.dk===''||n.dk==null){delete n.dk}
+    else if(n.dk&&cat&&dkOf(catObj(cat))!==n.dk){const g=cls((n.body||'').replace(/<[^>]+>/g,' ').slice(0,800),n.title||'');const t=TAX.find(x=>x[0]===n.dk);const c2=g.cat&&dkOf(catObj(g.cat))===n.dk?g.cat:(t?t[1]:'');if(c2){tid=tFor(c2);delete n.dk}}
+    n.topic=tid})});
+  /* 일기 안의 큐티·양육·예배 글에는 꼬리표만 붙임 (글은 일기에 그대로) */
+  NOTES.forEach(n=>{if(!n||n.kind!=='note')return;const t=topicOf(n.topic);if(t.cat!=='일기')return;const g=cls((n.body||'').replace(/<[^>]+>/g,' ').slice(0,600),n.title||'');if(g.conf&&['말씀','양육','예배'].includes(g.cat)){n.tags=n.tags||[];if(!n.tags.includes(g.cat)){n.tags.push(g.cat);n._ch=1}}});
+  for(const n of NOTES.values()){if(n&&n._ch){delete n._ch;rep.notes++;try{await store.putDoc(n.id,n)}catch(e){}}}
+  /* 4) 쓰이지 않는 옛 이름 지우기 */
+  const used=new Set();try{const m=await allMap(true);for(const o of m.values())['plan','time'].forEach(k=>(o[k]||[]).forEach(b=>used.add(b.cat)))}catch(e){}
+  TASKS.items.forEach(t=>used.add(t.cat));SET.topics.forEach(t=>used.add(t.cat));NOTES.forEach(n=>{if(n&&n.ccat)used.add(n.ccat)});
+  SET.cats=SET.cats.filter(c=>!(MERGE[c.name]&&catObj(mc(MERGE[c.name]))&&!used.has(c.name)));
+  SET.tax1='done';await saveSet().catch(()=>{});try{autoLinkTopics()}catch(e){}
+  return rep}
+ window.gjTaxMigrate=migrate;
+ /* 앱을 연 뒤: 배운 단어 만들기 · 처음 한 번 정리 묻기 */
+ const ready=()=>document.documentElement.classList.contains('gjready');
+ const iv=setInterval(async()=>{if(!ready())return;clearInterval(iv);
+  try{let ch=false;TAX.forEach(([ar,nm,kw,subs])=>{const c=catObj(nm);if(!c)return;if(!c.kw){c.kw=kw;ch=true}if(!c.skw&&subs.length){c.skw=Object.fromEntries(subs.map(([a,b])=>[a,b]));ch=true}});if(ch)saveSet().catch(()=>{})}catch(e){}
+  setTimeout(()=>build(),8000);setInterval(()=>{if(Date.now()-IDXT>30*6e4)build()},10*6e4);
+  if(SET.tax1)return;
+  const need=(()=>{try{const bad=new Set(['밥','잠','가족·관계','업무·연구']);if((SET.cats||[]).some(c=>bad.has(c.name)))return true;const ok=new Set(SET.topics.map(t=>t.id));for(const n of NOTES.values())if(n&&n.kind==='note'&&!ok.has(n.topic))return true;return(SET.cats||[]).some(c=>!c.area&&!c.maj&&c.name!=='흘려보냄'&&c.name!=='자유 노트')}catch(e){return false}})();
+  if(!need){SET.tax1='skip';saveSet().catch(()=>{});return}
+  if(NOTES.size+TASKS.items.length<20)return;
+  setTimeout(async()=>{if(!await uiConfirm('🏷️ 분류를 대·중·소 체계로 정리할까요?\n\n· 밥/식사, 잠/수면처럼 같은 뜻 이름을 하나로\n· 양육을 신앙 아래로\n· 이름을 잃은 노트 주제를 내용 보고 다시 연결\n\n정리하기 전에 지금 상태를 백업해 둡니다.')){SET.tax1='no';saveSet().catch(()=>{});return}
+   try{if(typeof autoBackup==='function'&&IS_NATIVE)await autoBackup(true)}catch(e){}
+   try{const b=await collectBackup(false);await store.putDoc('bk-pretax',{t:Date.now(),txt:b.txt})}catch(e){}
+   toast('🏷️ 분류를 정리하는 중…');const r=await migrate();
+   toast(`🏷️ 정리했습니다 · 일정 ${r.blocks} · 할 일 ${r.tasks} · 노트 ${r.notes}`);try{refreshAny()}catch(e){}},5000)},700);
+ window.gjTaxUndo=async()=>{const d=await store.getDoc('bk-pretax');if(!d||!d.txt){toast('되돌릴 백업이 없습니다.');return}await importText(d.txt)};
 })();
 </script>
 </body><script id="v601-note-lifecycle">
