@@ -16406,7 +16406,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/631})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/632})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -22134,6 +22134,37 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
  .v615-history .qh{font-size:.75rem;margin:5px 0}
  `;
  document.head.appendChild(st);
+})();
+</script>
+<script id="v632-clutter">
+/* v632 (ChatGPT v616 반영): 발견된 중복 진입점·상시 노출 보조 UI 축소 */
+(function(){
+ const st=document.createElement('style');st.id='v616-clutter-reduction-css';
+ st.textContent=`
+ /* 화면마다 반복 삽입되던 관련 화면 링크는 하단 기본 메뉴로 대체 */
+ .v612-links{display:none!important}
+ /* 계획: 이번 주 핵심 입력 패널과 시간 배분을 기본 시야에서 제외하고 목표에 집중 */
+ #pbody>.plfoc{display:none!important}
+ #pbody>.w168{margin-top:8px}
+ #pbody .ptop .pzoom{gap:3px;padding:2px}
+ #pbody .ptop .pzoom button{padding:4px 8px;font-size:.72rem;min-height:30px}
+ #pbody .ptop .wk{margin:3px 0!important}
+ /* 기록: 날짜별 노트 화면의 특수 생성 도구와 설정은 기본 화면에서 숨기고,
+    기존 기능은 기록 추가 메뉴 및 설정 화면에서 접근하도록 유도 */
+ #nbody #nmapnew,#nbody #nocrnew,#nbody #nocrset{font-size:.74rem;padding:5px 8px;margin-top:5px!important;opacity:.78}
+ /* 생활: 세부 입력 카드의 간격을 줄여 스크롤 부담 완화 */
+ #dayBody .panel.sub{padding:11px;margin-bottom:8px}
+ #dayBody .panel.sub .item{padding:9px;margin:7px 0}
+ #dayBody .panel.sub .q{margin-bottom:6px}
+ `;
+ document.head.appendChild(st);
+ // Re-label the note date view's primary action; the underlying create-note handler remains unchanged.
+ const _rn=renderNotes;
+ renderNotes=function(){const r=_rn.apply(this,arguments);try{
+   const b=document.querySelector('#nnew');
+   if(b)b.textContent='＋ 새 기록';
+ }catch(e){}return r};
+ window.GrowthJournalV616={version:616,removedDuplicateNav:true,compactPlan:true,compactNotes:true};
 })();
 </script>
 </body><script id="v601-note-lifecycle">
