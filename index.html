@@ -16405,7 +16405,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/628})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/629})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -21979,6 +21979,106 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
   setTimeout(()=>connect(false),6000);
   const host=document.getElementById('rv');if(host)new MO(()=>{if(document.getElementById('v628-waste')&&document.getElementById('v628-waste').parentNode===host&&(!document.getElementById('v600-growth')||document.getElementById('v600-growth').nextElementSibling===document.getElementById('v628-waste')))return;clearTimeout(q);q=setTimeout(paint,120)}).observe(host,{childList:true});
   paint();setInterval(()=>{if(!document.hidden&&document.getElementById('rv')&&document.getElementById('rv').offsetParent)paint()},120000)},700);
+})();
+</script>
+<script id="v629-routine">
+/* v629: 하루 일과 — 문장으로 적으면 매일 계획에 채우고, 끝난 일과를 안 적었으면 ‘했나요?’ 묻고 세부 내용까지 적게 함 */
+(function(){'use strict';
+ const M=x=>{const[a,b]=String(x||'').split(':').map(Number);return a*60+(b||0)},HM=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+ const isSleep=t=>/자고|잔다|잠|취침|수면|자기|잘\s*것/.test(t);
+ function clean(t){t=String(t||'').replace(/[.,·~\-]+/g,' ').replace(/^\s*(에서|부터|에는|엔|에|까지|는)\s*/,'').replace(/\s*(다시|시작하고|시작|하고|한다|하기|합니다|함|하다)\s*/g,' ').replace(/\s+/g,' ').trim();if(isSleep(t))return'잠';return t.replace(/(을|를|에|으로|로)$/,'').trim()}
+ function parse(text){const re=/(오전|오후|아침|저녁|밤|새벽)?\s*(\d{1,2})\s*(?::\s*(\d{2})|시\s*(반|(\d{1,2})\s*분)?)/g;const T=[];let m;
+  while((m=re.exec(text))){T.push({h:+m[2],mi:m[3]?+m[3]:m[4]==='반'?30:m[5]?+m[5]:0,ap:m[1]||'',i:m.index,j:re.lastIndex})}
+  T.forEach((t,k)=>t.seg=text.slice(t.j,k+1<T.length?T[k+1].i:text.length));
+  const items=[];for(let k=0;k<T.length;k++){const t=T[k],n=T[k+1];
+   if(n&&/^\s*(에서|부터|~|-)?\s*$/.test(t.seg)&&/^\s*까지/.test(n.seg)){items.push({a:t,b:n,act:clean(n.seg.replace(/^\s*까지/,''))});k++}else items.push({a:t,act:clean(t.seg)})}
+  const fix=(t,prev)=>{const base=t.h*60+t.mi;if(/오후|저녁|밤/.test(t.ap))return t.h<12?base+720:base;if(/오전|새벽|아침/.test(t.ap))return base;if(t.h>12)return base;const c=t.h===12?[base]:[base,base+720];return c.find(x=>x>=prev)??c[0]};
+  let prev=0,sleep=null;const out=[];
+  items.forEach((it,k)=>{if(!it.act)return;const sl=isSleep(it.act)||it.act==='잠';
+   if(sl&&it.b&&!sleep){let s=it.a.h*60+it.a.mi,e=it.b.h*60+it.b.mi;if(it.a.h===12&&!/오후|낮/.test(it.a.ap))s-=720;else if(!/오전|새벽/.test(it.a.ap)&&it.a.h<12&&it.a.h>=7)s+=720;sleep={bed:HM(s),wake:HM(e)};prev=e;return}
+   const s=fix(it.a,prev);prev=s;if(sl){if(!sleep)sleep={bed:HM(s),wake:''};else if(!sleep.bed)sleep.bed=HM(s);out.push({s,sleepMark:1});return}
+   out.push({s,e:it.b?fix(it.b,s):null,act:it.act})});
+  const L=out.filter(x=>!x.sleepMark);out.forEach((x,k)=>{if(x.sleepMark)return;if(x.e==null){const nx=out[k+1];x.e=nx?nx.s:(sleep&&sleep.bed?M(sleep.bed):x.s+60)}});
+  if(sleep&&!sleep.wake&&L.length)sleep.wake=HM(L[0].s);
+  return{sleep,blocks:L.map(x=>{const g=(typeof guessBlock==='function'?guessBlock(x.act):null)||{};return{s:HM(x.s),e:HM(x.e),act:x.act,cat:g.cat||'',sub:g.sub||''}})}}
+ window.gjRoutineParse=parse;
+ const DR=()=>repRules().filter(r=>r.dr);
+ async function save(blocks,sleep,ask){const keep=repRules().filter(r=>!r.dr);const T=today();
+  const nr=blocks.filter(b=>b.s&&b.e&&b.act).map(b=>({id:'dr'+uid(),type:'d',n:1,start:T,end:'',cnt:0,s:b.s,e:b.e,act:b.act,cat:b.cat||((guessBlock(b.act)||{}).cat)||'업무',...(b.sub?{sub:b.sub}:{}),dr:1}));
+  SET.planRep=[...keep,...nr];SET.drSleep=sleep&&sleep.bed&&sleep.wake?sleep:null;SET.drAsk=ask||'each';await saveSet().catch(()=>{});
+  try{await repFill()}catch(e){}try{renderDay()}catch(e){}try{scheduleNative()}catch(e){}}
+ /* ---- 했나요? ---- */
+ const done=(o,p)=>{const bs=M(p.s),be=p.e?M(p.e):bs+60;return(o.time||[]).some(t=>t.s&&(t.from===p.id||((t.act||t.cat)===(p.act||p.cat)&&M(t.s)<(be<bs?be+1440:be)&&(t.e?M(t.e):M(t.s)+60)>bs)))};
+ async function pending(){const T=today(),now=new Date(),nm=now.getHours()*60+now.getMinutes();const out=[];
+  const look=async(d,all)=>{let o=null;try{o=D&&D.date===d?D:await store.load(d)}catch(e){}if(!o)return;const A=o.drAns||{};
+   (o.plan||[]).forEach(p=>{if(!p||!p.s||!p.e||A[p.id]||p.cat==='흘려보냄'||p.cat==='수면'||/^잠$/.test(p.act||''))return;const e=M(p.e),s=M(p.s);if(e<=s)return;if(!all&&e>nm)return;if(done(o,p))return;out.push({d,p})})};
+  if(nm<12*60)await look(addD(T,-1),true);await look(T,false);
+  const S=SET.drSleep;if(S&&S.wake&&nm>M(S.wake)+30){let o=null;try{o=D&&D.date===T?D:await store.load(T)}catch(e){}if(o&&!(o.sleep&&(o.sleep.bed||o.sleep.wake))&&!(o.drAns||{})['~sleep'])out.unshift({d:T,sleep:S})}
+  return out}
+ const HINT={업무:['무엇을 했나요?','예: 보고서 초안 수정, 부장님 보고'],식사:['무엇을 먹었나요?','예: 김치찌개'],운동:['무엇을 얼마나?','예: 달리기 5km, 골프 연습장 1시간'],기도:['기도·묵상 한 줄','예: 가정과 부대를 위해'],이동:['어디로?','예: 집 → 부대']};
+ let OPEN=null;
+ async function paint(){const host=document.getElementById('v-day');if(!host||!D||D.date!==today())return rm();
+  const L=await pending();let el=document.getElementById('v629-chk');
+  const none=!DR().length;if(!L.length&&!(none&&!SET.drHide))return rm();
+  if(!el){el=document.createElement('div');el.id='v629-chk';el.className='card nocol';el.style.cssText='--k:var(--pen);margin:8px 0';const db=host.querySelector('.datebar');db?db.after(el):host.prepend(el)}
+  if(!L.length){el.innerHTML=`<div style="display:flex;align-items:center;gap:8px"><span style="flex:1">🕘 <b>하루 일과</b>를 정해 두면 매일 계획에 채우고, 안 적으면 물어봅니다.</span><button class="btn small" data-v629="set">정하기</button><button class="del" data-v629="hide">✕</button></div>`;return}
+  const x=L[0];const more=L.length-1;
+  if(x.sleep){el.innerHTML=`<b>🛏️ ${x.sleep.bed}에 자서 ${x.sleep.wake}에 일어났나요?</b><div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><button class="btn small" data-v629="sok">✓ 맞아요</button><button class="btn ghost small" data-v629="sedit">시간 고치기</button><button class="del" data-v629="sno">기록 안 함</button></div><div id="v629-f"></div>${more?`<div style="margin:6px 0 0;font-size:.8rem;opacity:.65">확인할 일과 ${more}개 더</div>`:''}`;el._x=x;return}
+  const p=x.p,c=p.cat||'',h=HINT[c]||HINT[Object.keys(HINT).find(k=>c.includes(k))]||['어떻게 했나요?','한 줄 메모 (선택)'];const day=x.d===today()?'':'어제 ';
+  const key=x.d+'|'+p.id;const form=OPEN===key;
+  el.innerHTML=`<div style="display:flex;align-items:center;gap:8px"><b style="flex:1">${day}${p.s}~${p.e} ${esc(p.act||c)} ${form?'— 세부 내용':'— 했나요?'}</b><button class="del" data-v629="set" title="하루 일과">⚙️</button></div>
+   ${form?`<input type="text" id="v629-memo" placeholder="${esc(h[1])}" aria-label="${esc(h[0])}" style="margin-top:8px">${/식사|교제/.test(c)?'<input type="text" id="v629-who" placeholder="누구와? (선택)" style="margin-top:6px">':''}
+    <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><input type="time" id="v629-s" value="${p.s}" style="width:auto"><span>~</span><input type="time" id="v629-e" value="${p.e}" style="width:auto"><button class="btn small" data-v629="save">저장</button><button class="del" data-v629="back">취소</button></div>`
+   :`<div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><button class="btn small" data-v629="yes">✓ 했어요</button><button class="btn ghost small" data-v629="no">안 했어요</button><button class="del" data-v629="later">나중에</button></div>`}
+   ${more?`<div style="margin:6px 0 0;font-size:.8rem;opacity:.65">확인할 일과 ${more}개 더</div>`:''}`;el._x=x;
+  if(form){const i=el.querySelector('#v629-memo');if(i)i.focus()}}
+ function rm(){const e=document.getElementById('v629-chk');if(e)e.remove()}
+ const later=new Set();
+ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-v629]');if(!b)return;const el=document.getElementById('v629-chk');const k=b.dataset.v629;const x=el&&el._x;
+  if(k==='set')return openSheet();if(k==='hide'){SET.drHide=1;saveSet().catch(()=>{});return rm()}
+  if(!x)return;
+  if(x.sleep){if(k==='sok'||k==='sedit'){let bed=x.sleep.bed,wake=x.sleep.wake;if(k==='sedit'){bed=(await uiPrompt('잔 시각 (예: 23:10)',bed)||'').trim()||bed;wake=(await uiPrompt('일어난 시각 (예: 05:20)',wake)||'').trim()||wake}
+    await wcEdit(x.d,o=>{o.sleep=Object.assign({},o.sleep||{},{bed,wake})});toast('🛏️ 잠을 기록했습니다.')}
+   else if(k==='sno')await wcEdit(x.d,o=>{o.drAns=Object.assign({},o.drAns,{'~sleep':'no'})});
+   return paint()}
+  const p=x.p,key=x.d+'|'+p.id;
+  if(k==='yes'){OPEN=key;return paint()}if(k==='back'){OPEN=null;return paint()}
+  if(k==='later'){await wcEdit(x.d,o=>{o.drAns=Object.assign({},o.drAns,{[p.id]:'later'})});toast('나중에 일과 표에서 고칠 수 있습니다.');return paint()}
+  if(k==='no'){await wcEdit(x.d,o=>{o.drAns=Object.assign({},o.drAns,{[p.id]:'no'})});toast(`‘${p.act||p.cat}’ 안 했다고 표시했습니다.`);return paint()}
+  if(k==='save'){const memo=(el.querySelector('#v629-memo')||{}).value||'';const who=(el.querySelector('#v629-who')||{}).value||'';const s=(el.querySelector('#v629-s')||{}).value||p.s,en=(el.querySelector('#v629-e')||{}).value||p.e;
+   const c=JSON.parse(JSON.stringify(p));delete c.rid;delete c.gext;c.id=uid();c.from=p.id;c.s=s;c.e=en;if(memo.trim())c.memo=memo.trim();if(who.trim())c.who=who.trim();
+   try{if(memo.trim()&&typeof gjCls==='function'){const g=gjCls(memo,p.act||'');if(g.cat===c.cat&&g.sub)c.sub=g.sub}}catch(x){}
+   await wcEdit(x.d,o=>{o.time=Array.isArray(o.time)?o.time:[];o.time.push(c);o.time.sort((u,v)=>(u.s||'99').localeCompare(v.s||'99'));o.drAns=Object.assign({},o.drAns,{[p.id]:'yes'})});
+   try{if(c.who&&typeof ensurePerson==='function')ensurePerson(c.who)}catch(x){}
+   OPEN=null;toast(`✓ ${p.act||p.cat} 기록했습니다.`);return paint()}},true);
+ /* ---- 하루 일과 창 ---- */
+ function openSheet(){const S=$('#sheet');S.hidden=false;let rows=DR().map(r=>({s:r.s,e:r.e,act:r.act,cat:r.cat,sub:r.sub||''}));let sleep=SET.drSleep?{...SET.drSleep}:{bed:'',wake:''};let ask=SET.drAsk||'each';
+  const draw=()=>{S.innerHTML=`<div class="sheetbox" role="dialog" aria-label="하루 일과"><div class="shead"><b>🕘 하루 일과</b><button class="del" id="v629x">닫기</button></div>
+   <label class="fl" for="v629t">말하듯 적기</label><textarea id="v629t" rows="3" placeholder="예: 11시에서 6시까지 자고 7시 출근, 8시 업무, 12시 점심, 1시 업무, 6시 저녁, 7시 운동"></textarea>
+   <div class="row" style="margin:6px 0 10px"><button class="btn small" id="v629rd">읽어서 채우기</button><button class="btn small ghost" id="v629add">＋ 한 줄</button></div>
+   <div style="display:grid;grid-template-columns:auto auto 1fr auto;gap:4px 6px;align-items:center">
+    <span class="hint">🛏️ 잠</span><input type="time" id="v629bed" value="${sleep.bed||''}"><span class="hint" style="text-align:center">~</span><input type="time" id="v629wk" value="${sleep.wake||''}">
+   </div>
+   <div id="v629rows" style="margin-top:8px">${rows.map((r,i)=>`<div class="v629r" data-i="${i}" style="display:grid;grid-template-columns:5.2em 5.2em 1fr 6.5em auto;gap:4px;margin:4px 0;align-items:center"><input type="time" data-f="s" value="${r.s}"><input type="time" data-f="e" value="${r.e}"><input type="text" data-f="act" value="${esc(r.act)}"><select data-f="cat">${catOptions(r.cat)}</select><button class="del" data-del="${i}">✕</button></div>`).join('')||'<p class="hint">아직 일과가 없습니다. 위에 말하듯 적고 ‘읽어서 채우기’를 누르십시오.</p>'}</div>
+   <label class="f" style="margin-top:10px">안 적었을 때 묻기<select id="v629ask">${[['each','일과가 끝날 때마다 알림으로'],['three','하루 세 번 (12:30·18:30·21:30)'],['app','앱을 열 때만']].map(([k,l])=>`<option value="${k}" ${ask===k?'selected':''}>${l}</option>`).join('')}</select></label>
+   <div class="row" style="margin-top:12px;justify-content:space-between"><button class="del" id="v629clr">일과 지우기</button><button class="btn" id="v629sv">저장하고 매일 채우기</button></div></div>`;
+   const grab=()=>{S.querySelectorAll('.v629r').forEach(d=>{const r=rows[+d.dataset.i];d.querySelectorAll('[data-f]').forEach(f=>r[f.dataset.f]=f.value)});sleep={bed:$('#v629bed').value,wake:$('#v629wk').value};ask=$('#v629ask').value};
+   const close=()=>{S.hidden=true;S.innerHTML=''};$('#v629x').onclick=close;
+   $('#v629rd').onclick=()=>{grab();const t=$('#v629t').value.trim();if(!t)return;const r=parse(t);if(!r.blocks.length){toast('시각을 찾지 못했습니다. 예: 7시 업무, 12시 점심');return}rows=r.blocks;if(r.sleep)sleep=r.sleep;draw();toast(`🕘 ${rows.length}개 일과를 읽었습니다. 확인하고 저장하십시오.`)};
+   $('#v629add').onclick=()=>{grab();const l=rows[rows.length-1];rows.push({s:l?l.e:'09:00',e:l?HM(M(l.e)+60):'10:00',act:'',cat:''});draw()};
+   S.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{grab();rows.splice(+b.dataset.del,1);draw()});
+   $('#v629clr').onclick=async()=>{if(!await uiConfirm('하루 일과를 지울까요? (이미 적은 실제 기록은 그대로 남습니다)'))return;await save([],null,ask);close();toast('일과를 지웠습니다.')};
+   $('#v629sv').onclick=async()=>{grab();rows=rows.filter(r=>r.s&&r.e&&r.act);await save(rows,sleep,ask);close();toast(`🕘 일과 ${rows.length}개를 매일 계획에 채웁니다.`);paint()}};draw()}
+ window.gjRoutineOpen=openSheet;
+ /* ---- 알림으로 묻기 (안드로이드) ---- */
+ if(typeof scheduleNative==='function'){const _sn=scheduleNative;scheduleNative=async function(){const r=await _sn.apply(this,arguments);try{const LN=NP('LocalNotifications');if(!LN)return r;const p=await LN.checkPermissions();if(p.display!=='granted')return r;
+   const ask=SET.drAsk||'each',R=DR();if(!R.length||ask==='app')return r;const list=[];
+   if(ask==='three')[[12,30],[18,30],[21,30]].forEach(([h,m],i)=>list.push({id:2190+i,title:'🕘 오늘 일과 확인',body:'아직 적지 않은 일과가 있으면 눌러서 기록하세요.',schedule:{on:{hour:h,minute:m},allowWhileIdle:true},extra:{drchk:1}}));
+   else R.filter(x=>M(x.e)>M(x.s)&&M(x.e)-M(x.s)>=20&&x.cat!=='수면').slice(0,20).forEach((x,i)=>{const t=M(x.e)+5;list.push({id:2100+i,title:`🕘 ${x.act} 했나요?`,body:`${x.s}~${x.e} ${x.act} — 눌러서 기록하세요. (이미 적었으면 넘기십시오)`,schedule:{on:{hour:Math.floor(t/60)%24,minute:t%60},allowWhileIdle:true},extra:{drchk:1}})});
+   if(list.length)await LN.schedule({notifications:list})}catch(e){}return r}}
+ /* 그리기 */
+ if(typeof renderDay==='function'){const _r=renderDay;renderDay=function(){const r=_r.apply(this,arguments);setTimeout(paint,50);return r}}
+ const iv=setInterval(()=>{if(!document.documentElement.classList.contains('gjready'))return;clearInterval(iv);paint();setInterval(()=>{if(!document.hidden)paint()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)paint()})},600);
 })();
 </script>
 </body><script id="v601-note-lifecycle">
