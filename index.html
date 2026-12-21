@@ -16406,7 +16406,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/630})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/631})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -22083,6 +22083,59 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
 })();
 </script>
 <style id="v630-tidy">.arfx{display:flex;flex-wrap:wrap;gap:4px 10px;margin:8px 2px 0}.arfx .del{font-size:.8rem}.mlearn>summary{list-style:none;cursor:pointer;color:var(--muted);font-size:.8rem;padding:4px 2px}.mlearn>summary::-webkit-details-marker{display:none}.mlearn[open]>summary{display:none}.pbcard>summary b{font-size:.82rem;font-weight:600}.pbcard{padding:8px 12px!important}.xevp .item .hd .del[data-pcard]{font-weight:700}</style>
+<script id="v631-rel-simple">
+/* v631 (ChatGPT v615 반영): 관계 기록 입력 간소화 — 목록 우선, 입력은 버튼을 눌렀을 때만 */
+(function(){
+ const _pq=pqTodayHTML;
+ pqTodayHTML=function(o,recent){
+   const L=(o.meet||[]).map((m,i)=>[m,i]).filter(([m])=>tx(m.who)||tx(m.what));
+   return `<section class="card nocol qtd v615-rel" id="pqtoday" style="--k:var(--c-meet);margin:0 0 10px">
+     <header class="v615-relhead"><div><b>🤝 오늘의 만남·연락</b><small>${L.length}건 기록</small></div><button type="button" class="btn small" id="pqopen">＋ 기록</button></header>
+     ${L.length?`<div class="v615-recent">${L.map(([m,i])=>`<div class="ql"><div><b>${esc(m.who||'이름 없음')}</b><small>${esc(m.what||m.kind||'')}</small></div><button class="del" data-pqx="${i}" aria-label="지우기">✕</button></div>`).join('')}</div>`:'<p class="v615-empty">아직 기록이 없습니다.</p>'}
+     <details class="v615-form" id="pqform">
+       <summary>기록 내용 입력</summary>
+       <div class="qin">
+         <input type="text" id="pqnm" list="pqnames" placeholder="누구와 만났나요? (선택)" autocomplete="off">
+         <datalist id="pqnames">${PEOPLE.list.map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist>
+         <textarea id="pqtx" rows="2" placeholder="무슨 일이 있었나요? 한 줄이면 충분합니다."></textarea>
+         <details class="v615-more"><summary>관계 유형 선택</summary><div class="chips">${MKIND.map(k=>`<button type="button" class="chip fbtn ${PQK===k?'on':''}" data-pqk="${esc(k)}">${esc(k)}</button>`).join('')}</div></details>
+         <button type="button" class="btn" id="pqok">저장</button>
+       </div>
+     </details>
+     ${recent.length?`<details class="v615-history"><summary>이전 기록 ${recent.length}건 보기</summary>${recent.map(x=>`<p class="qh">${md(x.d)} · <b>${esc(x.who)}</b> · ${esc(x.k)}${x.t?' · '+esc(x.t.slice(0,60)):''}</p>`).join('')}</details>`:''}
+   </section>`;
+ };
+ const _mount=pqMount;
+ pqMount=async function(R0){
+   await _mount.apply(this,arguments);
+   const R=R0||$('#plist'),C=R&&R.querySelector('#pqtoday');
+   if(!C||C.dataset.v615)return;C.dataset.v615='1';
+   const open=C.querySelector('#pqopen'),form=C.querySelector('#pqform');
+   if(open&&form)open.onclick=()=>{form.open=!form.open;if(!form.open)return;setTimeout(()=>C.querySelector('#pqnm')?.focus(),40)};
+ };
+ const st=document.createElement('style');st.id='v615-relationship-cleanup';
+ setTimeout(()=>{const x=document.createElement('style');x.textContent='.v615-rel summary::before{content:none!important;display:none!important}.v615-form>summary{display:none!important}.v615-form{border-top:0!important;margin-top:4px!important;padding-top:0!important}';document.head.appendChild(x)},0);
+ st.textContent=`
+ .v615-rel{padding:12px!important}
+ .v615-relhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ .v615-relhead b{font-size:.94rem}.v615-relhead small{display:block;color:var(--muted);font-size:.72rem;margin-top:2px}
+ .v615-relhead .btn{padding:6px 11px;font-size:.78rem;white-space:nowrap}
+ .v615-empty{font-size:.8rem;color:var(--muted);margin:10px 0 3px}
+ .v615-recent .ql{margin-top:6px;padding:7px 9px}
+ .v615-form,.v615-history{border-top:1px solid var(--line);margin-top:9px;padding-top:7px}
+ .v615-form>summary,.v615-history>summary,.v615-more>summary{list-style:none;cursor:pointer;font-size:.78rem;color:var(--muted);padding:3px 1px}
+ .v615-form>summary::-webkit-details-marker,.v615-history>summary::-webkit-details-marker,.v615-more>summary::-webkit-details-marker{display:none}
+ .v615-form>summary:after,.v615-history>summary:after,.v615-more>summary:after{content:'＋';float:right}
+ .v615-form[open]>summary:after,.v615-history[open]>summary:after,.v615-more[open]>summary:after{content:'－'}
+ .v615-form .qin{gap:7px;margin-top:8px}
+ .v615-form .qin textarea{min-height:58px}
+ .v615-more{margin:0!important}
+ .v615-more .chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+ .v615-history .qh{font-size:.75rem;margin:5px 0}
+ `;
+ document.head.appendChild(st);
+})();
+</script>
 </body><script id="v601-note-lifecycle">
 /* v601: 노트의 기록-정리-실행-보관 흐름을 가볍게 표시한다. 기존 노트 데이터 구조·저장 방식은 유지하고 선택 필드만 추가한다. */
 (function(){'use strict';
