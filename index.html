@@ -16407,7 +16407,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/634})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/635})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -22299,6 +22299,39 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
  }
  window.gjWidgets634=widgets;
  if(typeof txtwUpdate==='function'){const _t=txtwUpdate;txtwUpdate=async function(){const r=await _t.apply(this,arguments);try{await widgets()}catch(e){}return r}}
+})();
+</script>
+<script id="v635-routine-glance">
+/* v635 (ChatGPT v617 반영): 오늘의 루틴을 한눈에 확인하고 체크하는 실행 중심 화면 */
+(function(){
+ const _renderRoutine617=renderRoutine;
+ renderRoutine=function(){
+   const result=_renderRoutine617.apply(this,arguments);
+   try{
+     const B=$('#routineov').hidden?$('#rtHost'):$('#rtBody');
+     if(!B||RT||rtEdit)return result;
+     const old=[...B.childNodes];
+     const due=(SET.habits||[]).filter(h=>{try{const c=habCfg(h.id);return !c.days.length||c.days.includes(parseD(D.date).getDay())}catch(e){return true}});
+     const groups=[['아침',h=>{const c=habCfg(h.id);return c.s&&c.s<'11:00'}],['낮',h=>{const c=habCfg(h.id);return c.s>='11:00'&&c.s<'18:00'}],['저녁',h=>{const c=habCfg(h.id);return c.s>='18:00'}],['기타',h=>!habCfg(h.id).s]];
+     const done=due.filter(h=>(D.habits||{})[h.id]).length;
+     const pct=due.length?Math.round(done/due.length*100):0;
+     const habitHTML=groups.map(([name,fn])=>{const L=due.filter(fn);if(!L.length)return'';const n=L.filter(h=>(D.habits||{})[h.id]).length;return `<section class="v617-time"><header><b>${name}</b><small>${n}/${L.length}</small></header>${L.map(h=>`<label class="v617-check"><input type="checkbox" data-v617-h="${esc(h.id)}" ${(D.habits||{})[h.id]?'checked':''}><span>${esc(h.name)}</span></label>`).join('')}</section>`}).join('');
+     const routineHTML=(SET.routines||[]).map(r=>{const total=(r.items||[]).length;const rec=recsOf(D).filter(x=>x.rid===r.id||(!x.rid&&x.name===r.name)).length;return `<div class="v617-routine"><div><b>${esc(r.name)}</b><small>${total}개 항목 · ${rec?'오늘 실행 '+rec+'회':(r.alarm&&r.alarm.on?'⏰ '+esc(r.alarm.time):'원할 때 실행')}</small></div><button class="btn small" data-v617-start="${esc(r.id)}">시작</button></div>`}).join('');
+     const top=document.createElement('section');top.className='v617-overview';top.innerHTML=`<div class="v617-title"><div><b>오늘의 루틴</b><small>${md(D.date)}</small></div><button class="btn small" id="v617-manage">관리</button></div><div class="v617-summary"><div><strong>${done}/${due.length}</strong><small>습관 완료</small></div><div class="v617-progress"><div><b>${pct}%</b><small>오늘의 실천</small></div><i><span style="width:${pct}%"></span></i></div></div>${habitHTML||'<p class="v617-empty">등록된 습관이 없습니다. 관리에서 습관을 추가할 수 있습니다.</p>'}${routineHTML?`<details class="v617-routines"><summary>실행 루틴 ${SET.routines.length}개</summary>${routineHTML}</details>`:''}`;
+     const manage=document.createElement('details');manage.className='v617-manage';const sum=document.createElement('summary');sum.textContent='루틴 관리·기록 자세히 보기';manage.appendChild(sum);const legacy=document.createElement('div');legacy.className='v617-legacy';old.forEach(n=>legacy.appendChild(n));manage.appendChild(legacy);B.replaceChildren(top,manage);
+     top.querySelector('#v617-manage').onclick=()=>{manage.open=true;manage.scrollIntoView({behavior:'smooth',block:'start'})};
+     top.querySelectorAll('[data-v617-h]').forEach(c=>c.onchange=()=>{D.habits=D.habits||{};D.habits[c.dataset.v617H]=c.checked;schedule();renderRoutine()});
+     top.querySelectorAll('[data-v617-start]').forEach(b=>b.onclick=()=>{const r=SET.routines.find(x=>x.id===b.dataset.v617Start);if(r)rtStart(r)});
+   }catch(e){console.warn('v617 overview',e)}
+   return result;
+ };
+ const st=document.createElement('style');st.id='v617-routine-glance-css';st.textContent=`
+ .v617-overview{border:1px solid var(--line);border-radius:16px;padding:13px;margin:0 0 12px;background:var(--card)}
+ .v617-title{display:flex;align-items:center;justify-content:space-between;gap:8px}.v617-title b{font-size:1.08rem}.v617-title small,.v617-summary small,.v617-routine small{display:block;color:var(--muted);font-size:.72rem;margin-top:3px}
+ .v617-summary{display:flex;align-items:center;gap:18px;padding:11px 0 8px}.v617-summary>div:first-child strong{font-size:1.55rem;display:block;font-variant-numeric:tabular-nums}.v617-progress{flex:1;min-width:0}.v617-progress>div{display:flex;justify-content:space-between;align-items:center}.v617-progress i{display:block;height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:6px}.v617-progress i span{display:block;height:100%;background:var(--good,var(--pen));border-radius:8px}
+ .v617-time{border-top:1px solid var(--line);padding:8px 0 3px}.v617-time header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.v617-time header small{color:var(--muted);font-size:.72rem}.v617-check{display:flex;align-items:center;gap:9px;padding:6px 2px;font-size:.88rem}.v617-check input{width:19px;height:19px;accent-color:var(--pen);flex:none}.v617-check input:checked+span{color:var(--muted);text-decoration:line-through}
+ .v617-empty{font-size:.8rem;color:var(--muted);margin:10px 0}.v617-routines,.v617-manage{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}.v617-routines>summary,.v617-manage>summary{cursor:pointer;font-size:.82rem;font-weight:650;padding:5px 1px;list-style:none}.v617-routines>summary:after,.v617-manage>summary:after{content:'＋';float:right;color:var(--muted)}.v617-routines[open]>summary:after,.v617-manage[open]>summary:after{content:'－'}.v617-routine{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}.v617-routine>div{min-width:0}.v617-routine .btn{flex:none}.v617-legacy{padding-top:8px}
+ `;document.head.appendChild(st);
 })();
 </script>
 </body><script id="v601-note-lifecycle">
