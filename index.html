@@ -23159,6 +23159,6 @@ addEventListener('resize',()=>{all=true;later()});addEventListener('load',()=>{a
    B.forEach(b=>{if(OWN.has(b.dataset.sv))b.style.display='none'});const on=S==='plr'||OWN.has(S);if(on)B.forEach(b=>{if(b!==p)b.classList.remove('on')});p.classList.toggle('on',on)}catch(e){}}
  {const _o=openSection;openSection=function(v){try{if(!GROUPS.goal.includes('plr'))GROUPS.goal.push('plr')}catch(e){}const r=_o.apply(this,arguments);try{if(v==='plr'){PK='';render()}nav()}catch(e){}return r}}
  {const MO=window.__MO0||MutationObserver;const sn=document.getElementById('subnav');let q=0;if(sn)new MO(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;nav()})}).observe(sn,{childList:true})}
- window.gjPillars=render;try{if(curSection==='day')renderDay();nav()}catch(e){}
+ window.gjPillars=render;/* 켜는 중에는 다시 그리지 않음: 꺼지기 직전 입력(임시 저장) 복구보다 먼저 저장될 수 있음 */try{nav()}catch(e){}
 })();
 </script>
