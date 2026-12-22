@@ -16407,7 +16407,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/650})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/651})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -18062,7 +18062,7 @@ crEval=function(o,k){const L=crList(k).filter(it=>+it.w>0);if(!L.length)return n
 {const st=document.createElement('style');st.textContent=`.crq{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}.crq>summary,.crqh{display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;list-style:none}.crq>summary::-webkit-details-marker{display:none}.crq>summary small,.crqh small{font-weight:500;color:var(--muted);margin-left:auto}.crqg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.crqg>i{font-style:normal;font-size:.85rem;color:var(--muted);min-width:4.2em}.crqc{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 11px;font:inherit;font-size:.9rem;min-height:38px;display:inline-flex;gap:5px;align-items:center}.crqc.ok{background:#2e9e6b;border-color:#2e9e6b;color:#fff}.crqc.part{border-color:#2e9e6b;color:#1d7a50}.crqc.pl{border-style:dashed;border-color:var(--pen)}.crqc small{opacity:.8;font-size:.78rem}.crq .hint{margin:8px 0 0}`;document.head.appendChild(st)}
 function crqData(){const G=[];let n=0,d=0;SCORE.forEach(([k])=>{let E=null;try{E=crEval(D,k)}catch(e){}if(!E){G.push([k,[]]);return}const R=E.rows.filter(r=>!r.na||(r.it.ap&&r.it.ap.m==='wk')||r.man===-1);if(!R.length){G.push([k,[]]);return}n+=R.filter(r=>r.man!==-1&&!r.rev).length;d+=R.filter(r=>r.v>=1&&!r.rev).length;G.push([k,R])});return{G,n,d}}
 function crqChip(k,r){if(r.man===-1)return`<button type="button" class="crqc na" data-crq="${k}|${r.it.id}" title="안 하는 날 — 점수에서 뺌"><i class="crsy">없음</i> ${esc(r.it.n)}</button>`;const c=r.rev?(r.v>=1?'bad':r.v>0?'badp':'rev'):r.v>=1?'ok':r.v>0?'part':r.pb?'pl':'';const sym=r.rev?(r.v>=1?'⚠':r.v>0?'△':'⊖'):crSym(r.v);const wkI=r.it.ap&&r.it.ap.m==='wk'?crWkInfo(r.it,D):null;const tm=(wkI?`<small>주 ${wkI.cnt}/${wkI.n}</small>`:'')+(r.v<1&&r.pb&&r.pb.s?`<small>📅${r.pb.s}</small>`:'');const pwT=r.it.pw&&r.auto&&r.auto.t?`<small>${esc(r.auto.t)}</small>`:'';return`<button type="button" class="crqc ${c}" data-crq="${k}|${r.it.id}"><i class="crsy">${sym}</i> ${esc(r.it.n)}${tm}${pwT}</button>`}
-let CRQOPEN=false,CRQPICK=false;
+let CRQOPEN=(()=>{try{return localStorage.getItem('gj-crqt')!=='0'}catch(e){return true}})(),CRQPICK=false;
 function crqHTML(todo){if(todo)return crqTodoHTML();const X=crqData();const open=(()=>{try{return localStorage.getItem('gj-crqa')!=='0'}catch(e){return true}})();
   const body=X.G.map(([k,R])=>{const L=todo?R.filter(r=>{if(r.v>=1)return false;if(r.it.ap&&r.it.ap.m==='wk'){const W=crWkInfo(r.it,D);return W.cnt<W.n}return true}):R;if(!L.length&&todo)return'';return`<div class="crqg"><i>${AREA_E[k]||''} ${esc(areaName(k))}</i>${crmSub(k,L)}${todo?'':crqEdit(k)}</div>`}).join('');
   const left=X.n-X.d;
@@ -18070,9 +18070,9 @@ function crqHTML(todo){if(todo)return crqTodoHTML();const X=crqData();const open
 function crqPaint(){try{if(curSection!=='day'||!D)return;const B=document.getElementById('dayBody');if(!B)return;
   const put=(anchor,where,todo)=>{const h=crqHTML(todo);const cls=todo?'crqt':'crqa';const old=B.querySelector('.'+cls);if(!anchor||!h){if(old)old.remove();return}if(old&&old._h===h)return;const T=document.createElement('template');T.innerHTML=h;const el=T.content.firstElementChild;el._h=h;if(old)old.replaceWith(el);else anchor.insertAdjacentElement(where,el)};
   const rd=B.querySelector('#rdrag');put(rd,'afterend',false);if(!rd){const o=B.querySelector('.crqa');if(o)o.remove()}
-  const sc=mode==='run'?B.querySelector(':scope>.sched'):null;put(sc,'beforebegin',true);if(!sc){const o=B.querySelector('.crqt');if(o)o.remove()}}catch(e){console.error(e)}}
+  /* v651: 어떤 보기(여러 날·하루 정리)에서도 챙길 것은 늘 맨 위에 */const sc=B.querySelector(':scope>.sched')||[...B.children].find(x=>!x.classList.contains('crq'));put(sc,'beforebegin',true)}catch(e){console.error(e)}}
 DECO.add('세부 항목 한 번에',{root:'#dayBody',deep:true,wait:200,run:crqPaint,now:true});
-document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.crqk){if(d.dataset.crqk==='t'){CRQOPEN=d.open;return}try{localStorage.setItem('gj-crqa',d.open?'1':'0')}catch(_){}}},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.crqk){if(d.dataset.crqk==='t'){CRQOPEN=d.open;try{localStorage.setItem('gj-crqt',d.open?'1':'0')}catch(_){}return}try{localStorage.setItem('gj-crqa',d.open?'1':'0')}catch(_){}}},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-crq]');if(!b)return;e.preventDefault();e.stopPropagation();const[k,id]=b.dataset.crq.split('|');D.crit=D.crit||{};const M=D.crit[k]=D.crit[k]||{};const E=crEval(D,k),row=E&&E.rows.find(x=>x.it.id===id);
   if(row&&row.na&&M[id]===-1){if(row.auto&&row.auto.v>0)M[id]=0;else delete M[id]}else if(row&&crLv(row.v)>=3)M[id]=-1;else M[id]=crNext(row?row.v:0);
   if(!Object.keys(M).length)delete D.crit[k];if(D.scUser)delete D.scUser[k];try{applyDraft(D)}catch(_){}schedule();if(mode==='run')crqPaint();else renderDay()},true);
@@ -22480,7 +22480,7 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
  function ensureDef(){const od=SET.tierDef;/* v650: 항목이 새로 만들어져 단계 이름표가 어긋난 기둥은 다시 매김 */if(od&&!SCORE.some(([k])=>{let L=[];try{L=crList(k).filter(it=>+it.w>0&&!crRev(it))}catch(e){}return L.length&&!L.some(it=>od[`c:${k}|${it.id}`])}))return;const d=Object.assign({},od);try{SCORE.forEach(([k])=>{let E=null;try{E=crEval(D,k)}catch(e){}if(!E)return;const R=E.rows.filter(r=>!r.rev).slice().sort((a,b)=>(+b.it.w||0)-(+a.it.w||0));R.forEach((r,i)=>{d[`c:${k}|${r.it.id}`]=i===0?'base':'bonus'})})}catch(e){}SET.tierDef=d;saveSet().catch(()=>{})}
  /* 챙길 것: 오늘은 모드에 든 항목만 */
  if(typeof crqData==='function'){const _cd=crqData;window.gjCrqDataRaw=_cd;crqData=function(){const X=_cd.apply(this,arguments);try{if(!T()||!D||D.date!==today())return X;ensureDef();/* v650: 기둥 항목은 ‘최소’ 모드에서만 줄임 */if(T().modeOf(D).id!=='min')return X;let n=0,d=0;
-   const G=X.G.map(([k,R])=>{const L=R.filter(r=>T().inMode(`c:${k}|${r.it.id}`,D));n+=L.filter(r=>r.man!==-1&&!r.rev).length;d+=L.filter(r=>r.v>=1&&!r.rev).length;return[k,L]});return{G,n,d}}catch(e){return X}}}
+   const G=X.G.map(([k,R])=>{const L=R.filter(r=>T().inMode(`c:${k}|${r.it.id}`,D));n+=L.filter(r=>r.man!==-1&&!r.rev).length;d+=L.filter(r=>r.v>=1&&!r.rev).length;return[k,L]});/* v651: ‘최소’인데 필수로 정한 항목이 없으면 비우지 않고 모두 보임 */if(!G.some(g=>g[1].length))return X;return{G,n,d}}catch(e){return X}}}
  /* 남은 것 계산 */
  function remain(){const out={must:[],base:[],bonus:[]},all={must:0,base:0,bonus:0};if(!T()||!D)return{out,all};ensureDef();
   SET.habits.forEach(h=>{try{if(typeof habDueRaw!=='undefined'&&!habDueRaw(h.id,D.date))return}catch(e){}const t=T().tierOf('h:'+h.id);all[t]++;if(!D.habits[h.id])out[t].push(h.name)});
