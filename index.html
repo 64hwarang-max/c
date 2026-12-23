@@ -16407,7 +16407,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/651})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/652})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -20226,7 +20226,7 @@ function paint(){const S=on();const B=document.body;B.classList.toggle('simp',S)
   /* 나 › 기둥: 기준 추가 칸 접기, 기둥 설정 카드 숨김 */
   document.querySelectorAll('.prs[data-prs="std"] .pstdf').forEach(f=>{if(f.dataset.smf)return;f.dataset.smf=1;f.classList.add('smclose');const b=document.createElement('button');b.type='button';b.className='btn small ghost smstd';b.textContent='＋ 기준';b.onclick=()=>{f.classList.toggle('smclose');b.hidden=!f.classList.contains('smclose')};f.before(b)});
   const pb2=document.getElementById('pilbody');if(pb2)[...pb2.children].forEach(c=>{if(c.classList.contains('card')&&/^\s*⚙️ 기둥 설정/.test(c.textContent))c.classList.add('smhide')});
-  const nm=document.getElementById('nmode');if(nm){const KEEP=['nb','topic','dq'];const more=nm.classList.contains('nmore');
+  const nm=document.getElementById('nmode');if(nm){const KEEP=['dia','nb','topic','dq'];const more=nm.classList.contains('nmore');
     nm.querySelectorAll(':scope>button').forEach(b=>{const k=b.dataset.nm;if(b.classList.contains('smx'))return;const keep=KEEP.includes(k)||b.getAttribute('aria-selected')==='true'||b.classList.contains('on');b.classList.toggle('smh',!keep&&!more)});
     if(!nm.querySelector('.smx')){const f=document.createElement('button');f.type='button';f.className='smx';f.dataset.smfind='1';f.textContent='🔍 찾기';const m=document.createElement('button');m.type='button';m.className='smx';m.dataset.smmore='1';nm.append(f,m)}
     const mb=nm.querySelector('[data-smmore]');const t=more?'▴':'⋯';if(mb.textContent!==t)mb.textContent=t}
@@ -23160,5 +23160,58 @@ addEventListener('resize',()=>{all=true;later()});addEventListener('load',()=>{a
  {const _o=openSection;openSection=function(v){try{if(!GROUPS.goal.includes('plr'))GROUPS.goal.push('plr')}catch(e){}const r=_o.apply(this,arguments);try{if(v==='plr'){PK='';render()}nav()}catch(e){}return r}}
  {const MO=window.__MO0||MutationObserver;const sn=document.getElementById('subnav');let q=0;if(sn)new MO(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;nav()})}).observe(sn,{childList:true})}
  window.gjPillars=render;/* 켜는 중에는 다시 그리지 않음: 꺼지기 직전 입력(임시 저장) 복구보다 먼저 저장될 수 있음 */try{nav()}catch(e){}
+})();
+</script>
+<script id="v652-diary">
+/* v652: 📔 일기 — 하루 한 장, 빈 종이만. 좌우로 넘겨 이어 쓰기 */
+(function(){'use strict';
+ const st=document.createElement('style');st.textContent=`
+ #v652{position:fixed;inset:0;z-index:60;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}#v652[hidden]{display:none}
+ #v652 .h{flex:none;display:flex;align-items:center;padding:8px 6px;max-width:760px;width:100%;margin:0 auto;box-sizing:border-box}#v652 .h button{border:0;background:none;color:var(--ink);font:inherit;min-width:44px;height:44px;font-size:1.25rem;border-radius:50%;padding:0}
+ #v652 .d{position:relative;flex:1;text-align:center;font-weight:700;font-size:1.08rem;line-height:44px;white-space:nowrap}#v652 .d small{font-weight:400;color:var(--muted);font-size:.8rem;margin-left:5px}#v652 .d input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0}
+ #v652 .b{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+ #v652 .p{max-width:760px;min-height:100%;margin:0 auto;padding:6px 22px 40vh;box-sizing:border-box;display:flex;flex-direction:column}
+ #v652e{flex:1 0 auto;min-height:50vh;outline:none;font-size:1.08rem;line-height:1.85;overflow-wrap:anywhere;word-break:break-word;white-space:pre-wrap}#v652e p,#v652e div{margin:0;min-height:1.85em}#v652e *{max-width:100%}#v652e.e:before{content:'오늘은…';color:var(--muted);opacity:.55;position:absolute;pointer-events:none}
+ #v652 .x{margin-top:18px;padding-top:12px;border-top:1px dashed var(--line);font-size:1rem;line-height:1.7;overflow-wrap:anywhere}#v652 .x b{display:block}#v652 .m{align-self:flex-start;margin-top:14px;border:1px solid var(--line);background:none;color:var(--muted);border-radius:999px;font:inherit;font-size:.82rem;padding:6px 12px}
+ #v652 .sl{animation:v652r .18s ease-out}#v652 .sr{animation:v652l .18s ease-out}@keyframes v652r{from{transform:translateX(40px);opacity:.2}}@keyframes v652l{from{transform:translateX(-40px);opacity:.2}}@media(prefers-reduced-motion:reduce){#v652 .sl,#v652 .sr{animation:none}}
+ #v652 .li{display:flex;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;padding:12px 2px}#v652 .li b{flex:none;width:6.2em;font-size:.92rem}#v652 .li span{flex:1;min-width:0;color:var(--muted);font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#v652 .mo{margin:18px 0 2px;font-weight:700}`;document.head.appendChild(st);
+ const K='gj-dia';let O=null,date='',N=null,list=false,ro=false,nw=null;
+ const isD=n=>{if(!n||n.kind!=='note'||n.person||n.del||n.jt||n.block)return false;try{if(noteDk(n)===DIARY_K)return true}catch(e){}if(n.topic==='t-diarium'||/^note-dia-/.test(n.id))return true;try{return topicOf(n.topic).cat==='일기'}catch(e){return false}};
+ const plain=n=>String(n.body||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+ const has=n=>!!(plain(n)||(n.boxes||[]).length||(n.photos||[]).length||(n.recs||[]).length);
+ const of=d=>[...NOTES.values()].filter(n=>n.date===d&&isD(n)).sort((a,b)=>(has(b)?1:0)-(has(a)?1:0)||(plain(b).length-plain(a).length));
+ const titleOf=d=>{const t=parseD(d);return`${t.getMonth()+1}월 ${t.getDate()}일 (${WD[t.getDay()]}) 일기`};
+ const E=()=>document.getElementById('v652e');const empty=()=>{const e=E();return!e||(!e.textContent.trim()&&!e.querySelector('img,table,hr,figure,li,[data-ph]'))};
+ /* 적는 즉시 기기에 임시 저장되고(saveNote), 넘기거나 닫을 때 바로 저장 */
+ function keep(now){const e=E();if(!e||ro)return;const hasT=!empty();if(!N){if(!hasT)return;diaryEnsure();const id='note-'+uid();N={kind:'note',id,date,topic:'',dk:DIARY_K,title:titleOf(date),body:'',photos:[],tags:['일기'],created:Date.now(),updated:Date.now()};NOTES.set(id,N);nw=N}
+  /* 문단 밖에 있는 첫 줄도 빠지지 않게 문단으로 묶음 */
+  const c=e.cloneNode(true);let P=null;[...c.childNodes].forEach(x=>{const inl=x.nodeType===3||(x.nodeType===1&&/^(SPAN|B|I|U|S|EM|STRONG|A|MARK|FONT|CODE|SUB|SUP|SMALL)$/.test(x.tagName));if(x.nodeType===1&&x.tagName==='BR'){if(P){P=null;x.remove()}return}if(!inl){P=null;return}if(x.nodeType===3&&!x.data.trim()&&!P)return;if(!P){P=document.createElement('p');x.before(P)}P.appendChild(x)});
+  const h=bdSan(c);if(h===N.bdoc){if(now&&N._d652){delete N._d652;saveNote(N,true)}return}nRichSet(N,h);
+  if(now){delete N._d652;saveNote(N,true)}else{Object.defineProperty(N,'_d652',{value:1,configurable:true,enumerable:false,writable:true});saveNote(N)}}
+ function draw(dir){const B=O.querySelector('.b'),T=today();const dt=parseD(date);O.querySelector('.d span').innerHTML=list?'일기 목록':`${dt.getFullYear()!==parseD(T).getFullYear()?dt.getFullYear()+'. ':''}${dt.getMonth()+1}월 ${dt.getDate()}일 <small>${WD[dt.getDay()]}요일${date===T?' · 오늘':''}</small>`;const pk=O.querySelector('.d input');pk.value=date;pk.hidden=list;O.querySelectorAll('[data-dv]').forEach(b=>b.style.visibility=list?'hidden':'');
+  if(list){const L=[...NOTES.values()].filter(n=>isD(n)&&has(n)&&n.date).sort((a,b)=>a.date<b.date?1:-1);let m='';B.innerHTML=`<div class="p">${L.map(n=>{const k=n.date.slice(0,7),d=parseD(n.date);const h=k!==m?`<div class="mo">${d.getFullYear()}년 ${d.getMonth()+1}월</div>`:'';m=k;return h+`<button type="button" class="li" data-dg="${n.date}"><b>${d.getDate()}일 (${WD[d.getDay()]})</b><span>${esc(plain(n).slice(0,60)||'사진·글상자')}</span></button>`}).join('')||'<p class="empty">아직 쓴 일기가 없습니다.</p>'}</div>`;B.scrollTop=0;return}
+  const L=of(date);N=L[0]||null;nw=null;ro=!!(N&&!nRich(N));const doc=N?(N.bdoc||((N.body||'').trim()?mdToHtml(N.body):'')):'';
+  const bx=(N&&N.boxes||[]).slice().sort((a,b)=>(a.y||0)-(b.y||0)).map(b=>`<div class="x">${b.t?`<b>${esc(b.t)}</b>`:''}${b.h||''}</div>`).join('')+L.slice(1).filter(has).map(n=>`<div class="x"><b>${esc(n.title||'')}</b>${esc(plain(n))}</div>`).join('');
+  const ph=N&&((N.photos||[]).length||(N.recs||[]).length);
+  B.innerHTML=`<div class="p ${dir>0?'sl':dir<0?'sr':''}"><div id="v652e" contenteditable="${ro?'false':'true'}" role="textbox" aria-multiline="true" aria-label="${esc(titleOf(date))}" data-nostamp="1" spellcheck="false">${doc||'<p><br></p>'}</div>${bx}${N&&(ph||bx||ro)?`<button type="button" class="m" data-dm="1">${ph?`📷 사진·녹음 ${(N.photos||[]).length+(N.recs||[]).length} · `:''}노트에서 열기 ›</button>`:''}</div>`;
+  B.scrollTop=0;const e=E();e.classList.toggle('e',empty()&&date===T);e.oninput=()=>{e.classList.toggle('e',empty()&&date===today());keep()};e.onpaste=ev=>{const t=(ev.clipboardData||{}).getData&&ev.clipboardData.getData('text/plain');if(t){ev.preventDefault();document.execCommand('insertText',false,t)}}}
+ function caret(){const e=E();if(!e||ro)return;try{e.focus();const r=document.createRange();r.selectNodeContents(e);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}catch(x){}}
+ function turn(n){if(list)return;const f=document.activeElement===E();keep(true);date=addD(date,n);draw(n);if(f)caret()}
+ function close(){if(!O||O.hidden)return false;if(list){list=false;draw();return true}keep(true);O.hidden=true;document.body.style.overflow='';try{if(curSection==='note')renderNotes()}catch(e){}return true}
+ function open(d,foc){if(!O){O=document.createElement('div');O.id='v652';O.hidden=true;O.setAttribute('role','dialog');O.setAttribute('aria-label','일기');O.innerHTML='<div class="h"><button type="button" data-dx="1" aria-label="닫기" style="font-size:1.05rem">✕</button><button type="button" data-dv="-1" aria-label="전날">‹</button><div class="d"><span></span><input type="date" aria-label="날짜 고르기"></div><button type="button" data-dv="1" aria-label="다음 날">›</button><button type="button" data-dl="1" aria-label="일기 목록" style="font-size:1.05rem">☰</button></div><div class="b"></div>';document.body.appendChild(O);
+   try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}
+   /* 넘겨도 자판이 닫히지 않게 */O.querySelector('.h').addEventListener('mousedown',e=>{if(e.target.closest('[data-dv]'))e.preventDefault()});
+   O.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(!list&&(e.target.classList.contains('p')||e.target.classList.contains('b')))caret();return}const s=b.dataset;if(s.dx)close();else if(s.dv)turn(+s.dv);else if(s.dl){keep(true);list=!list;draw()}else if(s.dg){list=false;date=s.dg;draw()}else if(s.dm&&N){const id=N.id;keep(true);list=false;close();try{NLH=[];nReturn=null}catch(x){}if(curSection!=='note')openSection('note');ntOpenPage(id)}});
+   const pk=O.querySelector('.d input');pk.onclick=()=>{try{pk.showPicker()}catch(e){}};pk.onchange=()=>{if(!pk.value||pk.value===date)return;keep(true);const n=pk.value>date?1:-1;date=pk.value;draw(n)};
+   let g=null;const B=O.querySelector('.b');B.addEventListener('touchstart',e=>{const t=e.touches[0];g=e.touches.length===1?{x:t.clientX,y:t.clientY,t:Date.now()}:null},{passive:true});B.addEventListener('touchend',e=>{if(!g||list)return;const t=e.changedTouches[0],dx=t.clientX-g.x,dy=t.clientY-g.y,q=Date.now()-g.t;g=null;let sel='';try{sel=String(getSelection())}catch(x){}if(!sel&&q<700&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*2)turn(dx<0?1:-1)},{passive:true});
+   const fl=()=>{if(document.hidden&&!O.hidden&&!list)keep(true)};document.addEventListener('visibilitychange',fl);addEventListener('pagehide',()=>{if(!O.hidden&&!list)keep(true)})}
+  try{const c=nEdit&&BD.inl&&document.getElementById('bded');if(c)bdSave(true)}catch(e){}
+  list=false;date=d||today();O.hidden=false;document.body.style.overflow='hidden';draw();if(foc&&date===today())setTimeout(caret,120)}
+ window.gjDiary=open;
+ diaryToday=function(d){open(d||today(),true)};
+ if(typeof navBack==='function'){const _b=navBack;navBack=function(){if(O&&!O.hidden){close();return true}return _b.apply(this,arguments)}}
+ /* 기록 › 맨 앞 탭. 마지막에 일기를 썼으면 기록을 누를 때 바로 일기장이 열림 */
+ const M=document.getElementById('nmode');if(M&&!M.querySelector('[data-v652]')){const b=document.createElement('button');b.type='button';b.dataset.nm='dia';b.dataset.v652='1';b.textContent='📔 일기';M.prepend(b);b.onclick=e=>{e.stopPropagation();try{localStorage.setItem(K,'1')}catch(x){}open(today(),true)};M.addEventListener('click',e=>{const x=e.target.closest('button');if(x&&!x.dataset.v652)try{localStorage.removeItem(K)}catch(_){}})}
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('nav.main button[data-g="note"]');if(!b)return;let on=false;try{on=localStorage.getItem(K)==='1'}catch(x){}if(on)setTimeout(()=>{if(curSection==='note'&&!nEdit)open(today(),false)},60)});
 })();
 </script>
