@@ -4477,7 +4477,7 @@ async function finEntry(F){const FD=window.FTD||today();if(cur!==FD)await openDa
     ${D.fin.length?`<ul class="list finl">${D.fin.map((f,i)=>`<li><span class="ftag ${f.type==='수입'?'in':f.type==='나눔'?'give':''}">${esc(f.type)}</span><span class="fi">${esc(f.item||'')}${f.rid?' <span class="autotag">반복</span>':''}<small>${f.acc?esc(accLabel(f)):'미분류'}${f.memo?' · '+esc(f.memo):''}</small></span><b>${won(+f.amt||0)}</b><button class="del" data-bfd="${i}" aria-label="지우기">✕</button></li>`).join('')}</ul>`:'<p class="empty">오늘 적은 내역이 없습니다.</p>'}
     <div class="tri" style="margin-top:8px"><div><small>지출</small><b>${won(t.지출)}</b></div><div><small>수입</small><b class="dn">${won(t.수입)}</b></div><div><small>나눔</small><b>${won(t.나눔)}</b></div></div>
     ${wbud?`<p class="hint" style="margin:8px 0 0">이번 주(${md(wa)}~${md(wb)}) 예산 ${won(wbud)} 중 ${won(wsp)} 사용 · ${wbud-wsp>=0?`<b class="dn">${won(wbud-wsp)} 남음</b>`:`<b class="up">${won(wsp-wbud)} 초과</b>`}</p>`:''}
-    <button class="del" id="bfday" style="margin-top:8px">닫는 시간 › 재정에서 항목·필요도 자세히 고치기 ›</button></div>`;
+    <button class="del" id="bfday" style="margin-top:8px">자세히 고치기 ›</button></div>`;
   bindRecToday(F,()=>renderBudget());bindMic(F);{const mv=d=>{window.FTD=d===today()?null:d;renderBudget()};$('#fdp').onclick=()=>mv(addD(FD,-1));$('#fdn').onclick=()=>{const n=addD(FD,1);if(n<=today())mv(n)};const t=$('#fdt');if(t)t.onclick=()=>mv(today())}const add=()=>{const v=$('#bqfin').value;if(quickAdd(v)){schedule();renderBudget();setTimeout(()=>$('#bqfin')?.focus(),60)}};$('#bqadd').onclick=add;$('#bqfin').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();add()}};
   F.querySelectorAll('[data-bfd]').forEach(b=>b.onclick=async ()=>{if(!await uiConfirm('이 내역을 지울까요?'))return;D.fin.splice(+b.dataset.bfd,1);schedule();renderBudget()});
   {const sb=$('#bsms');if(sb)sb.onclick=()=>openSmsSheet(()=>renderBudget())}{const bf=$('#bfday');if(bf)bf.onclick=()=>{mode='pm';sec='fin';go('day');renderDay()}}}
@@ -8070,7 +8070,7 @@ const SEC_ORDER=['day','plan','pgoal','goal','short','task','work','gap','routin
 function openSection(v){try{embBack()}catch(e){}if(v!=='export'&&LVH().includes(v==='review'||v==='lines'?v:v))v='day';if(v==='review'){rpMode='an';v='report'}else if(v==='lines'){rpMode='ln';v='report'}else if(v==='me'){VSEL='me';gEdit=null;v='vision'}if(!navBacking&&curSection&&curSection!==v){NAVH.push(curSection);if(NAVH.length>30)NAVH.shift()}const g=groupOf(v);if(g==='pillar'&&v!=='pillar'&&typeof PTOOLS!=='undefined'){const pk=Object.keys(PTOOLS).find(k=>PTOOLS[k].some(t=>t[0]===v));if(pk&&SCORE.some(x=>x[0]===pk))pilSel=pk}curSection=v;setGroupColor(g);if(GROUPS[g].length>1&&v!=='export')lastSub[g]=v;
   document.querySelectorAll('nav.main button').forEach(x=>x.setAttribute('aria-selected',x.dataset.g===g));
   const sn=$('#subnav');if(v!=='day'){sn.hidden=false;const SO=SEC_ORDER.filter(x=>(!isHid(x)&&x!=='years')||x===v),ix=SO.indexOf(v),pv=SO[(ix-1+SO.length)%SO.length],nx=SO[(ix+1)%SO.length];const lb=x=>(SUBL[x]||{day:'☀️ 오늘'}[x]||x).replace(/^\S+\s/,'');const k2=Object.keys(SUB2).find(k=>SUB2[k].includes(v));if(k2)last2[k2]=v;const vis=x=>!isHid(x)||x===v;const s2=k=>SUB2[k].filter(vis);const at=k=>s2(k).length>1?'@'+k:s2(k)[0];
-    let PL=g==='set'?['export','rfx','stuff']:g==='pillar'?pilTools().filter(t=>GROUPS.pillar.includes(t)&&t!=='export'):g==='plan'?['plan',at('td'),at('rp'),'gap']:g==='goal'?['mine','vision','psp','people','budget','care','pwk','pgr','phm','pmn','cycle','wins']:GROUPS[g];if(SET.navMap&&g!=='set'&&g!=='day'){const MM=navMap();if(MM[g])PL=MM[g].map(x=>x[0]==='@'?at(x.slice(1)):x)}PL=PL.filter(x=>x&&(x[0]==='@'||vis(x)));PL=ordBy(PL,(SET.subOrd||{})[g]);if(g==='pillar'&&v!=='export'&&v!=='pillar'&&!PL.includes(v)&&!PL.some(x=>x[0]==='@'&&(SUB2[x.slice(1)]||[]).includes(v)))PL.push(v);sn.innerHTML=`<button class="snarr" data-sv="${pv}" aria-label="이전: ${lb(pv)}">‹<small>${lb(pv)}</small></button><div class="snp">${PL.map(s=>s[0]==='@'?`<button data-sk="${s}" data-sv="${s2(s.slice(1)).includes(last2[s.slice(1)])?last2[s.slice(1)]:s2(s.slice(1))[0]}" class="${SUB2[s.slice(1)].includes(v)?'on':''}">${SUB2L[s.slice(1)]}</button>`:`<button data-sk="${s}" data-sv="${s}" class="${s===v?'on':''}">${SUBL[s]}</button>`).join('')}</div><button class="snarr r" data-sv="${nx}" aria-label="다음: ${lb(nx)}"><small>${lb(nx)}</small>›</button>`;setTimeout(()=>sn.querySelector('.snp .on')?.scrollIntoView({block:'nearest',inline:'center'}),30);if(k2&&s2(k2).length>1){sn.insertAdjacentHTML('beforeend',`<div class="snp2">${ordBy(s2(k2),(SET.subOrd||{})['@'+k2]).map(x=>`<button data-sk="${x}" data-sv="${x}" class="${x===v?'on':''}">${SUBL[x]}</button>`).join('')}</div>`)}sn.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>openSection(b.dataset.sv));sortable(sn.querySelector('.snp'),'button',ks=>subOrdSave(g,ks),'x');if(k2)sortable(sn.querySelector('.snp2'),'button',ks=>subOrdSave('@'+k2,ks),'x')}else sn.hidden=true;
+    let PL=g==='set'?['export','rfx','stuff']:g==='pillar'?pilTools().filter(t=>GROUPS.pillar.includes(t)&&t!=='export'):g==='plan'?['plan',at('td'),at('rp'),'gap']:g==='goal'?['mine','vision','wins']:GROUPS[g];if(SET.navMap&&g!=='set'&&g!=='day'){const MM=navMap();if(MM[g])PL=MM[g].map(x=>x[0]==='@'?at(x.slice(1)):x)}PL=PL.filter(x=>x&&(x[0]==='@'||vis(x)));PL=ordBy(PL,(SET.subOrd||{})[g]);if(g==='pillar'&&v!=='export'&&v!=='pillar'&&!PL.includes(v)&&!PL.some(x=>x[0]==='@'&&(SUB2[x.slice(1)]||[]).includes(v)))PL.push(v);sn.innerHTML=`<button class="snarr" data-sv="${pv}" aria-label="이전: ${lb(pv)}">‹<small>${lb(pv)}</small></button><div class="snp">${PL.map(s=>s[0]==='@'?`<button data-sk="${s}" data-sv="${s2(s.slice(1)).includes(last2[s.slice(1)])?last2[s.slice(1)]:s2(s.slice(1))[0]}" class="${SUB2[s.slice(1)].includes(v)?'on':''}">${SUB2L[s.slice(1)]}</button>`:`<button data-sk="${s}" data-sv="${s}" class="${s===v?'on':''}">${SUBL[s]}</button>`).join('')}</div><button class="snarr r" data-sv="${nx}" aria-label="다음: ${lb(nx)}"><small>${lb(nx)}</small>›</button>`;setTimeout(()=>sn.querySelector('.snp .on')?.scrollIntoView({block:'nearest',inline:'center'}),30);if(k2&&s2(k2).length>1){sn.insertAdjacentHTML('beforeend',`<div class="snp2">${ordBy(s2(k2),(SET.subOrd||{})['@'+k2]).map(x=>`<button data-sk="${x}" data-sv="${x}" class="${x===v?'on':''}">${SUBL[x]}</button>`).join('')}</div>`)}sn.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>openSection(b.dataset.sv));sortable(sn.querySelector('.snp'),'button',ks=>subOrdSave(g,ks),'x');if(k2)sortable(sn.querySelector('.snp2'),'button',ks=>subOrdSave('@'+k2,ks),'x')}else sn.hidden=true;
   SECS_ALL.forEach(s=>{const e=$('#v-'+s);if(e)e.hidden=s!==v});if(v==='goal'&&(gSub==='me'||gSub==='sladder'||gSub==='vision'))gSub=gvFirst();if(v==='vision'){const e=$('#v-goal');if(e)e.hidden=false;gSub='vision'}if(v==='years')renderYears();if(v==='wins')renderWins();if(v==='short'){const e=$('#v-goal');if(e)e.hidden=false;if(gSub!=='sladder'){gEdit=null;gOpen=null}gSub='sladder'}if(v==='cycle')renderCycle();if(v==='pillar')renderPillarHub();window.scrollTo(0,0);
   if(v==='stuff')renderStuff();if(v==='review')renderReview();if(v==='habit'){hEnd=today();renderGrow()}if(v==='score')renderScore();if(v==='day')renderDay();if(v==='goal'||v==='short'||v==='vision')renderGoals();if(v==='task')renderTasks();if(v==='plan')renderPlan();if(v==='gap')renderGap();if(v==='report')renderReport();if(v==='routine')renderRoutine();if(v==='care')renderCare();if(v==='lines')renderLines();/*BIBLE{*/if(v==='bible')renderBible();/*}BIBLE*/if(v==='export'){renderFeatCard();renderBkCard();renderLock();renderTrash()}if(v==='work')renderWork();
   if(v==='budget'){bEdit=false;if(fView!=='ledger'||!window.LGKEEP)fView='today';window.LGKEEP=false;renderBudget()}if(v==='note'){if(!keepEdit){nEdit=null;nReturn=null}renderNotes()}if(v==='people'){if(!keepEdit)pOpen=null;syncPeople().then(()=>renderPeople()).catch(()=>{});renderPeople()}try{zmBarSync()}catch(e){}if(typeof navBtnSync==='function')setTimeout(navBtnSync,30)}
@@ -15711,7 +15711,7 @@ async function pqMount(R0){if(pOpen&&!R0)return;const R=R0||$('#plist');if(!R)re
       box.innerHTML=`<summary><b>💸 지난 7일 내역</b> <span class="hint">${rows.length}건 · 지출 ${won(sp)}</span></summary>${rows.map(x=>`<p class="qh">${md(x.d)} · ${esc(x.f.type)} · <b>${esc(x.f.item||x.f.cat||'')}</b> · ${won(+x.f.amt||0)}</p>`).join('')}`;(rc||inp).after(box)}}}catch(e){console.warn('fin7',e)}return r}}
 
 /* ===== v366: 재정 메뉴 묶기 (오늘 · 내역↔대비 · 편성↔트리↔반복 · 재산) · 유산소 고르면 지난 기록 자동 입력 ===== */
-const FVG=[['today','📊 현황',[['today','📊 현황']]],['tree','✏️ 예산',[['tree','✏️ 예산']]],['ledger','💸 내역·대비',[['ledger','💸 내역'],['budget','📊 대비']]],['assets','🏦 자산',[['assets','🏦 자산']]]];
+const FVG=[['today','📊 현황',[['today','📊 현황']]],['tree','✏️ 예산',[['tree','✏️ 예산']]],['ledger','💸 내역',[['ledger','💸 내역'],['budget','📊 대비']]],['assets','🏦 자산',[['assets','🏦 자산']]]];
 const FVL=(()=>{try{return JSON.parse(localStorage.getItem('gj-fvl')||'{}')}catch(e){return{}}})();
 function fvGroup(v){if(v==='rec'||v==='edit')v='tree';return(FVG.find(g=>g[2].some(x=>x[0]===v))||FVG[0])[0]}
 function fvSet(v){fView=v;bEdit=v==='edit';FVL[fvGroup(v)]=v;try{localStorage.setItem('gj-fvl',JSON.stringify(FVL))}catch(e){}renderBudget()}
@@ -16420,7 +16420,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/659})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/660})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -17506,7 +17506,7 @@ function finEditSheet(d,i,after){const o=(D&&D.date===d)?D:[...(cacheAll?cacheAl
     S.querySelector('#fesv').onclick=async()=>{rd();await wcEdit(d,x=>{if(x.fin&&x.fin[i])Object.assign(x.fin[i],st)});S.hidden=true;S.innerHTML='';toast('저장했습니다.');after&&after()};
     S.querySelector('#fedl').onclick=async()=>{if(!await uiConfirm('이 내역을 지울까요?'))return;await wcEdit(d,x=>{if(x.fin)x.fin.splice(i,1)});S.hidden=true;S.innerHTML='';after&&after()}};
   draw()}
-{const _fe=finEntry;finEntry=async function(F){const r=await _fe.apply(this,arguments);try{const FD=window.FTD||today();F&&F.querySelectorAll('.finl li').forEach((li,i)=>{li.style.cursor='pointer';const fi=li.querySelector('.fi small');if(fi&&!fi.dataset.ed){fi.dataset.ed=1;fi.insertAdjacentHTML('beforeend',' · ✏️ 눌러서 고치기')}li.onclick=e=>{if(e.target.closest('[data-bfd]'))return;finEditSheet(FD,i,()=>renderBudget())}})}catch(e){}return r}}
+{const _fe=finEntry;finEntry=async function(F){const r=await _fe.apply(this,arguments);try{const FD=window.FTD||today();F&&F.querySelectorAll('.finl li').forEach((li,i)=>{li.style.cursor='pointer';const fi=li.querySelector('.fi small');if(fi&&!fi.dataset.ed){fi.dataset.ed=1;fi.insertAdjacentHTML('beforeend','')}li.onclick=e=>{if(e.target.closest('[data-bfd]'))return;finEditSheet(FD,i,()=>renderBudget())}})}catch(e){}return r}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.lgr[data-lgi]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();finEditSheet(b.dataset.lgd,+b.dataset.lgi,()=>renderLedger())},true);
 
 /* ===== v434: 음악 끊김 방지 · 성경 장 선택창(목차검색) ===== */
@@ -22918,7 +22918,7 @@ addEventListener('resize',()=>{all=true;later()});addEventListener('load',()=>{a
  /* 전체 메뉴 */
  const oldHub=openSiteMap;
  const TOP=[['task','📋','할 일'],['@rep','🔁','습관·루틴'],['people','🤝','관계'],['budget','💰','재정'],['care','🩺','건강'],['goal','🎯','목표'],['rv2','🔭','돌아보기'],['export','⚙️','설정·백업']];
- const GR=[['🗓️ 계획·할 일',['plan','task','short','work','gap','habit','routine','cycle']],['🎯 목표·성장',['mine','vision','plr','goal','pillar','pmd','wins']],['📊 돌아보기',['report','rv2','review','score','rfx']],['📚 기록·말씀',['note','lines','book','rec','bible']],['🏛️ 삶의 기둥',['psp','people','budget','care','pwk','pgr','phm','pmn']],['⚙️ 그 밖',['stuff','export']]];
+ const GR=[['🗓️ 계획·할 일',['plan','task','short','work','gap','habit','routine','cycle']],['🎯 목표·성장',['mine','vision','goal','pillar','pmd','wins']],['📊 돌아보기',['report','rv2','review','score','rfx']],['📚 기록·말씀',['note','plr','lines','book','rec','bible']],['🏛️ 삶의 기둥',['psp','people','budget','care','pwk','pgr','phm','pmn']],['⚙️ 그 밖',['stuff','export']]];
  const NAME={rv2:'🔭 주·달·해 돌아보기',report:'📊 숫자로 보기',habit:'✅ 습관표',routine:'⏰ 루틴',cycle:'🔁 주기 할 일'};
  const DUP=new Set(['me','years']);
  function hub(edit){if(edit)return oldHub(true);const S=document.querySelector('#sheet');if(!S)return oldHub();S.hidden=false;
@@ -23150,7 +23150,7 @@ addEventListener('resize',()=>{all=true;later()});addEventListener('load',()=>{a
 
  /* ⑤ 삶의 기둥 */
  const P8=[['spirit','psp'],['rel','people'],['home','phm'],['body','care'],['mind','pmn'],['work','pwk'],['grow','pgr'],['fin','budget']];const OWN=new Set(P8.map(x=>x[1]).concat(['cycle','stuff']));
- try{GROUPS.goal.push('plr')}catch(e){}try{SECS_ALL.push('plr');SUBL.plr='🏛️ 삶의 기둥'}catch(e){}
+ try{GROUPS.note.push('plr')}catch(e){}try{SECS_ALL.push('plr');SUBL.plr='🏛️ 삶의 기둥'}catch(e){}
  {const w=document.getElementById('v-wins');if(w&&!document.getElementById('v-plr')){const s=document.createElement('section');s.id='v-plr';s.hidden=true;s.innerHTML='<div class="card nocol" id="plrbody"></div>';w.parentNode.insertBefore(s,w)}}
  let MODE='go',PK='';try{MODE=localStorage.getItem('gj-plr')||'go'}catch(e){}
  const nm=k=>{try{return areaName(k)}catch(e){return k}},hid=id=>{try{return isHid(id)}catch(e){return false}};
@@ -23170,7 +23170,7 @@ addEventListener('resize',()=>{all=true;later()});addEventListener('load',()=>{a
  function nav(){try{const sn=document.getElementById('subnav');const w=sn&&sn.querySelector('.snp');if(!w)return;const B=[...w.querySelectorAll('button[data-sv]')];if(!B.some(b=>b.dataset.sv==='mine')||!B.some(b=>['psp','people','budget','care'].includes(b.dataset.sv)))return;
    const S=curSection;let p=w.querySelector('[data-sv="plr"]');if(!p){p=document.createElement('button');p.type='button';p.dataset.sk='plr';p.dataset.sv='plr';p.textContent='🏛️ 삶의 기둥';p.onclick=()=>openSection('plr');const v=w.querySelector('[data-sv="vision"]')||w.querySelector('[data-sv="mine"]');v.after(p)}
    B.forEach(b=>{if(OWN.has(b.dataset.sv))b.style.display='none'});const on=S==='plr'||OWN.has(S);if(on)B.forEach(b=>{if(b!==p)b.classList.remove('on')});p.classList.toggle('on',on)}catch(e){}}
- {const _o=openSection;openSection=function(v){try{if(!GROUPS.goal.includes('plr'))GROUPS.goal.push('plr')}catch(e){}const r=_o.apply(this,arguments);try{if(v==='plr'){PK='';render()}nav()}catch(e){}return r}}
+ {const _o=openSection;openSection=function(v){try{if(!GROUPS.note.includes('plr'))GROUPS.note.push('plr')}catch(e){}const r=_o.apply(this,arguments);try{if(v==='plr'){PK='';render()}nav()}catch(e){}return r}}
  {const MO=window.__MO0||MutationObserver;const sn=document.getElementById('subnav');let q=0;if(sn)new MO(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;nav()})}).observe(sn,{childList:true})}
  window.gjPillars=render;/* 켜는 중에는 다시 그리지 않음: 꺼지기 직전 입력(임시 저장) 복구보다 먼저 저장될 수 있음 */try{nav()}catch(e){}
 })();
@@ -23661,5 +23661,38 @@ addEventListener('resize',()=>{all=true;later()});addEventListener('load',()=>{a
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-v659p]')){try{BKB().askUsage()}catch(x){}}},true);
  /* 돌아보기: 저장된 날만 하루 평균 */
  window.gjAppSec=(a,b,m)=>{const L=[];for(let d=a;d<=b&&d<=today();d=addD(d,1)){const o=D&&D.date===d?D:m.get(d);if(o&&o.appU&&o.appU.t)L.push(o.appU)}if(!L.length)return'';const S={};L.forEach(x=>(x.L||[]).forEach(([n,v])=>S[n]=(S[n]||0)+v));const T=Object.entries(S).sort((x,y)=>y[1]-x[1]).slice(0,5),mx=T.length?T[0][1]:1;return`<section><h3>📱 앱 사용 하루 ${hmm(Math.round(L.reduce((q,x)=>q+x.t,0)/L.length))} <small style="font-weight:400;color:var(--muted)">${L.length}일 평균</small></h3>${T.map(([n,v])=>`<div class="r"><span>${esc(n)}</span><span class="t"><i style="width:${Math.round(v/mx*100)}%;--c:#7986cb"></i></span><b>${hmm(Math.round(v/L.length))}</b></div>`).join('')}</section>`};
+})();
+</script>
+<script id="v660-rec">
+/* v660: 재정·삶의 기둥을 기록으로 · 회색 설명은 한 줄로 접음(누르면 펴짐) */
+(function(){'use strict';
+ const st=document.createElement('style');st.textContent=`.secintro{display:none!important}
+ .v660c{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%;cursor:pointer}.v660c br{display:none}
+ .v660s{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%}
+ .v604-flowhead small{display:none}`;document.head.appendChild(st);
+ /* ---------- 기록: 노트 · 삶의 기둥 · 재정 · 성경·기도 ---------- */
+ const MV=['plr','budget','psp','people','care','pwk','pgr','phm','pmn','cycle'],OWN=new Set(['psp','people','care','pwk','pgr','phm','pmn','cycle','stuff']);
+ {const _d=navMapDef;navMapDef=function(){const d=_d.apply(this,arguments);try{d.goal=(d.goal||[]).filter(k=>!MV.includes(k));d.note=[...(d.note||[]).filter(k=>!MV.includes(k)),...MV.filter(k=>k!=='plr')]}catch(e){}return d}}
+ function mig(){try{if(SET.navMap&&!SET.nv660){const M=SET.navMap;Object.keys(M).forEach(g=>{if(Array.isArray(M[g]))M[g]=M[g].filter(k=>!MV.includes(k))});M.note=[...(Array.isArray(M.note)?M.note:['note']),...MV.filter(k=>k!=='plr')];SET.nv660=1;saveSet().catch(()=>{})}}catch(e){}}
+ function fix(){try{Object.keys(GROUPS).forEach(g=>{if(g!=='note'&&Array.isArray(GROUPS[g])&&GROUPS[g].some(k=>MV.includes(k)))GROUPS[g]=GROUPS[g].filter(k=>!MV.includes(k))});MV.forEach(k=>{if(!GROUPS.note.includes(k))GROUPS.note.push(k)});if(MV.includes(lastSub.goal))lastSub.goal='mine'}catch(e){}}
+ {const _a=applyNavMap;applyNavMap=function(){const r=_a.apply(this,arguments);if(SET.navMap&&!SET.nv660){mig();_a.apply(this,arguments)}fix();return r}}
+ const money=()=>{try{fView='ledger';window.LGKEEP=true}catch(e){}openSection('budget')};
+ function tabs(){try{const w=document.querySelector('#subnav .snp');if(!w)return;const g=groupOf(curSection);if(g!=='note')return;const S=curSection,has=k=>w.querySelector(`[data-sv="${k}"]`);
+   if(!has('plr')){const p=document.createElement('button');p.type='button';p.dataset.sk='plr';p.dataset.sv='plr';p.textContent='🏛️ 삶의 기둥';p.onclick=()=>openSection('plr');const n=has('note');n?n.after(p):w.prepend(p)}
+   const b=has('budget');if(b&&!b.dataset.v660){b.dataset.v660='1';b.onclick=money}if(b&&has('plr').nextElementSibling!==b)has('plr').after(b);
+   w.querySelectorAll('button[data-sv]').forEach(x=>{const k=x.dataset.sv;if(OWN.has(k)&&x.style.display!=='none')x.style.display='none';const on=k===S||(k==='plr'&&OWN.has(S));if(x.classList.contains('on')!==on)x.classList.toggle('on',on)});const o=w.querySelector('.on');if(o)setTimeout(()=>o.scrollIntoView({block:'nearest',inline:'center'}),40)}catch(e){}}
+ {const _o=openSection;openSection=function(v){fix();const r=_o.apply(this,arguments);fix();tabs();return r}}window.openSection=openSection;
+ {const MO=window.__MO0||MutationObserver,sn=document.getElementById('subnav');let q=0;if(sn)new MO(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;tabs()})}).observe(sn,{childList:true})}
+ fix();
+
+ /* ---------- 회색 설명 한 줄로 ---------- */
+ const KEEP=/⚠|주의|삭제|지워|지웁|되돌릴|잃어|실패|못했|오류|비밀|사라집/;const SEL='.hint,.dhint,.ordnote,.qh2,.empty,#v-pmd p,small';
+ const skip='#v-bible,#bbbody,#npage,.nbox,#v652,.v653-n,textarea,[contenteditable],.sblk,.tl,nav,.crqt,.afs';
+ function lines(e){const c=getComputedStyle(e);if(c.display==='inline')return e.getClientRects().length;const f=parseFloat(c.fontSize),lh=parseFloat(c.lineHeight)||f*1.45;return Math.round((e.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom))/lh)}
+ function scan(){const L=[];document.querySelectorAll(SEL).forEach(e=>{const t=e.textContent;if(e._v660===t||!e.offsetParent)return;if(e.closest(skip)){e._v660=t;return}L.push([e,t])});if(!L.length)return;
+  const W=innerWidth,A=[];L.forEach(([e,t])=>{const s=e.tagName==='SMALL'&&!e.classList.contains('hint');e._v660=t;if(e.classList.contains('v660c')||e.classList.contains('v660s'))return;const x=t.trim();if(x.length<12||KEEP.test(x)||e.querySelector('button,a,input,select,textarea,img,svg,ul,ol,table,div'))return;if(lines(e)<2)return;const par=e.parentElement;if(s&&(!par||par.clientWidth<W*.42))return;A.push([e,s||!!e.closest('button,label,summary,a')])});
+  A.forEach(([e,s])=>{e.classList.add(s?'v660s':'v660c')})}
+ let q=0;const soon=()=>{if(q)return;q=setTimeout(()=>{q=0;try{scan()}catch(e){}},140)};new(window.__MO0||MutationObserver)(soon).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','open']});addEventListener('resize',soon);
+ document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.v660c');if(h){h.classList.remove('v660c')}});soon();
 })();
 </script>
