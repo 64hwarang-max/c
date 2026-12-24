@@ -2556,6 +2556,19 @@ jobs:
                       i.putExtra(Intent.EXTRA_SUBJECT, name);
                       i.setClipData(ClipData.newRawUri(name, u));
                       i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                      String pkg = call.getString("pkg", "");
+                      if (pkg != null && !pkg.isEmpty()) {
+                          try {
+                              Intent d = new Intent(i);
+                              d.setPackage(pkg);
+                              d.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                              getContext().startActivity(d);
+                              call.resolve();
+                              return;
+                          } catch (Exception e) {
+                              // 그 앱이 없으면 고르는 창으로
+                          }
+                      }
                       Intent ch = Intent.createChooser(i, title);
                       ch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
                       getContext().startActivity(ch);

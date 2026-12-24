@@ -4921,7 +4921,7 @@ async function sendZip(name,text,title){const FS=NP('Filesystem'),SH=NP('Share')
   if(!FS){const f=new File([z],zn,{type:'application/zip'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:zn});return'📤 보냈습니다.'}catch(e){if(e&&e.name==='AbortError')return'보내기를 취소했습니다.'}}return null}
   const p='share/'+zn;try{await FS.mkdir({path:'share',directory:'CACHE',recursive:true})}catch(e){}await FS.writeFile({path:p,data:u8b64(z),directory:'CACHE'});
   const note=` (${(text.length/1048576).toFixed(1)}MB → ${(z.length/1048576).toFixed(1)}MB, 카카오톡이 받도록 .zip으로 묶었습니다)`;
-  const fb=FOB();if(fb){try{await fb.shareFile({name:zn,mime:'application/zip',title});return'📤 보낼 앱(카카오톡 → 나와의 채팅, 드라이브, 메일 등)을 고르십시오.'+note}catch(e){}}
+  const fb=FOB();if(fb){try{await fb.shareFile({name:zn,mime:'application/zip',title,pkg:window.__sharePkg||''});return'📤 보낼 앱(카카오톡 → 나와의 채팅, 드라이브, 메일 등)을 고르십시오.'+note}catch(e){}}
   if(SH){const u=await FS.getUri({path:p,directory:'CACHE'});try{await SH.share({title:zn,files:[u.uri],dialogTitle:title});return'📤 보낼 앱을 고르십시오.'+note}catch(e){if(/cancel/i.test(String(e&&e.message||e)))return'보내기를 취소했습니다.'}}
   return null}
 /* 파일 보내기: 카카오톡 등 (FileProvider 직접 공유 → Capacitor Share files → url) */
@@ -4929,7 +4929,7 @@ async function sendFile(name,text,title){const FS=NP('Filesystem'),SH=NP('Share'
   if(isBkName(name)){try{const r=await sendZip(name,text,title);if(r)return r}catch(e){console.warn('zip 보내기 실패 → 글자 파일로',e)}}
   if(!FS){try{const f=new File([text],name,{type:'text/plain'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return'📤 보냈습니다.'}}catch(e){if(e&&e.name==='AbortError')return'보내기를 취소했습니다.'}return null}
   const p='share/'+name;try{try{await FS.mkdir({path:'share',directory:'CACHE',recursive:true})}catch(e){}await FS.writeFile({path:p,data:text,directory:'CACHE',encoding:'utf8'})}catch(e){return'파일을 만들지 못했습니다: '+(e&&e.message||e)}
-  const fb=FOB();if(fb){try{await fb.shareFile({name,mime:'text/plain',title});return'📤 보낼 앱(카카오톡 → 나와의 채팅, 드라이브, 메일 등)을 고르십시오.'}catch(e){}}
+  const fb=FOB();if(fb){try{await fb.shareFile({name,mime:'text/plain',title,pkg:window.__sharePkg||''});return'📤 보낼 앱(카카오톡 → 나와의 채팅, 드라이브, 메일 등)을 고르십시오.'}catch(e){}}
   if(SH){const u=await FS.getUri({path:p,directory:'CACHE'});try{await SH.share({title:name,files:[u.uri],dialogTitle:title});return'📤 보낼 앱을 고르십시오.'}catch(e){if(/cancel/i.test(String(e&&e.message||e)))return'보내기를 취소했습니다.';try{await SH.share({title:name,url:u.uri,dialogTitle:title});return'📤 보낼 앱을 고르십시오.'}catch(e2){}}}
   return'이 휴대폰에서는 보내기 창을 열지 못했습니다. 폴더에 저장한 뒤 내 파일 앱에서 공유하십시오.'}
 async function nativeSaveFile(name,text){const FS=NP('Filesystem'),SH=NP('Share');if(!FS)return null;
@@ -7418,8 +7418,8 @@ async function renderBkCard(){setTimeout(()=>{try{const host=$('#exmsg');if(host
   C.innerHTML=h;$('#bkorph').onclick=async e=>{e.target.disabled=true;try{await rescueOrphans()}catch(x){toast('찾지 못했습니다: '+(x&&x.message||x))}finally{e.target.disabled=false}};$('#bkph').onchange=e=>{SET.bkPhotos=e.target.checked;saveSet().catch(()=>{})};{const rc=$('#bkrc');if(rc)rc.onchange=e=>{SET.bkRecs=e.target.checked;saveSet().catch(()=>{})}}C.querySelectorAll('[data-recq]').forEach(b=>b.onclick=()=>{SET.recQ=b.dataset.recq;saveSet().catch(()=>{});renderBkCard()});C.querySelectorAll('[data-phq]').forEach(b=>b.onclick=()=>{SET.phQ=b.dataset.phq;saveSet().catch(()=>{});renderBkCard()});{const cp=$('#bkcomp');if(cp)cp.onclick=async()=>{cp.disabled=true;try{await compressPhotos(t=>{const m=$('#bkcompm');if(m)m.textContent=t})}finally{cp.disabled=false}}};
   if(IS_NATIVE){$('#bkiv').onchange=e=>{SET.autoBk=e.target.value;saveSet().catch(()=>{})};$('#bknow').onclick=async()=>{await autoBackup(true);renderBkCard()};{const bs=$('#bksend');if(bs)bs.onclick=async()=>{bs.disabled=true;try{const nm=`${APPN}_백업_${stamp()}.txt`;const b=await collectBackup(SET.bkPhotos!==false);if(b.empty){toast('저장된 기록이 없어 보내지 않았습니다.');return}toast(await sendFile(nm,b.txt,'백업 파일 보내기'));SET.lastBackup=today();await saveSet().catch(()=>{})}catch(e){toast('보내지 못했습니다: '+(e&&e.message||e))}finally{bs.disabled=false}}}
     const fl=await listAutoFiles();const FS=NP('Filesystem'),SH=NP('Share');$('#bkfiles').innerHTML=fl.length?`<ul class="list">${fl.map((x,i)=>`<li>${esc(x.name)} <button class="del" data-bks="${i}">📤 보내기</button> <button class="del" data-bkr="${i}">복원</button></li>`).join('')}</ul>`:'<p class="hint">폴더에 저장된 백업 파일이 아직 없습니다. 자동 백업이나 ‘휴대폰 폴더에 저장’을 하면 여기 쌓입니다.</p>';
-    $('#bkfiles').querySelectorAll('[data-bks]').forEach(b=>b.onclick=async()=>{const x=fl[+b.dataset.bks];try{const r=await FS.readFile({path:`${APPN}/${x.name}`,directory:x.dir,encoding:'utf8'});toast(await sendFile(x.name,r.data,'백업 파일 보내기'))}catch(e){toast('보내지 못했습니다.')}});
-    $('#bkfiles').querySelectorAll('[data-bkr]').forEach(b=>b.onclick=async()=>{const x=fl[+b.dataset.bkr];try{const r=await FS.readFile({path:`${APPN}/${x.name}`,directory:x.dir,encoding:'utf8'});await importText(r.data)}catch(e){toast('파일을 읽지 못했습니다.')}})}}
+    $('#bkfiles').querySelectorAll('[data-bks]').forEach(b=>b.onclick=async()=>{const x=fl[+b.dataset.bks];try{const r=await FS.readFile({path:x.path||`${APPN}/${x.name}`,directory:x.dir,encoding:'utf8'});toast(await sendFile(x.name,r.data,'백업 파일 보내기'))}catch(e){toast('보내지 못했습니다.')}});
+    $('#bkfiles').querySelectorAll('[data-bkr]').forEach(b=>b.onclick=async()=>{const x=fl[+b.dataset.bkr];try{const r=await FS.readFile({path:x.path||`${APPN}/${x.name}`,directory:x.dir,encoding:'utf8'});await importText(r.data)}catch(e){toast('파일을 읽지 못했습니다.')}})}}
 
 /* ---------- 몸·관리 ---------- */
 const MEAS=[['w','몸무게','kg'],['fat','체지방률','%'],['mus','골격근량','kg'],['glu','혈당','mg/dL'],['sbp','혈압(수축)','mmHg'],['dbp','혈압(이완)','mmHg']];
@@ -12643,7 +12643,7 @@ async function peSync(){if(!IS_NATIVE)return;const LN=NP('LocalNotifications');i
   const now=new Date(),L=[];let i=0;peTodos().forEach(({P,t})=>{(t.al||[]).forEach(k=>{if(i>=300)return;const at=parseD(addD(t.d,-k));at.setHours(9,0,0,0);if(at<=now)return;L.push({id:70000+(i++),title:`📌 ${P.name||'사람'} · ${k===0?'오늘':k===1?'내일':k+'일 뒤'}`,body:`${t.t} (${md(t.d)})`,schedule:{at,allowWhileIdle:true},extra:{pe:P.id}})})});
   if(L.length)await LN.schedule({notifications:L})}
 {const sn=scheduleNative;scheduleNative=async function(){const r=await sn.apply(this,arguments);peSoon();return r}}
-if(IS_NATIVE){setTimeout(peSoon,7000);const LN=NP('LocalNotifications');if(LN&&LN.addListener)LN.addListener('localNotificationActionPerformed',a=>{const ex=a&&a.notification&&a.notification.extra||{};if(ex.pe){nEdit=null;pOpen=ex.pe;setTimeout(()=>go('people',true),400)}})}
+if(IS_NATIVE){setTimeout(peSoon,7000);const LN=NP('LocalNotifications');if(LN&&LN.addListener)LN.addListener('localNotificationActionPerformed',a=>{const ex=a&&a.notification&&a.notification.extra||{};if(ex.katbk){/* v653: 앱이 꺼져 있다 열려도 준비된 뒤 실행 */const f=()=>window.gjKakao&&document.documentElement.classList.contains('gjready')?gjKakao():setTimeout(f,500);f();return}if(ex.pe){nEdit=null;pOpen=ex.pe;setTimeout(()=>go('people',true),400)}})}
 /* ---- 📚 모아쓰기 확대: 모든 노트 · 날마다/주마다/달마다 · 열 때 자동 칸 · 같은 제목 합치기 ---- */
 function colUB(d,u){return u==='w'?addD(d,-((parseD(d).getDay()+6)%7)):u==='m'?d.slice(0,8)+'01':d}
 function colUL(d,u){const b=colUB(d,u);return`${b.slice(0,4)}.${b.slice(5,7)}.${b.slice(8,10)}.(${WD[parseD(b).getDay()]})${u==='w'?' 주간':u==='m'?' 월간':''}`}
@@ -16407,7 +16407,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/652})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/653})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -20226,7 +20226,7 @@ function paint(){const S=on();const B=document.body;B.classList.toggle('simp',S)
   /* 나 › 기둥: 기준 추가 칸 접기, 기둥 설정 카드 숨김 */
   document.querySelectorAll('.prs[data-prs="std"] .pstdf').forEach(f=>{if(f.dataset.smf)return;f.dataset.smf=1;f.classList.add('smclose');const b=document.createElement('button');b.type='button';b.className='btn small ghost smstd';b.textContent='＋ 기준';b.onclick=()=>{f.classList.toggle('smclose');b.hidden=!f.classList.contains('smclose')};f.before(b)});
   const pb2=document.getElementById('pilbody');if(pb2)[...pb2.children].forEach(c=>{if(c.classList.contains('card')&&/^\s*⚙️ 기둥 설정/.test(c.textContent))c.classList.add('smhide')});
-  const nm=document.getElementById('nmode');if(nm){const KEEP=['dia','nb','topic','dq'];const more=nm.classList.contains('nmore');
+  const nm=document.getElementById('nmode');if(nm){const KEEP=['dia','yr','nb','topic','dq'];const more=nm.classList.contains('nmore');
     nm.querySelectorAll(':scope>button').forEach(b=>{const k=b.dataset.nm;if(b.classList.contains('smx'))return;const keep=KEEP.includes(k)||b.getAttribute('aria-selected')==='true'||b.classList.contains('on');b.classList.toggle('smh',!keep&&!more)});
     if(!nm.querySelector('.smx')){const f=document.createElement('button');f.type='button';f.className='smx';f.dataset.smfind='1';f.textContent='🔍 찾기';const m=document.createElement('button');m.type='button';m.className='smx';m.dataset.smmore='1';nm.append(f,m)}
     const mb=nm.querySelector('[data-smmore]');const t=more?'▴':'⋯';if(mb.textContent!==t)mb.textContent=t}
@@ -21660,7 +21660,7 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
    const ln=x=>{try{return (x&&(x.list||x.items)||[]).length}catch(e){return 0}};
    const light=b.days<=1&&!NOTES.size&&!ln(GOALS)&&!ln(TASKS)&&!ln(PEOPLE)&&!ln(BOOKS)&&!ln(STUFF);
    if(!light)return;
-   const list=T?T.list:listAutoFiles,read=T?T.read:(async x=>{const FS=NP('Filesystem');const r=await FS.readFile({path:`${APPN}/${x.name}`,directory:x.dir,encoding:'utf8'});return r.data});
+   const list=T?T.list:listAutoFiles,read=T?T.read:(async x=>{const FS=NP('Filesystem');const r=await FS.readFile({path:x.path||`${APPN}/${x.name}`,directory:x.dir,encoding:'utf8'});return r.data});
    const fl=await list();if(!fl||!fl.length)return;
    let best=null;
    for(const x of fl){try{const t=await read(x);if(!t||t.length<50)continue;const q=JSON.parse(t);
@@ -21726,15 +21726,15 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
     SET.lastBackup=today();SET.v623Sent=Date.now();await saveSet().catch(()=>{});info()}catch(x){toast('보내지 못했습니다: '+(x&&x.message||x))}finally{b.disabled=false}};
   const f=c.querySelector('#v623-folder');if(f)f.onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{const r=await autoBackup(true);toast(r?'📁 폰 폴더(Documents › '+APPN+')에 저장했습니다.':'저장하지 못했습니다.');info()}catch(x){toast('저장하지 못했습니다.')}finally{b.disabled=false}};
  }
- function info(){const e=document.getElementById('v623-lastinfo');if(!e)return;const a=[];if(SET.v623Sent)a.push('보낸 파일: '+fmt(SET.v623Sent));if(SET.liveAt&&SET.liveAt.t)a.push('폰 폴더: '+fmt(SET.liveAt.t)+' (기록 '+SET.liveAt.days+'일)');e.textContent=a.length?'마지막 · '+a.join(' / '):'아직 백업한 적이 없습니다.'}
+ function info(){const e=document.getElementById('v623-lastinfo');if(!e)return;const a=[];if(SET.v623Sent)a.push('보낸 파일: '+fmt(SET.v623Sent));if(SET.liveAt&&SET.liveAt.t)a.push('폰 폴더: '+fmt(SET.liveAt.t)+' (기록 '+SET.liveAt.days+'일)');e.textContent=a.length?'마지막 · '+a.join(' / '):(SET.dayBk&&SET.dayBk.date)?'':'아직 백업한 적이 없습니다.'}
  async function restList(){
   const R=document.getElementById('v623-rest');if(!R)return;let L=document.getElementById('v623-files');
   if(!L){L=document.createElement('div');L.id='v623-files';L.style.marginTop='10px';R.appendChild(L)}
   if(!IS_NATIVE){L.innerHTML='';return}
   let fl=[];try{fl=await listAutoFiles()}catch(e){}
   const FS=NP('Filesystem');
-  L.innerHTML='<p class="hint" style="margin:0 0 4px">폰 폴더의 백업 파일</p>'+(fl.length?'<ul class="list">'+fl.map((x,i)=>'<li>'+esc(x.name)+' <button class="del" data-v623r="'+i+'">복원</button></li>').join('')+'</ul>':'<p class="hint">이 앱이 볼 수 있는 폴더 파일이 없습니다. 위의 ‘백업 파일 선택’으로 카카오톡·드라이브·내 파일에서 직접 고르십시오.</p>');
-  L.querySelectorAll('[data-v623r]').forEach(b=>b.onclick=async()=>{const x=fl[+b.dataset.v623r];try{const r=await FS.readFile({path:APPN+'/'+x.name,directory:x.dir,encoding:'utf8'});await importText(r.data)}catch(e){toast('파일을 읽지 못했습니다.')}});
+  L.innerHTML='<p class="hint" style="margin:0 0 4px">폰 폴더의 백업 파일</p>'+(fl.length?'<ul class="list">'+fl.map((x,i)=>'<li>'+esc(x.name)+(x.at?' <small style="opacity:.6">'+esc(x.at)+'</small>':'')+' <button class="del" data-v623r="'+i+'">복원</button></li>').join('')+'</ul>':'<p class="hint">이 앱이 볼 수 있는 폴더 파일이 없습니다. 위의 ‘백업 파일 선택’으로 카카오톡·드라이브·내 파일에서 직접 고르십시오.</p>');
+  L.querySelectorAll('[data-v623r]').forEach(b=>b.onclick=async()=>{const x=fl[+b.dataset.v623r];try{const r=await FS.readFile({path:x.path||APPN+'/'+x.name,directory:x.dir,encoding:'utf8'});await importText(r.data)}catch(e){toast('파일을 읽지 못했습니다.')}});
  }
  function refresh(){mkBackup();info();restList()}
  const _g=setGrid;setGrid=function(){const r=_g.apply(this,arguments);try{refresh()}catch(e){}return r};
@@ -23213,5 +23213,67 @@ addEventListener('resize',()=>{all=true;later()});addEventListener('load',()=>{a
  /* 기록 › 맨 앞 탭. 마지막에 일기를 썼으면 기록을 누를 때 바로 일기장이 열림 */
  const M=document.getElementById('nmode');if(M&&!M.querySelector('[data-v652]')){const b=document.createElement('button');b.type='button';b.dataset.nm='dia';b.dataset.v652='1';b.textContent='📔 일기';M.prepend(b);b.onclick=e=>{e.stopPropagation();try{localStorage.setItem(K,'1')}catch(x){}open(today(),true)};M.addEventListener('click',e=>{const x=e.target.closest('button');if(x&&!x.dataset.v652)try{localStorage.removeItem(K)}catch(_){}})}
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('nav.main button[data-g="note"]');if(!b)return;let on=false;try{on=localStorage.getItem(K)==='1'}catch(x){}if(on)setTimeout(()=>{if(curSection==='note'&&!nEdit)open(today(),false)},60)});
+})();
+</script>
+<script id="v653-yr-bk">
+/* v653: 🕰️ n년 전 오늘 · 날마다 폰 안 세 곳에 백업 · 카톡으로 보내기 알림 */
+(function(){'use strict';
+ const st=document.createElement('style');st.textContent=`
+ .v653-h{display:flex;align-items:center;gap:4px;margin:10px 0 6px}.v653-h button{border:0;background:none;color:var(--ink);font:inherit;font-size:1.25rem;width:44px;height:44px;border-radius:50%}.v653-h .d{position:relative;flex:1;text-align:center;font-weight:700;font-size:1.08rem;line-height:44px}.v653-h .d input{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+ .v653-y{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:14px 16px;margin:0 0 10px}.v653-y h4{margin:0 0 8px;font-size:1rem}.v653-y h4 small{font-weight:400;color:var(--muted);margin-left:6px}
+ .v653-n{display:block;width:100%;text-align:left;border:0;border-top:1px dashed var(--line);background:none;color:var(--ink);font:inherit;padding:10px 0 2px;margin-top:8px;white-space:normal}.v653-y h4+.v653-n{border-top:0;margin-top:0;padding-top:0}.v653-n b{display:block;font-size:.86rem;color:var(--muted);font-weight:600;margin-bottom:3px}.v653-n p{margin:0;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:9;-webkit-box-orient:vertical;overflow:hidden}.v653-n.op p{display:block}
+ .v653-go{border:0;background:none;color:var(--muted);font:inherit;font-size:.8rem;padding:4px 0}
+#v-export label:has(>#bkiv){display:none}#v-export>#out:placeholder-shown{display:none}#v626-gd .cytag{color:#fff!important}
+ .v653-b{margin:10px 0 0;font-size:.88rem;line-height:1.7}.v653-k{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:.9rem}.v653-k select,.v653-k input{width:auto!important;flex:0 0 auto;margin:0!important;padding:6px!important;font-size:.88rem!important}`;document.head.appendChild(st);
+
+ /* ---------- 🕰️ n년 전 오늘 ---------- */
+ let YD='';
+ const txt=n=>{let t=String(n.body||'');if(/<\w+[^>]*>/.test(t)&&!n.bdoc)t=t.replace(/<br\s*\/?>|<\/p>|<\/div>/gi,'\n').replace(/<[^>]+>/g,'');/* 서식만 있고 쓰지 않은 칸(‘Food:’처럼 제목만 남은 줄)은 뺌 */const ls=t.split('\n').map(x=>x.trim()),lab=x=>x.length<40&&/[:：]$/.test(x),o=[];ls.forEach((x,i)=>{if(lab(x)){const nx=ls[i+1];if(!nx||lab(nx))return}if(x||o[o.length-1])o.push(x)});return o.join('\n').trim()};
+ const okN=n=>n&&n.kind==='note'&&!n.person&&!n.del&&n.date&&(txt(n)||(n.photos||[]).length);
+ const dayTx=o=>{if(!o)return'';const a=[],p=(l,v)=>{v=Array.isArray(v)?v.map(x=>typeof x==='string'?x:x&&x.text||'').filter(x=>String(x).trim()).join(' · '):String(v||'').trim();if(v)a.push(l+' '+v)};p('💪',o.affirm);p('🙏',o.grat);p('👍',o.great);p('💗',o.emo&&o.emo.text);p('💭',o.thought);p('🔧',o.better);p('👣',o.step);return a.join('\n')};
+ async function yrRender(){const R=document.getElementById('nbody');if(!R)return;document.querySelectorAll('#nmode button').forEach(b=>b.classList.toggle('on',b.dataset.nm==='yr'));$('#nmode').hidden=false;if(!YD)YD=today();const dt=parseD(YD),Y=dt.getFullYear();
+  const by=new Map();NOTES.forEach(n=>{if(okN(n))(by.get(n.date)||by.set(n.date,[]).get(n.date)).push(n)});let AM=null;try{AM=await allMap()}catch(e){}if(nView!=='yr'||nEdit)return;
+  const ys=[...new Set([...by.keys(),...(AM?[...AM.keys()]:[])].map(d=>+d.slice(0,4)).filter(y=>y>1900&&y<Y))].sort((a,b)=>b-a);const has=d=>by.has(d)||!!dayTx(AM&&AM.get(d));const real=(y,m,d)=>{const x=new Date(y,m,d);return x.getMonth()===m&&x.getDate()===d};
+  const C=[];for(const y of ys){const base=real(y,dt.getMonth(),dt.getDate())?`${y}-${YD.slice(5)}`:`${y}-02-28`;let d=has(base)?base:null;/* 그날 기록이 없으면 앞뒤 사흘 안에서 가장 가까운 날 */for(let i=1;!d&&i<=3;i++){if(has(addD(base,-i)))d=addD(base,-i);else if(has(addD(base,i)))d=addD(base,i)}if(!d)continue;
+   const p=parseD(d),L=(by.get(d)||[]).sort((a,b)=>(a.created||0)-(b.created||0)),o=dayTx(AM&&AM.get(d));
+   C.push(`<section class="v653-y"><h4>${Y-y}년 전${d!==base?' 무렵':''}<small>${y}. ${p.getMonth()+1}. ${p.getDate()}. (${WD[p.getDay()]})</small></h4>${L.map(n=>`<div class="v653-n" role="button" tabindex="0" data-yo="1">${n.title&&!/^my day$/i.test(n.title.trim())?`<b>${esc(n.title)}</b>`:''}<p>${esc(txt(n))||'📷 사진'}</p></div><button type="button" class="v653-go" data-yn="${esc(n.id)}">${(n.photos||[]).length?`📷 ${n.photos.length} · `:''}노트 열기 ›</button>`).join('')}${o?`<div class="v653-n" role="button" tabindex="0" data-yo="1"><p>${esc(o)}</p></div>`:''}</section>`)}
+  const h=`<div class="v653-h"><button type="button" data-yv="-1" aria-label="전날">‹</button><div class="d">🕰️ ${dt.getMonth()+1}월 ${dt.getDate()}일${YD===today()?' · 오늘':''}<input type="date" value="${YD}" aria-label="날짜 고르기"></div><button type="button" data-yv="1" aria-label="다음 날">›</button></div>${C.join('')||'<p class="empty">이 무렵 지난 기록이 없습니다.</p>'}`;R.innerHTML=h;
+  const pk=R.querySelector('.d input');pk.onclick=()=>{try{pk.showPicker()}catch(e){}};pk.onchange=()=>{if(pk.value){YD=pk.value;yrRender()}};
+  R.querySelectorAll('[data-yv]').forEach(b=>b.onclick=()=>{YD=addD(YD,+b.dataset.yv);yrRender()});R.querySelectorAll('[data-yo]').forEach(b=>b.onclick=()=>b.classList.toggle('op'));R.querySelectorAll('[data-yn]').forEach(b=>b.onclick=()=>ntOpenPage(b.dataset.yn))}
+ {const _r=renderNotes;renderNotes=function(){if(nView==='yr'&&!nEdit){yrRender();return}return _r.apply(this,arguments)}}
+ {const M=document.getElementById('nmode');if(M&&!M.querySelector('[data-nm="yr"]')){const b=document.createElement('button');b.type='button';b.dataset.nm='yr';b.textContent='🕰️ n년 전';const d=M.querySelector('[data-v652]');d?d.after(b):M.prepend(b);b.onclick=()=>{nView='yr';nTopic=null;nEdit=null;YD=today();renderNotes()}}}
+ window.gjYearAgo=d=>{YD=d||today();nView='yr';nEdit=null;if(curSection!=='note')openSection('note');renderNotes()};
+
+ /* ---------- 💾 하루 한 번 이상, 폰 안 세 곳 ---------- */
+ const PL=[{k:'DATA',dir:'DATA',base:()=>APPN,n:'앱 안',keep:3},{k:'DOC',dir:'DOCUMENTS',base:()=>APPN,n:'문서(Documents)',keep:7},{k:'DL',dir:'EXTERNAL_STORAGE',base:()=>'Download/'+APPN,n:'다운로드(Download)',keep:5}];
+ const TAG='_일일백업_',ymd=()=>today().replace(/-/g,'');let busy=false;
+ async function dayBackup(force){const FS=NP('Filesystem');if(!FS||busy)return null;const B=SET.dayBk||{};if(!force&&B.date===today()&&(B.ok||[]).length===3&&Date.now()-(B.t||0)<6*36e5)return null;if(!force&&B.tryT&&Date.now()-B.tryT<30*6e4)return null;busy=true;
+  try{const b=await collectBackup(SET.bkPhotos!==false);if(b.empty||(b.light&&!force)){if(force)toast('저장된 기록이 없어 백업하지 않았습니다. 기존 백업은 그대로 둡니다.');return false}
+   const ok=[],fail=[];let src=null;const size=async(d,p)=>{try{return +(await FS.stat({path:p,directory:d})).size||0}catch(e){return 0}};
+   for(const P of PL){const dir=P.base();let done=false;for(const nm of[`${APPN}${TAG}${ymd()}.txt`,`${APPN}${TAG}${ymd()}_${Date.now().toString(36).slice(-4)}.txt`]){const p=`${dir}/${nm}`;try{try{await FS.mkdir({path:dir,directory:P.dir,recursive:true})}catch(e){}
+      if(src){try{await FS.copy({from:src.p,directory:src.d,to:p,toDirectory:P.dir})}catch(e){await FS.writeFile({path:p,data:b.txt,directory:P.dir,encoding:'utf8'})}}else await FS.writeFile({path:p,data:b.txt,directory:P.dir,encoding:'utf8'});
+      /* 실제로 온전히 써졌는지 크기로 확인 */const z=await size(P.dir,p);if(!z||z<b.txt.length||(src&&z!==src.z))throw new Error('크기 다름');if(!src)src={p,d:P.dir,z};done=true;break}catch(e){}}
+     (done?ok:fail).push(P.k);
+     if(done)try{const ls=await FS.readdir({path:dir,directory:P.dir});const f=(ls.files||[]).map(x=>typeof x==='string'?x:x.name).filter(n=>n.includes(TAG)).sort();for(const o of f.slice(0,Math.max(0,f.length-P.keep)))await FS.deleteFile({path:`${dir}/${o}`,directory:P.dir}).catch(()=>{})}catch(e){}}
+   SET.dayBk={date:ok.length?today():B.date||'',t:ok.length?Date.now():B.t||0,tryT:Date.now(),ok,mb:src?Math.round(src.z/1e5)/10:0};if(ok.length){SET.lastAuto={date:today()};SET.lastBackup=today()}await saveSet().catch(()=>{});paint();
+   if(fail.length&&!force)toast(`⚠️ 백업: ${PL.filter(p=>fail.includes(p.k)).map(p=>p.n).join('·')}에 저장하지 못했습니다.`);return ok.length?ok:false}catch(e){SET.dayBk=Object.assign({},B,{tryT:Date.now()});return false}finally{busy=false}}
+ window.gjDayBackup=dayBackup;
+ {const _a=autoBackup;autoBackup=async function(force){if(!NP('Filesystem'))return _a.apply(this,arguments);if(!force)return null;/* 자동 백업은 아래 하루 백업이 맡음 */const r=await dayBackup(true);if(force&&r)toast(`💾 ${r.length}곳에 저장했습니다: ${PL.filter(p=>r.includes(p.k)).map(p=>p.n).join(' · ')}`);return r}}
+ const due=()=>{if(document.hidden)return;try{if(typeof gjIdle==='function'&&!gjIdle(8000)){setTimeout(due,15000);return}}catch(e){}dayBackup(false)};
+ setTimeout(due,40000);setInterval(due,20*6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(due,20000);else if((SET.dayBk||{}).date!==today())dayBackup(false)});
+ {const _l=listAutoFiles;listAutoFiles=async function(){const L=await _l.apply(this,arguments);const FS=NP('Filesystem');if(!FS)return L;for(const P of PL)try{const ls=await FS.readdir({path:P.base(),directory:P.dir});(ls.files||[]).map(x=>typeof x==='string'?x:x.name).filter(n=>n.includes(TAG)||(P.k==='DL'&&/백업/.test(n)&&/\.txt$/.test(n))).forEach(n=>L.push({dir:P.dir,name:n,path:`${P.base()}/${n}`,at:P.n}))}catch(e){}return L.sort((a,b)=>{const k=x=>((x.name.match(/20\d{6}/)||x.name.replace(/-/g,'').match(/20\d{6}/)||[''])[0]);return k(a)<k(b)?1:k(a)>k(b)?-1:0})}}
+
+ /* ---------- 💬 카톡 ---------- */
+ const KT=()=>Object.assign({iv:'day',at:'21:30'},SET.katBk||{});
+ async function kakao(){toast('💬 백업 파일을 만드는 중…');const b=await collectBackup(SET.bkPhotos!==false);if(b.empty)return toast('저장된 기록이 없습니다.');window.__sharePkg='com.kakao.talk';let r;try{r=await sendFile(`${APPN}_백업_${stamp()}.txt`,b.txt,'카톡으로 보내기')}finally{window.__sharePkg=''}
+  if(r===null||r===undefined||/못|열지/.test(r))return toast(r||'보내지 못했습니다.');SET.lastBackup=today();SET.v623Sent=Date.now();await saveSet().catch(()=>{});paint();try{nudgeSoon()}catch(e){}}
+ window.gjKakao=kakao;
+ if(typeof scheduleNative==='function'){const _s=scheduleNative;scheduleNative=async function(){const r=await _s.apply(this,arguments);try{const LN=NP('LocalNotifications'),k=KT();if(!LN)return r;const ids=[0,1,2,3,4,5,6].map(i=>2350+i);await LN.cancel({notifications:ids.map(id=>({id}))});if(k.iv==='off')return r;const p=await LN.checkPermissions();if(p.display!=='granted')return r;
+   const[h,m]=k.at.split(':').map(Number),at=new Date();at.setHours(h,m,0,0);const sent=SET.v623Sent&&new Date(SET.v623Sent).toDateString()===new Date().toDateString();const L=[];for(let i=0;i<7;i++){const t=new Date(at);t.setDate(t.getDate()+i);if(t<=new Date()||(i===0&&sent)||(k.iv==='week'&&t.getDay()!==0))continue;L.push(t)}
+   if(L.length)await LN.schedule({notifications:L.map((t,i)=>({id:2350+i,title:'💬 오늘 백업을 카톡으로 보내기',body:'누른 뒤 ‘나’를 고르면 끝납니다.',schedule:{at:t,allowWhileIdle:true},extra:{katbk:1}}))})}catch(e){}return r}}
+ function paint(){const c=document.getElementById('v623-bk');if(!c||!NP('Filesystem'))return;let e=document.getElementById('v653-bk');if(!e){e=document.createElement('div');e.id='v653-bk';const s=c.querySelector('#v623-send');s.before(e);const h=s.nextElementSibling;if(h&&h.classList.contains('hint'))h.remove();s.classList.add('ghost');s.textContent='📤 다른 곳으로 보내기';const f=c.querySelector('#v623-folder');if(f)f.textContent='📁 지금 폰 안 3곳에 저장'}
+  const B=SET.dayBk||{},k=KT();e.innerHTML=`<div class="v653-b">${PL.map(p=>`${(B.ok||[]).includes(p.k)?'✅':'▫️'} ${p.n} <small style="opacity:.6">최근 ${p.keep}일</small>`).join('<br>')}<br><small style="opacity:.7">${B.date?`${md(B.date)} ${new Date(B.t).toTimeString().slice(0,5)} · ${B.mb}MB`:'아직 없음'}</small></div><button type="button" class="btn v623-big" id="v653-kt">💬 카톡으로 보내기</button><div class="v653-k"><span>🔔 카톡 보내기 알림</span><select id="v653-iv" aria-label="카톡 알림 주기">${[['day','매일'],['week','일요일'],['off','끔']].map(([v,l])=>`<option value="${v}" ${k.iv===v?'selected':''}>${l}</option>`).join('')}</select><input type="time" id="v653-at" value="${k.at}" aria-label="카톡 알림 시각" ${k.iv==='off'?'hidden':''}></div>`;
+  $('#v653-kt').onclick=async x=>{const b=x.currentTarget;b.disabled=true;try{await kakao()}catch(z){toast('보내지 못했습니다.')}finally{b.disabled=false}};const sv=async()=>{SET.katBk={iv:$('#v653-iv').value,at:$('#v653-at').value||'21:30'};await saveSet().catch(()=>{});try{nudgeSoon()}catch(z){}paint()};$('#v653-iv').onchange=sv;$('#v653-at').onchange=sv}
+ {const _g=setGrid;setGrid=function(){const r=_g.apply(this,arguments);try{paint()}catch(e){}return r}}try{const o=document.getElementById('out');if(o&&!o.placeholder)o.placeholder=' ';paint()}catch(e){}
 })();
 </script>
