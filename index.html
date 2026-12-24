@@ -16418,7 +16418,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/655})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/656})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -22553,8 +22553,9 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bkw]');if(!b)return;e.preventDefault();if(b.dataset.bkw==='x'){SET.bkWarnHide=today();saveSet().catch(()=>{});bkw();return}try{openSection('export');setGrid('sys');setGrid('backup')}catch(x){}},true);
  /* ⑤ 위쪽 접힌 띠를 한 줄 요약으로 */
  async function topLine(){const b=document.querySelector('#v-day .card.topbar .fwh b');if(!b||!D)return;let st=0;try{st=gjRBx.dStreak(await allMap())}catch(e){}let must=0,mustAll=0,rest=0;try{const R=gjRemain();must=R.out.must.length;mustAll=R.all.must;const lv=gjTier.modeOf(D).lv;rest=R.out.must.length+(lv>=2?R.out.base.length:0)+(lv>=3?R.out.bonus.length:0)}catch(e){}
-  const sc=scoreOf(D);const n=(String(b.dataset.orig||b.textContent).match(/알림\s*(\d+)/)||[])[1];if(!b.dataset.orig)b.dataset.orig=b.textContent;
+  const sc=scoreOf(D);const n=(+(String(b.dataset.orig||b.textContent).match(/알림\s*(\d+)/)||[])[1]||0)+(window.gjMxN?gjMxN():0);if(!b.dataset.orig)b.dataset.orig=b.textContent;
   const h=`${st?`🔥 ${st} · `:''}${mustAll?(must?`⭐ 필수 ${must}개 남음`:'⭐ 필수 끝 ✓'):(rest?`☀️ ${rest}개 남음`:'✓ 오늘 다 함')} · 🍎 ${sc??'—'}점${n?` · 🔔 ${n}`:''}`;if(b.textContent!==h)b.textContent=h}
+ window.gjTopLine=()=>{topLine().catch(()=>{})};
  /* ⑥ 챙길 것을 늘 먼저 */
  if(typeof crTabNow==='function'){const _t=crTabNow;crTabNow=function(T,hr){try{if(!CRTAB&&T)return'c'}catch(e){}return _t.apply(this,arguments)}}
  /* ⑧ 습관표 위에 통계 */
@@ -22933,7 +22934,7 @@ addEventListener('resize',()=>{all=true;later()});addEventListener('load',()=>{a
  /* ＋ 버튼: 끌어서 옮기면 그 자리에 고정(가까운 옆면에 붙음) */
  const F=document.getElementById('fab');if(F){const K='gj-fabpos';const cl=(v,a,b)=>Math.max(a,Math.min(b,v));let pos=null;try{pos=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
   const set=(x,y)=>{F.dataset.mv='1';for(const[k,v]of[['left',x+'px'],['top',y+'px'],['right','auto'],['bottom','auto']])F.style.setProperty(k,v,'important')};
-  const lim=()=>{const n=document.querySelector('nav.main');const r=n&&n.getBoundingClientRect();const bot=r&&r.height&&r.top>innerHeight/2?r.top:innerHeight;return{w:F.offsetWidth||48,h:F.offsetHeight||48,top:8,bot:bot-(F.offsetHeight||48)-6}};
+  const lim=()=>{const n=document.querySelector('nav.main');const r=n&&n.getBoundingClientRect();let bot=r&&r.height&&r.top>innerHeight/2?r.top:innerHeight;/* v656: 1일·맞춤 보기 막대 뒤로 숨지 않게 */{const z=document.getElementById('zmbar'),q=z&&!z.hidden&&z.getBoundingClientRect();if(q&&q.height&&q.top>innerHeight/2)bot=Math.min(bot,q.top)}return{w:F.offsetWidth||48,h:F.offsetHeight||48,top:8,bot:bot-(F.offsetHeight||48)-6}};
   const place=()=>{if(!pos||F.hidden)return;const L=lim();set(pos.r?innerWidth-L.w-6:6,cl(pos.y*innerHeight,L.top,L.bot))};
   let g=null,moved=false;
   F.addEventListener('pointerdown',e=>{if(e.button)return;const r=F.getBoundingClientRect();g={id:e.pointerId,x:e.clientX,y:e.clientY,l:r.left,t:r.top};moved=false;try{F.setPointerCapture(e.pointerId)}catch(_){}});
@@ -23548,5 +23549,34 @@ addEventListener('resize',()=>{all=true;later()});addEventListener('load',()=>{a
  document.addEventListener('change',e=>{const c=e.target;if(!c.dataset||!c.dataset.v655t)return;const t=TASKS.items.find(x=>x.id===c.dataset.v655t);if(t){toggleTask(t);toast(`✓ ${t.title}`);setTimeout(paint,250)}});
  /* 책 창을 닫으면 모아 보기를 새로 */
  {const _o=openBook;openBook=function(){const r=_o.apply(this,arguments);const S=$('#sheet'),mo=new(window.__MO0||MutationObserver)(()=>{if(S.hidden){mo.disconnect();paint()}});mo.observe(S,{attributes:true,attributeFilter:['hidden']});return r}}
+})();
+</script>
+<script id="v656-onebar">
+/* v656: 오늘 챙길 것 위의 한 줄들(돌아보기·유튜브·n년 전·지금/다음·했나요)을 맨 위 알림창에 이어 붙임. 원래 칸은 그대로 두고 숨기기만 함 */
+(function(){'use strict';
+ const st=document.createElement('style');st.textContent=`#v-day.v656on #v654-d,#v-day.v656on #v647-now{display:none!important}
+ #dash .topcard .afs.v656s{padding-right:6px!important}.mx-l{display:flex;align-items:center;gap:6px}.mx-l .m{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;font-size:.94rem!important;text-align:left;padding:6px 0;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}.mx-l .m b{font-size:inherit!important}.mx-l .x{flex:none;border:0;background:none;color:var(--muted);font:inherit;width:38px;height:44px}.mx-l .s{flex:none;border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;font:inherit;font-size:.82rem;padding:7px 11px}
+ .afs.v656s .v647-r{min-height:30px}.afs.v656s .v647-c{margin-top:0;max-height:64px;overflow:hidden;gap:5px}.afs.v656s .v647-c button{padding:4px 10px;font-size:.82rem}
+ #dash .topcard .afs[data-hs^="mx"]{width:100%}#dash .topcard .afc{gap:0!important}#v-day.v656m #v654-d{display:none!important}`;document.head.appendChild(st);
+ let n=0,LK=null,mv=0,mt=0;const keyOf=(c,i)=>{const e=c.children[i];if(!e)return null;const h=e.dataset.hs||e.dataset.bm||'i'+i;return h==='al'?'al'+i:h};window.gjMxN=()=>n;
+ const V=()=>document.getElementById('v-day');
+ function items(){const L=[];const now=document.getElementById('v647-now'),d=document.getElementById('v654-d');
+  if(now){const r=[...now.querySelectorAll(':scope>.v647-r')].map(e=>e.outerHTML).join(''),c=now.querySelector(':scope>.v647-c');if(c)L.push(['mx-do',`<div class="v647-c">${c.innerHTML}</div>`]);if(r)L.push(['mx-now',r])}
+  if(d)[...d.children].forEach((e,i)=>{const m=e.querySelector('.m');L.push(['mx-'+((m&&m.dataset.v654b)||i),`<div class="mx-l">${e.innerHTML}</div>`])});return L}
+ function dots(c){const e=c.parentNode.querySelector('.afdots');if(!e)return;const k=Math.round(c.scrollLeft/(c.clientWidth||1)),N=c.children.length;if(e.children.length!==N)e.innerHTML='<i></i>'.repeat(N);[...e.children].forEach((x,i)=>{const o=i===k;if(x.classList.contains('on')!==o)x.classList.toggle('on',o)})}
+ function run(){const v=V();if(!v||v.hidden)return;const c=v.querySelector('#dash .topcard .afc'),b=v.querySelector('.card.topbar');const L=items(),multi=typeof ZMD!=='undefined'&&ZMD>0;const on=!multi&&!!(c||b);if(v.classList.contains('v656on')!==on)v.classList.toggle('v656on',on);if(v.classList.contains('v656m')!==multi)v.classList.toggle('v656m',multi);
+  const was=n;n=on?L.length:0;if(was!==n&&b&&window.gjTopLine)gjTopLine();if(!on||!c)return;
+  const have=[...c.querySelectorAll(':scope>.afs.v656s')],al=[...c.querySelectorAll(':scope>.afs[data-hs="al"]')];const tx=e=>e.textContent.replace(/알림\s*\d+\/\d+|[🔔›\s]/gu,'');const A=new Set(al.map(tx).map(t=>t.replace(/^알림/,'')));
+  const dup=[...c.querySelectorAll(':scope>[data-bm]')].filter(e=>A.has(tx(e)));
+  const sig=JSON.stringify(L);const ref=al[al.length-1]||null;const pos=!have.length||(ref?ref.nextElementSibling===have[0]:c.firstElementChild===have[0]);const same=c.dataset.mxs===sig&&have.length===L.length&&pos;
+  if(!same||dup.length){dup.forEach(e=>e.remove());
+   if(!same){have.forEach(e=>e.remove());const h=L.map(([k,x])=>`<div class="afs v656s" data-hs="${k}">${x}</div>`).join('');if(ref)ref.insertAdjacentHTML('afterend',h);else c.insertAdjacentHTML('afterbegin',h);c.dataset.mxs=sig}
+   try{NTFSIG=NTFSIG.replace(/#\d+$/,'#'+c.children.length)}catch(e){}}
+  /* 보던 칸을 그대로(새로 그려져도), 처음에는 첫 알림부터 */
+  {const w=c.clientWidth;if(w&&SET.topPin==null){const K=[...c.children].map((_,i)=>keyOf(c,i));let i=LK==null?0:K.indexOf(LK);if(i<0)i=Math.min(Math.round(c.scrollLeft/w),K.length-1);if(!mv&&(TOPI!==i||Math.abs(c.scrollLeft-i*w)>2)){TOPI=i;c.scrollLeft=i*w}if(LK==null)LK=K[i]}}
+  if(!c.dataset.mxb){c.dataset.mxb='1';c.addEventListener('scroll',()=>{mv=1;clearTimeout(mt);mt=setTimeout(()=>{mv=0;LK=keyOf(c,Math.round(c.scrollLeft/(c.clientWidth||1)))},140);requestAnimationFrame(()=>dots(c))},{passive:true})}dots(c)}
+ let q=0;const soon=()=>{clearTimeout(q);q=setTimeout(()=>{try{run()}catch(e){console.warn('v656',e)}},50)};window.gjMx=run;
+ const v=V();if(v)new(window.__MO0||MutationObserver)(L=>{if(L.some(m=>!(m.target.closest&&m.target.closest('.afdots'))))soon()}).observe(v,{childList:true,subtree:true,attributes:true,attributeFilter:['data-h']});
+ {const _r=renderDay;renderDay=function(){const r=_r.apply(this,arguments);soon();return r}}
 })();
 </script>
