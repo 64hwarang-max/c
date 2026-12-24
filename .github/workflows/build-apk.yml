@@ -4571,7 +4571,9 @@ jobs:
                   if (call.getData().has("endDate")) v.put(CalendarContract.Events.DTEND, call.getData().optLong("endDate"));
                   if (call.getData().has("description")) v.put(CalendarContract.Events.DESCRIPTION, call.getString("description"));
                   if (call.getData().has("location")) v.put(CalendarContract.Events.EVENT_LOCATION, call.getString("location"));
-                  v.put(CalendarContract.Events.EVENT_TIMEZONE, TimeZone.getDefault().getID());
+                  boolean day = call.getData().optBoolean("isAllDay", false);
+                  v.put(CalendarContract.Events.ALL_DAY, day ? 1 : 0);
+                  v.put(CalendarContract.Events.EVENT_TIMEZONE, day ? "UTC" : TimeZone.getDefault().getID());
                   return v;
               }
 
