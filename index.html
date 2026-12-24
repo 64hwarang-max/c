@@ -13783,6 +13783,7 @@ function ntfSlides(){try{if(ZMD>0||curSection!=='day')return;
   let L=[...document.querySelectorAll(NTF_SEL)].filter(e=>!e.closest('.afs'));
   L=L.filter(e=>!L.some(o=>o!==e&&o.contains(e)));
   L=L.filter(e=>{const k=e.dataset.nk||(e.closest('[data-nk]')||{dataset:{}}).dataset.nk;if(k&&(SET.ntfOff||[]).includes(k)){e.dataset.ntfh='1';return false}return true});
+  L=L.filter(e=>{if(e.classList.contains('nttst')||!/^💾.*백업/.test(e.textContent.trim()))return true;e.dataset.ntfh='1';return false});
   const hasTop=L.some(e=>e.classList.contains('qrtop'));const seen=new Set();
   L=L.filter(e=>{const t=e.textContent.trim().replace(/\s+/g,' ');if(!t||seen.has(t)||(hasTop&&e.classList.contains('qrban')))return false;seen.add(t);return true});
   document.querySelectorAll('.bmore').forEach(e=>e.remove());
@@ -16418,7 +16419,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/656})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/657})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -17580,10 +17581,10 @@ function mxCal(i,a){const ds=zmDays(i,a),T=today();const first=ds[0],last=ds[ds.
 /* v4.58 알림 하나로: 오늘의 카드를 접어도 배너가 따로 나오지 않고 ‘🔔 알림 N’에 합침 · 아래에 뜨던 안내창(토스트)도 띄우지 않고 🔔 알림 칸으로 */
 function ntfBar(n){try{const b=document.querySelector('#dash>.topbar .fwh b');if(!b)return;if(b.dataset.orig){b.dataset.orig=`🔔 알림${n?' '+n:''} · `;const t=b.textContent.replace(/^🔔 알림(?: \d+)? · /,'').replace(/ · 🔔 \d+$/,'')+(n?` · 🔔 ${n}`:'');if(b.textContent!==t)b.textContent=t;return}const base=b.textContent.replace(/^🔔 알림(?: \d+)? · /,'');const t=`🔔 알림${n?' '+n:''} · ${base}`;if(b.textContent!==t)b.textContent=t}catch(e){}}
 const NTT={k:'gj_ntt',fn:new Map(),
-  L(){try{const a=JSON.parse(localStorage.getItem(this.k)||'[]'),t=today();return Array.isArray(a)?a.filter(x=>x&&x.d===t&&x.m):[]}catch(e){return[]}},
+  L(){try{const a=JSON.parse(localStorage.getItem(this.k)||'[]'),t=today();return Array.isArray(a)?a.filter(x=>x&&x.d===t&&x.m&&(x.a||/⚠|못했|못합|실패|오류/.test(x.m)||!x.ts||Date.now()-x.ts<18e4)):[]}catch(e){return[]}},
   S(a){try{localStorage.setItem(this.k,JSON.stringify(a.slice(0,5)))}catch(e){}},
   add(m,lb,fn){m=String(m==null?'':m).trim();if(!m)return;const n=new Date(),id='t'+n.getTime().toString(36)+Math.random().toString(36).slice(2,5);
-    const it={id,m,d:today(),t:String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')};if(lb&&typeof fn==='function'){it.a=String(lb);this.fn.set(id,fn)}
+    const it={id,m,d:today(),ts:n.getTime(),t:String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')};if(lb&&typeof fn==='function'){it.a=String(lb);this.fn.set(id,fn)}
     this.S([it,...this.L().filter(x=>x.m!==m)]);nttPaint()},
   del(id){this.fn.delete(id);this.S(this.L().filter(x=>x.id!==id));nttPaint()}};
 function nttPaint(){try{const D0=document.getElementById('dash');if(!D0)return;
@@ -18062,10 +18063,10 @@ DECO.add('성경 🎧',{root:'#v-bible, #bbsb, body',deep:true,wait:200,now:true
 document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.bpem .bph');if(!h||e.target.closest('.hdrag'))return;h.parentNode.classList.toggle('open')})}
 
 /* ===== v472: 세부 평가 — ① 오늘 일정(실제·계획)을 보고 자동 판정 ② 전체 항목 한 번에 체크 ③ 오늘 화면에 ‘오늘 챙길 것’ ===== */
-const CRK_STOP=/^(시간|기록|하기|전체|오늘|완료|지키기|운동|관리|직접|체크|매일|하루|종류|무관)$/;
+const CRK_STOP=/^(쓰기|보기|듣기|읽기|먹기|시간|기록|하기|전체|오늘|완료|지키기|운동|관리|직접|체크|매일|하루|종류|무관)$/;
 function crKw(it){const n=String(it.n||'');let ws=n.split(/[\s·,\/()~+&]+/).map(w=>w.replace(/(하기|하고|과|와|을|를)$/,'')).filter(w=>w.length>=2&&!CRK_STOP.test(w));if(!ws.length&&n.trim().length>=2)ws=[n.trim()];let re=null;try{const g=CR_GUESS.find(([r])=>r.test(n));if(g)re=g[0]}catch(e){}return{ws,re}}
 function crBlkHit(it,L){const K=crKw(it);return(L||[]).find(b=>{const t=String(b.act||b.cat||'');return t.trim()&&(K.ws.some(w=>t.includes(w))||(K.re&&K.re.test(t)))})||null}
-crEval=function(o,k){const L=crList(k).filter(it=>+it.w>0);if(!L.length)return null;const M=((o.crit||{})[k])||{};let sw=0,sv=0;
+crEval=function(o,k){const HI=SET.crHide||{};const L=crList(k).filter(it=>+it.w>0&&!(HI[k+'|'+it.n]&&o.date>=HI[k+'|'+it.n]));if(!L.length)return null;const M=((o.crit||{})[k])||{};let sw=0,sv=0;
   const rows=L.map(it=>{const S=crSrc(it.src);let r={v:0,t:''};try{r=crAutoEval(it,o,S)||r}catch(e){}
     let pb=null;try{if(!(r.v>0)){const tb=crBlkHit(it,o.time);if(tb)r={v:1,t:`실제 일정 “${tb.act||tb.cat}”`,sch:1}}pb=crBlkHit(it,o.plan)}catch(e){}
     const man=M[it.id];const na=man===-1||(man==null&&!pb&&!crApp(it,o,r));const v=typeof man==='number'&&man>=0?Math.min(1,man):r.v;const rev=crRev(it);const ev=rev?1-v:v;if(!na){sw+=+it.w;sv+=+it.w*ev}return{it,auto:r,man,v,ev,rev,na,pb}});
@@ -22987,7 +22988,7 @@ addEventListener('resize',()=>{all=true;later()});addEventListener('load',()=>{a
  function paintNow(){const B=document.getElementById('dayBody');let el=document.getElementById('v647-now');if(!B||!isT()||!X()||document.getElementById('v-day').hidden){if(el&&!isT())el.remove();return}
   const n=nowM(),R=X().rows().filter(r=>!r.done&&!r.no),cur=R.find(r=>M(r.p.s)<=n&&n<M(r.p.e)),nx=R.find(r=>M(r.p.s)>n),pend=(window.__drPend||[]).filter(x=>x.sleep||x.d!==D.date||R.some(r=>r.p.id===x.p.id)),ms=must();
   const row=(r,c,l)=>`<div class="v647-r ${c}"><span><small>${l} ${r.p.s}${c==='v647-nw'?'~'+r.p.e:''}</small><b>${r.emo} ${esc(r.nm)}</b></span>${c==='v647-nw'?`<button class="btn small" data-nwok="${r.key}">✓ 했어요</button>`:''}</div>`;
-  const ch=(pend.length?`<button type="button" class="ov" data-nwov="1">⏰ 했나요? ${pend.length}</button>`:'')+ms.slice(0,4).join('')+(ms.length>4?`<button type="button" data-nwov="1">외 ${ms.length-4}</button>`:'')+(()=>{const H=SET.habits.filter(h=>{try{return habDue(h.id,D.date)}catch(e){return true}}),A=X().rows(),t=H.length+A.length;return t?`<button type="button" data-nwov="1">🔁 루틴 ${H.filter(h=>D.habits[h.id]).length+A.filter(r=>r.done).length}/${t}</button>`:''})()+(n>=19*60?'<button type="button" class="nt" data-qropen="1">🌙 하루 마무리</button>':'');
+  const ch=(pend.length?`<button type="button" class="ov" data-nwov="1">⏰ 했나요? ${pend.length}</button>`:'')+(pend.some(x=>x.p)?'<button type="button" data-v657y="1">✓ 모두 계획대로</button>':'')+ms.slice(0,4).join('')+(ms.length>4?`<button type="button" data-nwov="1">외 ${ms.length-4}</button>`:'')+(()=>{const H=SET.habits.filter(h=>{try{return habDue(h.id,D.date)}catch(e){return true}}),A=X().rows(),t=H.length+A.length;return t?`<button type="button" data-nwov="1">🔁 루틴 ${H.filter(h=>D.habits[h.id]).length+A.filter(r=>r.done).length}/${t}</button>`:''})()+(n>=19*60?'<button type="button" class="nt" data-qropen="1">🌙 하루 마무리</button>':'');
   const h=(cur?row(cur,'v647-nw','지금'):'')+(nx?row(nx,cur?'v647-nx':'','다음'):'')+(ch?`<div class="v647-c"${cur||nx?'':' style="margin-top:0"'}>${ch}</div>`:'');
   if(!h){if(el)el.remove();return}if(!el){el=document.createElement('section');el.id='v647-now';el.className='card nocol'}if(el.nextElementSibling!==B)B.before(el);if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}}
  {const _r=renderDay;renderDay=function(){const r=_r.apply(this,arguments);setTimeout(paintNow,60);setTimeout(paintNow,500);return r}}
@@ -23566,6 +23567,7 @@ addEventListener('resize',()=>{all=true;later()});addEventListener('load',()=>{a
  function dots(c){const e=c.parentNode.querySelector('.afdots');if(!e)return;const k=Math.round(c.scrollLeft/(c.clientWidth||1)),N=c.children.length;if(e.children.length!==N)e.innerHTML='<i></i>'.repeat(N);[...e.children].forEach((x,i)=>{const o=i===k;if(x.classList.contains('on')!==o)x.classList.toggle('on',o)})}
  function run(){const v=V();if(!v||v.hidden)return;const c=v.querySelector('#dash .topcard .afc'),b=v.querySelector('.card.topbar');const L=items(),multi=typeof ZMD!=='undefined'&&ZMD>0;const on=!multi&&!!(c||b);if(v.classList.contains('v656on')!==on)v.classList.toggle('v656on',on);if(v.classList.contains('v656m')!==multi)v.classList.toggle('v656m',multi);
   const was=n;n=on?L.length:0;if(was!==n&&b&&window.gjTopLine)gjTopLine();if(!on||!c)return;
+  /* v657: 읽을거리는 하루 하나, 제안은 하나만 */{const g=k=>[...c.querySelectorAll(':scope>.afs')].filter(e=>k(e.dataset.hs||''));const rd=g(h=>/^(mem|quote|vision|affp|step)$/.test(h));if(rd.length>1){const i=Math.floor(parseD(today())/864e5)%rd.length;rd.forEach((e,j)=>{if(j!==i)e.remove()})}g(h=>/^sg-/.test(h)).slice(1).forEach(e=>e.remove());if(D&&String(D.affirm||'').trim())g(h=>h==='aff').forEach(e=>e.remove())}
   const have=[...c.querySelectorAll(':scope>.afs.v656s')],al=[...c.querySelectorAll(':scope>.afs[data-hs="al"]')];const tx=e=>e.textContent.replace(/알림\s*\d+\/\d+|[🔔›\s]/gu,'');const A=new Set(al.map(tx).map(t=>t.replace(/^알림/,'')));
   const dup=[...c.querySelectorAll(':scope>[data-bm]')].filter(e=>A.has(tx(e)));
   const sig=JSON.stringify(L);const ref=al[al.length-1]||null;const pos=!have.length||(ref?ref.nextElementSibling===have[0]:c.firstElementChild===have[0]);const same=c.dataset.mxs===sig&&have.length===L.length&&pos;
@@ -23575,8 +23577,62 @@ addEventListener('resize',()=>{all=true;later()});addEventListener('load',()=>{a
   /* 보던 칸을 그대로(새로 그려져도), 처음에는 첫 알림부터 */
   {const w=c.clientWidth;if(w&&SET.topPin==null){const K=[...c.children].map((_,i)=>keyOf(c,i));let i=LK==null?0:K.indexOf(LK);if(i<0)i=Math.min(Math.round(c.scrollLeft/w),K.length-1);if(!mv&&(TOPI!==i||Math.abs(c.scrollLeft-i*w)>2)){TOPI=i;c.scrollLeft=i*w}if(LK==null)LK=K[i]}}
   if(!c.dataset.mxb){c.dataset.mxb='1';c.addEventListener('scroll',()=>{mv=1;clearTimeout(mt);mt=setTimeout(()=>{mv=0;LK=keyOf(c,Math.round(c.scrollLeft/(c.clientWidth||1)))},140);requestAnimationFrame(()=>dots(c))},{passive:true})}dots(c)}
- let q=0;const soon=()=>{clearTimeout(q);q=setTimeout(()=>{try{run()}catch(e){console.warn('v656',e)}},50)};window.gjMx=run;
+ let q=0;const soon=()=>{clearTimeout(q);q=setTimeout(()=>{try{run()}catch(e){console.warn('v656',e)}},50)};window.gjMx=run;window.gjMxTo=k=>{LK=k;try{run()}catch(e){}};
  const v=V();if(v)new(window.__MO0||MutationObserver)(L=>{if(L.some(m=>!(m.target.closest&&m.target.closest('.afdots'))))soon()}).observe(v,{childList:true,subtree:true,attributes:true,attributeFilter:['data-h']});
  {const _r=renderDay;renderDay=function(){const r=_r.apply(this,arguments);soon();return r}}
+})();
+</script>
+<script id="v657-less">
+/* v657: 챙길 것은 지금 할 것만 먼저(기둥별은 접어 둠) · 한 달 안 쓴 항목 숨기기 · 모두 계획대로 · 알림창 칸 줄이기 */
+(function(){'use strict';
+ const st=document.createElement('style');st.textContent=`
+ #dash .topcard>#v639-bkw{position:absolute;right:6px;top:32px;margin:0;padding:4px 7px;font-size:0;line-height:1.2}#dash .topcard>#v639-bkw::after{content:'⚠️ 백업';font-size:.68rem}
+ .card.topbar .fwh>[data-fold]{flex:none;overflow:visible}
+ .v657n{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 4px}.v657n .crqc{font-size:.96rem;min-height:42px;padding:8px 13px}.v657h{display:flex;align-items:baseline;gap:6px;margin:10px 0 0;font-size:.88rem;color:var(--muted)}.v657h b{color:var(--ink);font-size:1rem}
+ .v657s{display:flex;align-items:center;gap:0;width:100%;margin:10px 0 0;padding:9px 6px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--ink);font:inherit;font-size:.78rem}.v657s span{flex:1;min-width:0;text-align:center;white-space:nowrap}.v657s span b{display:block;font-size:.8rem}.v657s em{flex:none;font-style:normal;color:var(--muted);padding:0 4px}
+ .v657g[hidden]{display:none!important}.v657t{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.v657t input{width:21px;height:21px;flex:none;margin:0}.v657t span{flex:1;min-width:0}.v657t small{color:var(--muted)}`;document.head.appendChild(st);
+ const isT=()=>D&&D.date===today();
+ /* ---------- 지금 할 것 ---------- */
+ const AUTO=new Set(['sleep','wake','latebed','oversleep','steps','move','shower','cyclife','finrec']);const SL=[['m','🌅','아침'],['d','☀️','낮'],['e','🌙','저녁']];
+ const slot=()=>{const h=new Date().getHours();return h>=4&&h<11?0:h>=11&&h<17?1:2};
+ const RM=/큐티|기도|말씀|성경|묵상|영양제|비타민|체중|몸무게|스트레칭|다짐|공복|우선순위/,RE=/감사|감정|생각|일기|가계부|예산|간식|야식|아내|남편|사랑|가족|아이|운동|근력|유산소|러닝|달리|산책|골프|기타|돌아보|안\s?싸우|양육|독서/;
+ const slOf=r=>{if(r.pb&&r.pb.s){const h=+r.pb.s.slice(0,2);return h<11?0:h<17?1:2}const n=String(r.it.n||'');return RM.test(n)||/^(qt|pray|bible|pri|supp)$/.test(r.it.src||'')?0:RE.test(n)||/^(grat|emo|thought|strength|cardio|spend)$/.test(r.it.src||'')?2:1};
+ let ST={k:'',ids:[]};
+ function pick(){const L=[];(window.gjCrqDataRaw||crqData)().G.forEach(([k,R])=>R.forEach(r=>{if(!r.rev)L.push({k,r,id:k+'|'+r.it.id})}));const s=slot(),key=today()+s;const un=L.filter(x=>x.r.man!==-1&&x.r.v<1&&!AUTO.has(x.r.it.src)&&!/걸음|^잠$|수면/.test(x.r.it.n));
+  const must=x=>{try{return gjTier.tierOf('c:'+x.id)==='must'}catch(e){return false}};const rk=x=>{const t=slOf(x.r);return must(x)?0:x.r.pb&&t===s?1:t===s?2:t<s?3:9};
+  const choose=()=>un.map(x=>({x,o:rk(x)})).filter(z=>z.o<9).sort((a,b)=>a.o-b.o||(+b.x.r.it.w||0)-(+a.x.r.it.w||0)).slice(0,6).map(z=>z.x.id);
+  let cur=ST.k===key?ST.ids.map(i=>L.find(x=>x.id===i)).filter(Boolean):[];if(!cur.length||cur.every(x=>x.r.v>=1||x.r.man===-1)){ST={k:key,ids:choose()};cur=ST.ids.map(i=>L.find(x=>x.id===i)).filter(Boolean)}
+  return{s,L:cur,left:cur.filter(x=>x.r.v<1&&x.r.man!==-1).length}}
+ const AK='gj-v657a',aOpen=()=>{try{return localStorage.getItem(AK)==='1'}catch(e){return false}};
+ {const _t=crqTodoHTML;crqTodoHTML=function(){const h=_t.apply(this,arguments);try{if(!isT()||CRQPICK)return h;const t=document.createElement('template');t.innerHTML=h;const B=t.content.querySelector('.crtbody'),on=t.content.querySelector('[data-crtab="c"].on');if(!B||!on)return h;const G=[...B.querySelectorAll(':scope>.crqg')];if(!G.length)return h;const P=pick(),op=aOpen();
+   const w=document.createElement('div');w.className='v657g';if(!op)w.hidden=true;const kids=[...B.children];kids.filter(e=>e!==kids[0]||!e.classList.contains('crqtop')).forEach(e=>w.appendChild(e));
+   const sc=G.map(g=>{const i=g.querySelector('[data-crex]'),k=i&&i.dataset.crex,v=+(D.score[k])||0;return k?`<span>${AREA_E[k]||'•'}<b>${Math.round(v*10)}</b></span>`:''}).join('');
+   const box=document.createElement('div');box.innerHTML=`<div class="v657h"><b>${SL[P.s][1]} 지금</b>${P.L.length?`${P.L.length-P.left}/${P.L.length}`:'다 했습니다 🎉'}</div>${P.L.length?`<div class="v657n">${P.L.map(x=>crqChip(x.k,x.r).replace('</i> ',`</i> ${AREA_E[x.k]||''} `)).join('')}</div>`:''}<button type="button" class="v657s" data-v657a="1" aria-expanded="${op}" aria-label="기둥별로 모두 보기">${sc}<em>${op?'▴':'▾'}</em></button>`;
+   const top=B.querySelector(':scope>.crqtop');if(top){[...box.childNodes].forEach(n=>top.before(n));top.hidden=false;w.prepend(top);const c=document.createElement('button');c.type='button';c.className='crqc';c.dataset.v657c='1';c.textContent='🧹 정리';top.appendChild(c)}else B.prepend(...box.childNodes);B.appendChild(w);
+   const sm=t.content.querySelector('summary small');if(sm&&P.left)sm.textContent=sm.textContent.replace(/남은 \d+개/,`지금 ${P.left}개 ·`);
+   return t.innerHTML}catch(e){console.warn('v657',e);return h}}}
+ let ls=slot();setInterval(()=>{const s=slot();if(s!==ls&&!document.hidden){ls=s;try{crqPaint()}catch(e){}}},60000);
+
+ /* ---------- 한 달 안 쓴 항목 ---------- */
+ const born=id=>{const t=parseInt(String(id).slice(2,10),36);return t>1.6e12&&t<2.5e12?t:0};
+ /* 최근에 새로 만든 항목은 묻지 않음(복원 등으로 한꺼번에 다시 만들어진 것은 제외) */const fresh=id=>{const t=born(id);if(!t||Date.now()-t>=30*864e5)return false;let n=0;try{SCORE.forEach(([k])=>crList(k).forEach(x=>{if(Math.abs(born(x.id)-t)<6e4)n++}))}catch(e){}return n<6};
+ async function unused(){const M=await allMap(),T=today(),days=[];for(let i=1;i<=30;i++){const o=M.get(addD(T,-i));if(o&&hasAny(o))days.push(o)}if(days.length<20)return[];const R=[];SCORE.forEach(([k])=>{const U={};let L=[];try{L=crList(k).filter(it=>+it.w>0&&!crRev(it)&&!(SET.crHide||{})[k+'|'+it.n])}catch(e){}if(!L.length)return;days.concat(D&&D.date===T?[D]:[]).forEach(o=>{let E=null;try{E=crEval(o,k)}catch(e){}if(E)E.rows.forEach(r=>{if(r.v>0||r.pb)U[r.it.id]=1})});L.forEach(it=>{if(U[it.id]||fresh(it.id))return;try{if(gjTier.tierOf(`c:${k}|${it.id}`)==='must')return}catch(e){}R.push({k,it})})});return R}
+ let UN=[];const askable=()=>UN.length>=3&&!(SET.crTidy&&SET.crTidy>addD(today(),-30));
+ async function tidy(){UN=await unused();const S=$('#sheet');const H=[];SCORE.forEach(([k])=>{try{crList(k).forEach(it=>{if((SET.crHide||{})[k+'|'+it.n])H.push({k,it})})}catch(e){}});S.hidden=false;const row=(x,c,a)=>`<label class="v657t"><input type="checkbox" data-${a}="${esc(x.k+'|'+x.it.n)}" ${c?'checked':''}><span>${AREA_E[x.k]||''} ${esc(x.it.n)}</span></label>`;
+  S.innerHTML=`<div class="sheetbox" role="dialog" aria-label="챙길 것 정리"><div class="shead"><b>🧹 한 달 동안 안 한 것</b><button class="del" id="v657x">닫기</button></div>${UN.length?UN.map(x=>row(x,true,'uh')).join('')+'<button class="btn" id="v657ok" style="width:100%;margin-top:12px"></button>':'<p class="empty">없습니다.</p>'}${H.length?`<div class="shead" style="margin-top:18px"><b>숨긴 것</b></div>${H.map(x=>row(x,false,'us')).join('')}<button class="btn ghost" id="v657bk" style="width:100%;margin-top:12px">고른 것 다시 보이기</button>`:''}</div>`;
+  const close=()=>{S.hidden=true;S.innerHTML=''};const done=async()=>{SET.crTidy=today();await saveSet().catch(()=>{});UN=await unused();close();try{applyDraft(D)}catch(e){}schedule();renderDay()};$('#v657x').onclick=close;S.onclick=e=>{if(e.target===S)close()};
+  const ok=$('#v657ok');if(ok){const n=()=>S.querySelectorAll('[data-uh]:checked').length,l=()=>{ok.textContent=n()?`${n()}개 숨기기`:'모두 그대로 두기'};l();S.addEventListener('change',l);ok.onclick=async()=>{ok.disabled=true;SET.crHide=Object.assign({},SET.crHide);S.querySelectorAll('[data-uh]:checked').forEach(c=>SET.crHide[c.dataset.uh]=today());await done()}}
+  const bk=$('#v657bk');if(bk)bk.onclick=async()=>{const h=Object.assign({},SET.crHide);S.querySelectorAll('[data-us]:checked').forEach(c=>delete h[c.dataset.us]);SET.crHide=h;await done()}}
+ window.gjCrTidy=tidy;
+ {const _l=window.gjDayLines;window.gjDayLines=()=>{const L=_l?_l():[];if(askable())L.push(['td',`🧹 한 달 동안 안 한 것 <b>${UN.length}개</b> 숨길까요?`]);return L}}
+ {const _t=window.gjDayTap;window.gjDayTap=k=>k==='td'?tidy():_t&&_t(k)}
+ {const iv=setInterval(()=>{if(!document.documentElement.classList.contains('gjready'))return;clearInterval(iv);setTimeout(async()=>{try{UN=await unused();if(window.gjDayBar)gjDayBar()}catch(e){}},5000)},800)}
+
+ /* ---------- 모두 계획대로 ---------- */
+ async function allYes(){const L=(window.__drPend||[]).filter(x=>x.p);if(!L.length)return;const done=[];for(const x of L){const key='d|'+x.d+'|'+x.p.id;await gjDrRecord(key,true);done.push({d:x.d,id:x.p.id})}
+  const aft=()=>{try{applyDraft(D)}catch(e){}schedule();renderDay();if(window.gjDrRefresh)gjDrRefresh()};aft();
+  toastAct(`✓ ${done.length}개를 계획대로 기록했습니다.`,'되돌리기',async()=>{for(const d of new Set(done.map(x=>x.d))){const I=done.filter(x=>x.d===d).map(x=>x.id);await wcEdit(d,o=>{o.time=(o.time||[]).filter(t=>!I.includes(t.from));if(o.drAns)I.forEach(i=>delete o.drAns[i])})}aft()});setTimeout(()=>{const c=document.querySelector('#dash .afc'),i=c?[...c.children].findIndex(e=>/되돌리기/.test(e.textContent)):-1;if(i>=0&&window.gjMxTo)gjMxTo('al'+i)},700)}
+ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let b;if(t.closest('[data-v657a]')){e.preventDefault();e.stopPropagation();try{localStorage.setItem(AK,aOpen()?'0':'1')}catch(x){}CRQOPEN=true;crqPaint()}else if(t.closest('[data-v657c]')){e.preventDefault();e.stopPropagation();tidy()}else if(b=t.closest('[data-v657y]')){e.preventDefault();e.stopPropagation();b.disabled=true;allYes()}},true);
+ try{setInterval(()=>{if(!document.hidden)nttPaint()},30000)}catch(e){}
 })();
 </script>
