@@ -15159,7 +15159,7 @@ cpPaint=function(){try{if(curSection!=='day'||(mode!=='run'&&mode!=='start')||ZM
   const sc=B.querySelector(':scope>.sched');if(!sc)return;
   const pl=(D.plan||[]).map((b,i)=>({b,i})).filter(x=>x.b.s&&x.b.e).sort((a,z)=>a.b.s<z.b.s?-1:1);const L=pl.filter(x=>!planDone(x.b));const T=cur===today();const n=new Date(),nm=n.getHours()*60+n.getMinutes();
   const cu=T?L.find(x=>mins('00:00',x.b.s)<=nm&&nm<mins('00:00',x.b.e)):null;const done=pl.length-L.length;
-  const h=`<div class="cpbar cpmini"><div class="cpb1"><button type="button" class="cpm" data-hrsm="1" title="화면에 보일 시간">🕓 표시 시간</button><button type="button" class="cpm" data-zzzsl="1" title="잘 시간">🌙 잘 시간</button>${!pl.length?'<button type="button" class="cpm" disabled title="복사할 계획 없음" style="opacity:.45">📋<small>0</small></button>':L.length?`<button type="button" class="cpm" data-cpplan="1" title="계획 그대로 복사" aria-label="계획 그대로 복사">📋<small>${L.length}</small></button>`:'<span class="cpok">📋 모두 옮김 ✓</span>'}${cu?`<button type="button" class="cpm" data-cpnow="${cu.i}" title="지금 하는 중 완료">✓</button>`:''}<button type="button" class="cpm" data-cptog="1" title="체크" aria-label="체크" ${pl.length?'':'disabled style="opacity:.45"'}>☑<small>${done}/${pl.length}</small></button><button type="button" class="cpm dtb" data-dtpl="1" title="하루 틀" aria-label="하루 틀">🗂</button></div>
+  const h=`<div class="cpbar cpmini"><div class="cpb1"><button type="button" class="cpm" data-hrsm="1" title="화면에 보일 시간">🕓 표시 시간</button><button type="button" class="cpm" data-zzzsl="1" title="잘 시간">🌙 잘 시간</button>${window.gjSleepChip?gjSleepChip():""}${!pl.length?'<button type="button" class="cpm" disabled title="복사할 계획 없음" style="opacity:.45">📋<small>0</small></button>':L.length?`<button type="button" class="cpm" data-cpplan="1" title="계획 그대로 복사" aria-label="계획 그대로 복사">📋<small>${L.length}</small></button>`:'<span class="cpok">📋 모두 옮김 ✓</span>'}${cu?`<button type="button" class="cpm" data-cpnow="${cu.i}" title="지금 하는 중 완료">✓</button>`:''}<button type="button" class="cpm" data-cptog="1" title="체크" aria-label="체크" ${pl.length?'':'disabled style="opacity:.45"'}>☑<small>${done}/${pl.length}</small></button><button type="button" class="cpm dtb" data-dtpl="1" title="하루 틀" aria-label="하루 틀">🗂</button></div>
    <div class="cpl2" ${CPOPEN?'':'hidden'}>${pl.map(x=>{const d=planDone(x.b);return`<div class="rnp ${d?'dn':''}"><button type="button" data-cpnow="${x.i}" ${d?'disabled':''} aria-label="계획대로 했다고 기록">${d?'☑':'☐'}</button><span><i class="cdot" style="background:${catColor(x.b.cat)}"></i>${esc(x.b.s)}~${esc(x.b.e)} ${esc(x.b.act||x.b.cat)}</span></div>`}).join('')}</div></div>`;
   const st=sc.querySelector(':scope>.stool');if(st)st.insertAdjacentHTML('afterend',h);else sc.insertAdjacentHTML('afterbegin',h)}catch(e){console.warn('cpbar',e)}};
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-cptog]');if(!t)return;e.preventDefault();e.stopPropagation();CPOPEN=!CPOPEN;const L=t.closest('.cpbar').querySelector('.cpl2');if(L)L.hidden=!CPOPEN;t.innerHTML=t.innerHTML.replace(/[▴▾]/,CPOPEN?'▴':'▾')},true);
@@ -16419,7 +16419,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/657})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/658})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -22869,7 +22869,7 @@ addEventListener('resize',()=>{all=true;later()});addEventListener('load',()=>{a
    {title:'🔁 습관과 반복',desc:'매일의 습관부터 주기적인 일까지 한곳에서 관리합니다.',keys:[]},
    {title:'🎯 목표와 성장',desc:'방향을 정하고 성과를 돌아봅니다.',keys:['vision','goal','mine','pillar','pmd','wins','years','report','review','score','rfx','me']},
    {title:'📚 기록과 학습',desc:'생각과 자료를 기록하고 다시 활용합니다.',keys:['note','bible','lines','book','rec']},
-   {title:'🏡 일상 관리',desc:'일상에 필요한 기능만 모았습니다. 평소에는 오늘 화면만 사용해도 됩니다.',keys:['people','budget','care','stuff']},
+   {title:'🏡 일상 관리',desc:'일상에 필요한 기능만 모았습니다.  오늘 화면만 사용해도 됩니다.',keys:['people','budget','care','stuff']},
    {title:'⚙️ 앱과 환경',desc:'설정과 백업을 관리합니다.',keys:['export']}
   ];
   const render=()=>{
@@ -23319,7 +23319,8 @@ addEventListener('resize',()=>{all=true;later()});addEventListener('load',()=>{a
  const mornS=b=>slp(b)&&b.s&&b.e&&M(b.s)<300&&M(b.e)>M(b.s);
  function sleepNow(){const p=prv(),E=((p&&p.time)||[]).filter(eveS).sort((a,b)=>len(b.s,b.e)-len(a.s,a.e)),W=((D&&D.time)||[]).filter(mornS).sort((a,b)=>len(b.s,b.e)-len(a.s,a.e));const sl=(D&&D.sleep)||{};
   if(sl.bed&&sl.wake)return{s:sl.bed,e:sl.wake};const x=E.find(b=>b.e!=='00:00');if(x)return{s:x.s,e:x.e};const z=E.find(b=>b.e==='00:00'),m=W[0];if(z&&m&&m.s==='00:00')return{s:z.s,e:m.e};if(m)return{s:m.s,e:m.e};return null}
- const sleepRow=()=>{if(!D||D.date>today())return'';const v=sleepNow();return`<button type="button" class="v654-sl" data-v654sl="1">😴 <span>${v?`${v.s} ~ ${v.e} <small>${hmk(len(v.s,v.e))}</small>`:'잠'}</span><small>${v?'고치기 ›':'＋'}</small></button>`};
+ /* v658: 시간표 위에 늘 띄우지 않고 🕓 시각을 눌러 편 줄에만 */
+ window.gjSleepChip=()=>{if(!D||D.date>today())return'';const v=sleepNow();return`<button type="button" class="cpm" data-v654sl="1" title="지난밤 잠 고치기">😴 ${v?v.s+'~'+v.e:'지난밤 잠'}</button>`};
  function timeSheet(ttl,s,e,save,del){const S=$('#sheet');S.hidden=false;
   S.innerHTML=`<div class="sheetbox" role="dialog" aria-label="${esc(ttl)}"><div class="shead"><b>${esc(ttl)}</b><button class="del" id="v654x">닫기</button></div>${[['s','시작',s],['e','끝',e]].map(([k,l,v])=>`<div class="v654-t"><span>${l}</span><button type="button" data-k="${k}" data-n="-10" aria-label="${l} 10분 당기기">−</button><input type="time" id="v654${k}" value="${v}" aria-label="${l}"><button type="button" data-k="${k}" data-n="10" aria-label="${l} 10분 늦추기">＋</button></div>`).join('')}<p id="v654l" style="text-align:center;margin:6px 0 12px;font-weight:700"></p><div class="row" style="gap:8px">${del?'<button class="btn ghost" id="v654d" style="flex:1">지우기</button>':''}<button class="btn" id="v654ok" style="flex:2">저장</button></div></div>`;
   const a=$('#v654s'),b=$('#v654e'),lb=()=>{$('#v654l').textContent=a.value&&b.value?hmk(len(a.value,b.value)):''};lb();a.oninput=b.oninput=lb;$('#v654x').onclick=()=>shut(S);S.onclick=ev=>{if(ev.target===S)shut(S)};
@@ -23336,7 +23337,6 @@ addEventListener('resize',()=>{all=true;later()});addEventListener('load',()=>{a
  window.gjSleepSheet=sleepSheet;
  function ghoSheet(kind,id){const p=prv(),b=p&&(p[kind]||[]).find(x=>x.id===id);if(!b)return;if(kind==='time'&&eveS(b))return sleepSheet();const d=D.date,pd=p.date;
   timeSheet(`${md(pd)} ${b.act||b.cat}`,b.s,b.e,async(s,e)=>{await wcEdit(pd,o=>{const x=(o[kind]||[]).find(x=>x.id===id);if(x){x.s=s;x.e=e;delete x.hcs}});await reDay(d);toast('저장했습니다.')},async()=>{await wcEdit(pd,o=>{o[kind]=(o[kind]||[]).filter(x=>x.id!==id)});await reDay(d)})}
- {const _s=schedHTML;schedHTML=function(ctx){const h=_s.apply(this,arguments);try{if(typeof ZMD!=='undefined'&&ZMD>0)return h;return h.replace('<div class="sched">','<div class="sched">'+sleepRow())}catch(e){return h}}}
 
  /* ---------- 📔 일기 초안: 그날 실제 기록만 모음 ---------- */
  const uq2=L=>[...new Set(L.map(x=>String(x||'').trim()).filter(Boolean))];const tk=x=>typeof x==='string'?x:x&&x.text||'';
