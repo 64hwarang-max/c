@@ -5359,11 +5359,12 @@ function openHrsMgr(done){const S=$('#sheet');S.hidden=false;let a=SET.tlS??0,z=
     $('#hr24').onclick=()=>{a=0;z=24;draw()};$('#hrok').onclick=async()=>{SET.tlS=a;SET.tlE=z;await saveSet().catch(()=>{});close();toast(`🕓 시간표를 ${pad(a)}시~${z}시로 보여 줍니다.`);done&&done();widgetSoon()}};draw()}
 function tlHTML(kind,editable){HPX=Math.max(16,Math.min(110,+SET.hpx||31));const arr=D[kind]||[];const[st,en]=tlRange(D);const H=[];for(let h=st;h<en;h++)H.push(h);
   let g=`<div class="tl" ${editable?`data-kind="${kind}" data-st="${st}"`:''} style="height:${H.length*HPX}px">${H.map((h,i)=>`<div class="hr" style="top:${i*HPX}px" ${editable?`data-hh="${kind}|${h}"`:''}><span>${pad(h)}</span></div>`).join('')}`;
-  const LN=arr.map((b,i)=>{if(!b.s)return null;const s0=mins('00:00',b.s),e0=b.e?mins('00:00',b.e):s0+60;const e1=e0<=s0?1440:e0;return{i,s:s0,e:Math.max(e1,s0+24*60/HPX)}}).filter(Boolean).sort((a,b)=>a.s-b.s||b.e-a.e);
+  const AG=window.gjAppGrp&&kind==='time'?gjAppGrp(arr):{};const LN=arr.map((b,i)=>{if(!b.s||AG[i]===0)return null;if(AG[i]){const s0=mins('00:00',b.s);return{i,s:s0,e:Math.max(s0+AG[i].m,s0+24*60/HPX)}}const s0=mins('00:00',b.s),e0=b.e?mins('00:00',b.e):s0+60;const e1=e0<=s0?1440:e0;return{i,s:s0,e:Math.max(e1,s0+24*60/HPX)}}).filter(Boolean).sort((a,b)=>a.s-b.s||b.e-a.e);
   {const lanes=[];LN.forEach(x=>{let k=lanes.findIndex(z=>z<=x.s);if(k<0){k=lanes.length;lanes.push(0)}lanes[k]=x.e;x.lane=k});LN.forEach(x=>{x.n=Math.max(1,...LN.filter(y=>y.s<x.e&&y.e>x.s).map(y=>y.lane+1))})}
   const LM=Object.fromEntries(LN.map(x=>[x.i,x]));
-  arr.forEach((b,i)=>{if(!b.s)return;const s0=mins('00:00',b.s),e0=b.e?mins('00:00',b.e):s0+60;const e1=e0<=s0?1440:e0;const cs=Math.max(s0,st*60),ce=Math.min(e1,en*60);if(ce<=cs)return;const top=(cs-st*60)*HPX/60,hh=Math.max(22,(ce-cs)*HPX/60-2);const n=b.noteId&&NOTES.get(b.noteId);
+  arr.forEach((b,i)=>{if(!b.s||AG[i]===0)return;const s0=mins('00:00',b.s),e0=AG[i]?s0+AG[i].m:b.e?mins('00:00',b.e):s0+60;const e1=e0<=s0?1440:e0;const cs=Math.max(s0,st*60),ce=Math.min(e1,en*60);if(ce<=cs)return;const top=(cs-st*60)*HPX/60,hh=Math.max(22,(ce-cs)*HPX/60-2);const n=b.noteId&&NOTES.get(b.noteId);
     const ln=LM[i]||{lane:0,n:1};const lp=ln.n>1?`left:calc(18px + (100% - 20px) * ${ln.lane} / ${ln.n});right:auto;width:calc((100% - 20px) / ${ln.n} - 2px);`:'';
+    if(AG[i]){g+=`<button type="button" class="sblk ro v659g${ln.n>1?' lane':''}" data-v659g="${AG[i].ids.map(esc).join(',')}" style="top:${top}px;height:${hh}px;${lp}--c:${catColor(b.cat)}">${AG[i].n} <b>${AG[i].m}분</b></button>`;return}
     g+=`<button class="sblk ${editable?'':'ro'}${ln.n>1?' lane':''}" data-bk="${kind}|${i}" data-bid="${esc(b.id||'')}" style="top:${top}px;height:${hh}px;${lp}--c:${catColor(b.cat)}"><b>${b.apx?'≈':''}${b.s}${b.e?'~'+b.e:''}</b> ${b.rid?'🔁':''}${b.goal?'🎯':''}${AREA_E[b.area||catArea(b.cat)]||''}${esc(b.act||b.cat)}${n?' '+(n.jt?JT[n.jt].e:'📝'):''}${b.who?` 👤${esc(b.who)}`:''}${kind==='time'&&+b.focus?` · ${b.focus}%`:''}${+b.rt?` ⭐${b.rt}`:''}${b.memo?` 💬${esc(b.memo)}`:''}${(b.ph||[]).length?` 📷${b.ph.length}`:''}${editable?`<i class="rsz" aria-hidden="true"></i><i class="bx" data-bdel="${kind}|${i}" role="button" aria-label="블록 삭제">✕</i>`:''}</button>`});
   {const pd=prevDay&&D&&prevDay.date===addD(D.date,-1)?prevDay:null;if(pd)(pd[kind]||[]).forEach(b=>{if(!b.s||!b.e)return;const s0=mins('00:00',b.s),e0=mins('00:00',b.e);if(e0>=s0||e0<=st*60)return;g+=`<div class="sblk ro gho" role="button" tabindex="0" data-v654g="${kind}|${esc(b.id||'')}" style="top:0;height:${Math.max(22,(e0-st*60)*HPX/60-2)}px;--c:${catColor(b.cat)}"><b>↪ 전날 ${b.s}~${b.e}</b> ${esc(b.act||b.cat)}</div>`})}
   if(cur===today()){const nm=new Date().getHours()*60+new Date().getMinutes();if(nm>=st*60&&nm<en*60)g+=`<div class="now" style="top:${(nm-st*60)*HPX/60}px"></div>`}
@@ -11503,13 +11504,13 @@ async function alSync(force){if(ALBUSY)return;const B=typeof BKB==='function'?BK
   ALBUSY=true;try{const t0=new Date();t0.setHours(0,0,0,0);const dk=today();
     const r=await B.sessions({pkgs:L.map(x=>x.pkg),from:t0.getTime()});if(!r||!r.usage){return}
     const raw=(r.list||[]).slice().sort((a,b)=>a.s-b.s);const sig=dk+JSON.stringify(raw.map(x=>[x.p,Math.round(x.s/6e4),Math.round(x.e/6e4)]));if(!force&&sig===ALSIG)return;ALSIG=sig;
-    const per={};raw.forEach(x=>{const a=per[x.p]=per[x.p]||[];const last=a[a.length-1];if(last&&x.s-last.e<=120000)last.e=Math.max(last.e,x.e);else a.push({s:x.s,e:x.e})});
-    const blocks=[];L.forEach(l=>{(per[l.pkg]||[]).forEach(x=>{if(x.e-x.s<60000)return;const s=Math.max(x.s,t0.getTime()),e=Math.min(x.e,t0.getTime()+864e5-60000);if(e<=s)return;blocks.push({l,s:alHM(s),e:alHM(e),k:l.pkg+'|'+alHM(s),min:Math.round((e-s)/6e4)})})});
+    const per={};raw.forEach(x=>{const a=per[x.p]=per[x.p]||[];const last=a[a.length-1];if(last&&x.s-last.e<=20000)last.e=Math.max(last.e,x.e);else a.push({s:x.s,e:x.e})});
+    const blocks=[];L.forEach(l=>{(per[l.pkg]||[]).forEach(x=>{if(x.e-x.s<60000)return;const s=Math.max(x.s,t0.getTime()),e=Math.min(x.e,t0.getTime()+864e5-60000);if(e<=s)return;/* v659: 끝 시각은 시작＋실제 사용한 분 */const mi=Math.max(1,Math.round((e-s)/6e4));blocks.push({l,s:alHM(s),e:alHM(Math.min(Math.floor(s/6e4)*6e4+mi*6e4,t0.getTime()+864e5-60000)),k:l.pkg+'|'+alHM(s),min:mi})})});
     const tot={};blocks.forEach(b=>{tot[b.l.pkg]=(tot[b.l.pkg]||0)+b.min});
     await wcEdit(dk,o=>{o.time=Array.isArray(o.time)?o.time:[];o.alH=o.alH&&typeof o.alH==='object'?o.alH:{};
-      blocks.forEach(b=>{if(b.s>=b.e)return;let x=o.time.find(y=>y.alk===b.k);if(x){x.e=b.e;return}
+      blocks.forEach(b=>{if(b.s>=b.e||(o.alX&&o.alX[b.k]))return;let x=o.time.find(y=>y.alk===b.k);if(x){if(!x.alF)x.e=b.e;return}
         if(o.time.some(y=>y.fmx&&y.s&&y.e&&y.s<b.e&&y.e>b.s&&(y.act||y.cat)===b.l.name))return;
-        const cat=b.l.cat||'';o.time.push({id:uid(),s:b.s,e:b.e,cat,act:b.l.name,area:b.l.area!=null&&b.l.area!==''?b.l.area:(cat?catArea(cat):''),alk:b.k,memo:'📱 앱 사용 기록'})});
+        const cat=b.l.cat||'';o.time.push({id:uid(),s:b.s,e:b.e,cat,act:b.l.name,area:b.l.area!=null&&b.l.area!==''?b.l.area:(cat?catArea(cat):''),alk:b.k,memo:'📱 앱 사용 기록'});/* 10분 안에 다시 켠 것은 앞에서 고른 구분을 따름 */{const n=o.time[o.time.length-1],q=o.time.filter(y=>y!==n&&y.vk&&String(y.alk||'').startsWith(b.l.pkg+'|')&&y.e&&y.e<=n.s&&mins(y.e,n.s)<=10).sort((p,r)=>p.e<r.e?1:-1)[0];if(q){n.vk=q.vk;n.cat=q.cat;n.area=q.area}}});
       L.forEach(l=>{if(l.hid&&l.goal>0&&(tot[l.pkg]||0)>=l.goal&&!o.alH[l.pkg]){o.alH[l.pkg]=1;o.habits=o.habits||{};o.habits[l.hid]=true}})})
   }catch(e){console.warn('alSync',e)}finally{ALBUSY=false}}
 async function alToday(){const B=typeof BKB==='function'?BKB():null;const L=ALK().filter(x=>x.pkg);const m={};if(!B||!B.sessions||!L.length)return m;try{const t0=new Date();t0.setHours(0,0,0,0);const r=await B.sessions({pkgs:L.map(x=>x.pkg),from:t0.getTime()});if(!r||!r.usage)return null;(r.list||[]).forEach(x=>{m[x.p]=(m[x.p]||0)+Math.round((x.e-x.s)/6e4)})}catch(e){}return m}
@@ -16419,7 +16420,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/658})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/659})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -23053,11 +23054,11 @@ addEventListener('resize',()=>{all=true;later()});addEventListener('load',()=>{a
   try{applyDraft(D)}catch(e){}const W=weightsOf(T).W,ax=SCORE.filter(([k])=>W[k]>0);const tk=x=>typeof x==='string'?x:x&&x.text||'';
   let tm=null;try{tm=await store.load(TM)}catch(e){}const pri=[0,1,2].map(i=>{const p=tm&&(tm.pri||[])[i];return p&&p.text?{text:p.text,link:p.link||''}:{text:'',link:''}});
   const sg=[];const push=(text,link)=>{if(text&&sg.length<8&&!sg.some(x=>x.text===text))sg.push({text,link:link||''})};['w','m'].forEach(l=>goalsAt(l,perKey(l,TM)).filter(g=>!g.done).forEach(g=>g.tasks.filter(t=>!t.done).slice(0,3).forEach(t=>push(t.text,g.id+'|'+t.id))));((TASKS&&TASKS.items)||[]).filter(t=>!t.done&&!t.del&&t.due&&t.due<=TM).slice(-8).forEach(t=>push(t.title,t.gl));
-  const steps=[...(P.length?['rec']:[]),'score','grat','next'];let i=0;const g=[...(D.grat||[])];
+  const AU=isN&&window.gjAppUse?await gjAppUse().catch(()=>null):D.appU&&D.appU.t?{D:D.appU}:null;const steps=[...(P.length?['rec']:[]),...(AU?['app']:[]),'score','grat','next'];let i=0;const g=[...(D.grat||[])];
   const keep=()=>{if(steps[i]==='grat'){D.grat=Array.isArray(D.grat)?D.grat:[];S.querySelectorAll('[data-wg]').forEach(x=>{D.grat[+x.dataset.wg]=x.value.trim();g[+x.dataset.wg]=x.value.trim()});schedule()}
    if(steps[i]==='next')S.querySelectorAll('[data-wp]').forEach(x=>{const p=pri[+x.dataset.wp],v=x.value.trim();if(p.text!==v){p.text=v;const s=sg.find(s=>s.text===v);p.link=s?s.link:''}})};
   const close=()=>{S.hidden=true;S.innerHTML='';try{renderDay()}catch(e){}};
-  const body={rec:()=>`<h3>🕘 안 적은 일과 ${P.length}</h3>${P.map((x,n)=>`<div class="v647-s" data-n="${n}"><span>${x.sleep?`🛏️ 잠 <small>${x.sleep.bed}~${x.sleep.wake}</small>`:`${x.d!==T?'어제 ':''}<small>${x.p.s}~${x.p.e}</small> ${esc(x.p.act||x.p.cat)}`}</span><button type="button" data-wy="${n}" aria-label="했어요">✓</button><button type="button" data-wn="${n}" aria-label="안 했어요">✕</button></div>`).join('')||'<p class="empty">모두 적었습니다 🎉</p>'}${P.length>1?'<button class="btn small ghost" data-wall="1" style="margin-top:8px">✓ 모두 계획대로</button>':''}`,
+  const body={app:()=>gjAppHTML(AU),rec:()=>`<h3>🕘 안 적은 일과 ${P.length}</h3>${P.map((x,n)=>`<div class="v647-s" data-n="${n}"><span>${x.sleep?`🛏️ 잠 <small>${x.sleep.bed}~${x.sleep.wake}</small>`:`${x.d!==T?'어제 ':''}<small>${x.p.s}~${x.p.e}</small> ${esc(x.p.act||x.p.cat)}`}</span><button type="button" data-wy="${n}" aria-label="했어요">✓</button><button type="button" data-wn="${n}" aria-label="안 했어요">✕</button></div>`).join('')||'<p class="empty">모두 적었습니다 🎉</p>'}${P.length>1?'<button class="btn small ghost" data-wall="1" style="margin-top:8px">✓ 모두 계획대로</button>':''}`,
    score:()=>`<h3>🍎 오늘 점수</h3>${ax.map(([k,l])=>`<div class="v647-s"><span>${AREA_E[k]||''} ${esc(l)}</span><button type="button" data-ws="${k}|-1" aria-label="${esc(l)} 내리기">−</button><b>${+D.score[k]||'–'}</b><button type="button" data-ws="${k}|1" aria-label="${esc(l)} 올리기">＋</button></div>`).join('')}`,
    grat:()=>`<h3>🙏 감사</h3>${[0,1,2].map(n=>`<input type="text" data-wg="${n}" value="${esc(tk(g[n]))}" aria-label="감사 ${n+1}" placeholder="${n?'':'오늘 감사한 일'}">`).join('')}`,
    next:()=>`<h3>⭐ 내일 꼭 할 것</h3>${pri.map((p,n)=>`<input type="text" data-wp="${n}" value="${esc(p.text)}" aria-label="내일 꼭 할 것 ${n+1}" placeholder="${n+1}">`).join('')}${sg.length?`<div class="v647-c">${sg.map((s,n)=>pri.some(p=>p.text===s.text)?'':`<button type="button" data-wsg="${n}">＋ ${esc(s.text)}</button>`).join('')}</div>`:''}`};
@@ -23384,7 +23385,7 @@ addEventListener('resize',()=>{all=true;later()});addEventListener('load',()=>{a
    ${lv==='y'?`<section><h3>📅 달마다 기록한 날</h3><div class="mo">${[...Array(12)].map((_,i)=>{const v=R.mon[i+1]||0;return`<div>${v||''}<i style="height:${Math.round(v/31*50)}px"></i>${i+1}</div>`}).join('')}</div></section>`:''}
    ${G.length?`<section><h3>🎯 ${now?NM[lv]:'이때'} 목표 <small style="font-weight:400;color:var(--muted)">${G.filter(g=>prog(g)>=1).length}/${G.length}</small></h3>${G.map(g=>{const p=Math.round(prog(g)*100);return`<div class="r"><span>${p>=100?'✅ ':''}${esc(g.title)}</span><span class="t"><i style="width:${p}%"></i></span><b>${p}%</b></div>`}).join('')}</section>`:''}
    ${Q.length?`<section><h3>📔 다시 읽기</h3>${Q.map(x=>`<button type="button" class="q" data-rn="${esc(x.id)}" data-rd="${x.d}" data-ri="${x.dia?1:''}"><small>${md(x.d)} (${WD[parseD(x.d).getDay()]})</small><span>${esc(x.t.replace(/\n+/g,' '))}</span></button>`).join('')}</section>`:''}
-   ${window.gjLearnSec?gjLearnSec(a,b):''}
+   ${window.gjLearnSec?gjLearnSec(a,b):''}${window.gjAppSec?gjAppSec(a,b,m):''}
    ${R.grat.length?`<section><h3>🙏 감사 ${R.grat.length}</h3>${R.grat.slice(-(lv==='w'?7:10)).map(([d,g])=>`<div class="g" style="align-items:baseline"><small style="color:var(--muted);flex:none;width:3.4em">${md(d)}</small><span>${esc(g)}</span></div>`).join('')}</section>`:''}
    ${C.length?`<section><h3>⏱️ 시간을 쓴 곳</h3>${C.map(([c,v])=>`<div class="r"><span>${esc(c)}</span><span class="t"><i style="width:${Math.round(v/C[0][1]*100)}%;--c:${catColor(c)}"></i></span><b>${v>=600?Math.round(v/60)+'시간':hmk(v)}</b></div>`).join('')}</section>`:''}
    ${H.some(x=>x.o)?`<section><h3>🔁 습관</h3>${H.slice(0,8).map(x=>`<div class="r"><span>${esc(x.n)}</span><span class="t"><i style="width:${Math.round(x.o/x.d*100)}%"></i></span><b>${x.o}/${x.d}</b></div>`).join('')}</section>`:''}
@@ -23512,7 +23513,7 @@ addEventListener('resize',()=>{all=true;later()});addEventListener('load',()=>{a
    Object.entries(done).forEach(([i,k])=>{const b=S.querySelector(`[data-i="${i}"][data-k="${k}"]`);if(b)b.classList.add('on')});$('#v655x').onclick=close;S.onclick=e=>{if(e.target===S)close()};
    S.querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{const k=b.dataset.k,I=b.dataset.i==='all'?L.map((_,i)=>i):[+b.dataset.i];for(const d of new Set(I.map(i=>L[i].d)))await setKind(d,I.filter(i=>L[i].d===d).map(i=>L[i].b.id),k);I.forEach(i=>done[i]=k);draw()});
    S.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const x=L[+b.dataset.w];sheetL({m:'video',vk:done[+b.dataset.w],date:x.d,blk:{d:x.d,id:x.b.id}})})};draw()}
- window.gjYtSort=sortSheet;
+ window.gjYtSort=sortSheet;window.gjYtSet=setKind;window.gjYtKinds=()=>Object.entries(VK).map(([k,v])=>[k,v[0],v[1]]);
 
  /* ---------- 모아 보기 ---------- */
  let F='',more=false;const bkTry=b=>((TASKS&&TASKS.items)||[]).filter(t=>!t.del&&(b.sent||[]).includes(t.title)&&String(t.desc||'').includes(`‘${b.title}’`));
@@ -23634,5 +23635,31 @@ addEventListener('resize',()=>{all=true;later()});addEventListener('load',()=>{a
   toastAct(`✓ ${done.length}개를 계획대로 기록했습니다.`,'되돌리기',async()=>{for(const d of new Set(done.map(x=>x.d))){const I=done.filter(x=>x.d===d).map(x=>x.id);await wcEdit(d,o=>{o.time=(o.time||[]).filter(t=>!I.includes(t.from));if(o.drAns)I.forEach(i=>delete o.drAns[i])})}aft()});setTimeout(()=>{const c=document.querySelector('#dash .afc'),i=c?[...c.children].findIndex(e=>/되돌리기/.test(e.textContent)):-1;if(i>=0&&window.gjMxTo)gjMxTo('al'+i)},700)}
  document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let b;if(t.closest('[data-v657a]')){e.preventDefault();e.stopPropagation();try{localStorage.setItem(AK,aOpen()?'0':'1')}catch(x){}CRQOPEN=true;crqPaint()}else if(t.closest('[data-v657c]')){e.preventDefault();e.stopPropagation();tidy()}else if(b=t.closest('[data-v657y]')){e.preventDefault();e.stopPropagation();b.disabled=true;allYes()}},true);
  try{setInterval(()=>{if(!document.hidden)nttPaint()},30000)}catch(e){}
+})();
+</script>
+<script id="v659-app">
+/* v659: 앱 사용은 실제로 쓴 분만 · 시간표에서는 한 칸으로 · 하루 마무리에 오늘 앱 사용시간 */
+(function(){'use strict';
+ const st=document.createElement('style');st.textContent=`.sblk.v659g{pointer-events:auto;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sblk.v659g b{display:inline!important;font-weight:600;opacity:.8}.sblk.lane>.bx,.sblk.lane>.bcp{display:none!important}
+ .v659a{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:.94rem}.v659a>span:first-child{flex:0 0 36%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.v659a .t{flex:1;height:9px;border-radius:5px;background:var(--line);overflow:hidden}.v659a .t i{display:block;height:100%;background:#7986cb;border-radius:5px}.v659a.me .t i{background:#43a047}.v659a>b{flex:none;min-width:4.4em;text-align:right;font-weight:600;font-size:.86rem;white-space:nowrap}.v659s{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}.v659s span{flex:1}`;document.head.appendChild(st);
+ const M=x=>mins('00:00',x),mn=b=>b&&b.s&&b.e?Math.max(0,mins(b.s,b.e)):0,hmm=m=>m>=60?Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':''):m+'분';
+ const pk=b=>String(b.alk||'').split('|')[0];
+ /* 같은 앱·같은 구분이 30분 안에 이어지면 한 칸. {첫 칸:{m,ids,n}, 나머지:0} */
+ window.gjAppGrp=arr=>{const R={};try{const L=arr.map((b,i)=>({b,i})).filter(x=>x.b&&x.b.alk&&!x.b.noteId&&x.b.s&&x.b.e&&x.b.s<x.b.e).sort((a,b)=>a.b.s<b.b.s?-1:1);const last={};L.forEach(x=>{const k=pk(x.b)+'|'+x.b.cat+'|'+(x.b.vk||''),q=last[k];if(q&&M(x.b.s)-q.e<=30){R[q.i].m+=mn(x.b);R[q.i].ids.push(x.b.id||'');q.e=Math.max(q.e,M(x.b.e));R[x.i]=0}else{R[x.i]={m:mn(x.b),ids:[x.b.id||''],n:esc(x.b.act||x.b.cat)};last[k]={i:x.i,e:M(x.b.e)}}})}catch(e){}return R};
+ function grpSheet(ids){const S=$('#sheet');const draw=()=>{const L=(D.time||[]).filter(b=>ids.includes(b.id)).sort((a,b)=>a.s<b.s?-1:1);if(!L.length){S.hidden=true;S.innerHTML='';return}const y=/youtube/.test(L[0].alk||'')&&window.gjYtKinds;S.hidden=false;
+   S.innerHTML=`<div class="sheetbox" role="dialog" aria-label="앱 사용"><div class="shead"><b>${esc(L[0].act||L[0].cat)} ${hmm(L.reduce((a,b)=>a+mn(b),0))}</b><button class="del" id="v659x">닫기</button></div>${y?`<div class="v655c">${gjYtKinds().map(([k,e,l])=>`<button type="button" data-k="${k}" class="${(L[0].vk||'')===k?'on':''}">${e} ${l}</button>`).join('')}</div>`:''}${L.map(b=>`<div class="v659s"><span>${b.s} <small style="color:var(--muted)">${mn(b)}분</small></span><button type="button" class="del" data-r="${esc(b.id)}" aria-label="${b.s} 기록 빼기">✕ 빼기</button></div>`).join('')}</div>`;
+   const close=()=>{S.hidden=true;S.innerHTML=''};$('#v659x').onclick=close;S.onclick=e=>{if(e.target===S)close()};
+   S.querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{await gjYtSet(D.date,L.map(x=>x.id),b.dataset.k);renderDay();draw()});
+   S.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const x=D.time.find(t=>t.id===b.dataset.r);if(!x)return;D.alX=D.alX||{};D.alX[x.alk]=1;D.time=D.time.filter(t=>t!==x);schedule();renderDay();draw()})};draw()}
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-v659g]');if(!b)return;e.preventDefault();e.stopPropagation();grpSheet(b.dataset.v659g.split(','))},true);
+
+ /* ---------- 오늘 앱 사용시간 ---------- */
+ const top=async(d,to)=>{const B=BKB();if(!B||!B.usageTop)return null;const f=parseD(d).getTime();const r=await B.usageTop({from:f,to:to||f+864e5,self:true});if(!r||!r.usage)return{no:1};const L=(r.apps||[]).map(a=>[a.name,Math.round(a.ms/6e4),/growth|gjournal/.test(a.pkg)||a.name===APPN?1:0]).filter(x=>x[1]>0);return{t:Math.round((r.total!=null?r.total:(r.apps||[]).reduce((a,x)=>a+x.ms,0))/6e4),L}};
+ window.gjAppUse=async()=>{if(!BKB()||!BKB().usageTop)return null;const T=today(),R=await top(T);if(!R)return null;if(R.no)return{no:1};let Y=null;try{/* 어제 같은 시각까지와 비교 */Y=await top(addD(T,-1),Date.now()-864e5)}catch(e){}if(D&&D.date===T){D.appU={t:R.t,L:R.L.slice(0,8)};schedule()}return{D:R,Y:Y&&Y.t?Y:null}};
+ window.gjAppHTML=A=>{if(A.no)return`<h3>📱 오늘 앱 사용</h3><button type="button" class="btn" data-v659p="1" style="width:100%">사용 기록 접근 허용하기</button>`;const L=(A.D.L||[]).slice(),me=L.find(x=>x[2]);let S=L.slice(0,6);if(me&&!S.includes(me))S.push(me);const mx=Math.max(1,...S.map(x=>x[1])),df=A.Y?A.D.t-A.Y.t:0;
+  return`<h3>📱 오늘 앱 사용 ${hmm(A.D.t)}${A.Y&&df?` <small style="font-weight:400;color:var(--muted)">어제 이맘때보다 ${hmm(Math.abs(df))} ${df>0?'많음':'적음'}</small>`:''}</h3>${S.map(x=>`<div class="v659a${x[2]?' me':''}"><span>${esc(x[0])}</span><span class="t"><i style="width:${Math.round(x[1]/mx*100)}%"></i></span><b>${hmm(x[1])}</b></div>`).join('')||'<p class="empty">1분 넘게 쓴 앱이 없습니다.</p>'}`};
+ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-v659p]')){try{BKB().askUsage()}catch(x){}}},true);
+ /* 돌아보기: 저장된 날만 하루 평균 */
+ window.gjAppSec=(a,b,m)=>{const L=[];for(let d=a;d<=b&&d<=today();d=addD(d,1)){const o=D&&D.date===d?D:m.get(d);if(o&&o.appU&&o.appU.t)L.push(o.appU)}if(!L.length)return'';const S={};L.forEach(x=>(x.L||[]).forEach(([n,v])=>S[n]=(S[n]||0)+v));const T=Object.entries(S).sort((x,y)=>y[1]-x[1]).slice(0,5),mx=T.length?T[0][1]:1;return`<section><h3>📱 앱 사용 하루 ${hmm(Math.round(L.reduce((q,x)=>q+x.t,0)/L.length))} <small style="font-weight:400;color:var(--muted)">${L.length}일 평균</small></h3>${T.map(([n,v])=>`<div class="r"><span>${esc(n)}</span><span class="t"><i style="width:${Math.round(v/mx*100)}%;--c:#7986cb"></i></span><b>${hmm(Math.round(v/L.length))}</b></div>`).join('')}</section>`};
 })();
 </script>
