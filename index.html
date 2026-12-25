@@ -16420,7 +16420,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/666})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/667})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -18417,7 +18417,7 @@ function crqTodoHTML(){const X=crqData();const T=D&&D.date===today();
   const sc=SCORE.map(([k,l])=>{const v=+D.score[k]||0;return`<span>${AREA_E[k]||''}${esc(l)} <b>${v||'–'}</b></span>`}).join('');const left=X.n-X.d;
   let body='';
   if(CRQPICK){body=SCORE.map(([k])=>{let E=null;try{E=crEval(D,k)}catch(e){}if(!E||!E.rows.length)return'';return`<div class="crqg"><i>${AREA_E[k]||''} ${esc(areaName(k))}</i>${E.rows.map(r=>`<button type="button" class="crqc ${r.man===-1?'na':'ok'}" data-crpk="${k}|${r.it.id}">${r.man===-1?'✕':'☑'} ${esc(r.it.n)}</button>`).join('')}${crqEdit(k)}</div>`}).join('')+'<p class="hint">오늘 안 할 항목을 눌러 빼십시오(점수 계산에서 제외). 다시 누르면 돌아옵니다.</p>'}
-  else{let hid=0;const ez=ezOn()&&!CRQALL;body=X.G.map(([k,R])=>{if(!R.length)return'';let L=R;const xo=CRQEXP.has(k);if(ez&&!xo){const top=R.slice().sort((a,b)=>(+b.it.w||0)-(+a.it.w||0)).slice(0,2);L=R.filter(r=>top.includes(r)||r.pb||r.v>0);hid+=R.length-L.length}const more=R.length-L.length;return`<div class="crqg"><i data-crex="${k}" role="button" title="${xo?'접기':'모두 보기'}" style="cursor:pointer">${AREA_E[k]||''} ${esc(areaName(k))}${more?` <b style="color:var(--pen)">+${more}</b>`:xo&&ez?' ▴':''}</i>${typeof crqRow==='function'?crqRow(k,L):crmSub(k,L)+(typeof crqjHTML==='function'?crqjHTML(k):'')}</div>`}).join('')+(ezOn()&&(hid||CRQALL)?`<div class="crqtop"><button type="button" class="crqc" data-crall="1">${CRQALL?'▴ 핵심만 보기':'＋ 나머지 '+hid+'개 보기'}</button></div>`:'')+'<p class="hint">누를 때마다 0 → 1 → 2 → 3 → 없음(오늘 없음) · 길게 누르면 오늘 계획에 넣기 · 📅 계획에 있음</p>'}
+  else{let hid=0;const ez=ezOn()&&!CRQALL;body=X.G.map(([k,R])=>{if(!R.length)return'';if(window.gjCrOrd)R=gjCrOrd(k,R);let L=R;const xo=CRQEXP.has(k);if(ez&&!xo){const top=(window.gjCrOrd?R.slice():R.slice().sort((a,b)=>(+b.it.w||0)-(+a.it.w||0))).slice(0,window.gjCrN?gjCrN():2);L=R.filter(r=>top.includes(r)||r.pb||r.v>0);hid+=R.length-L.length}const more=R.length-L.length;return`<div class="crqg"><i data-crex="${k}" role="button" title="${xo?'접기':'모두 보기'}" style="cursor:pointer">${AREA_E[k]||''} ${esc(areaName(k))}${more?` <b style="color:var(--pen)">+${more}</b>`:xo&&ez?' ▴':''}</i>${typeof crqRow==='function'?crqRow(k,L):crmSub(k,L)+(typeof crqjHTML==='function'?crqjHTML(k):'')}</div>`}).join('')+(ezOn()&&(hid||CRQALL)?`<div class="crqtop"><button type="button" class="crqc" data-crall="1">${CRQALL?'▴ 핵심만 보기':'＋ 나머지 '+hid+'개 보기'}</button></div>`:'')+'<p class="hint">누를 때마다 0 → 1 → 2 → 3 → 없음(오늘 없음) · 길게 누르면 오늘 계획에 넣기 · 📅 계획에 있음</p>'}
   const hr=new Date().getHours();
   return`<details class="crq crqt"${CRQOPEN?' open':''} data-crqk="t"><summary>✅ 오늘 챙길 것${(()=>{try{if(SET.xpOff)return'';const v=xpAll();return v?` <em class="crxp">⚡${v.today.xp}/${xpGoal()}</em>`:''}catch(e){return''}})()}<small>${X.n?(left?`남은 ${left}개`:'모두 했음 🎉'):'항목 없음'} ${X.d}/${X.n} ▾</small></summary>
    ${crTabsHTML(T,hr,body)}</details>`}
@@ -23595,27 +23595,6 @@ addEventListener('resize',()=>{all=true;later()});addEventListener('load',()=>{a
  .v657s{display:flex;align-items:center;gap:0;width:100%;margin:10px 0 0;padding:9px 6px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--ink);font:inherit;font-size:.78rem}.v657s span{flex:1;min-width:0;text-align:center;white-space:nowrap}.v657s span b{display:block;font-size:.8rem}.v657s em{flex:none;font-style:normal;color:var(--muted);padding:0 4px}
  .v657g[hidden]{display:none!important}.v657t{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.v657t input{width:21px;height:21px;flex:none;margin:0}.v657t span{flex:1;min-width:0}.v657t small{color:var(--muted)}`;document.head.appendChild(st);
  const isT=()=>D&&D.date===today();
- /* ---------- 지금 할 것 ---------- */
- const AUTO=new Set(['sleep','wake','latebed','oversleep','steps','move','shower','cyclife','finrec']);const SL=[['m','🌅','아침'],['d','☀️','낮'],['e','🌙','저녁']];
- const slot=()=>{const h=new Date().getHours();return h>=4&&h<11?0:h>=11&&h<17?1:2};
- const RM=/큐티|기도|말씀|성경|묵상|영양제|비타민|체중|몸무게|스트레칭|다짐|공복|우선순위/,RE=/감사|감정|생각|일기|가계부|예산|간식|야식|아내|남편|사랑|가족|아이|운동|근력|유산소|러닝|달리|산책|골프|기타|돌아보|안\s?싸우|양육|독서/;
- const slOf=r=>{if(r.pb&&r.pb.s){const h=+r.pb.s.slice(0,2);return h<11?0:h<17?1:2}const n=String(r.it.n||'');return RM.test(n)||/^(qt|pray|bible|pri|supp)$/.test(r.it.src||'')?0:RE.test(n)||/^(grat|emo|thought|strength|cardio|spend)$/.test(r.it.src||'')?2:1};
- let ST={k:'',ids:[]};
- function pick(){const L=[];(window.gjCrqDataRaw||crqData)().G.forEach(([k,R])=>R.forEach(r=>{if(!r.rev)L.push({k,r,id:k+'|'+r.it.id})}));const s=slot(),key=today()+s;const un=L.filter(x=>x.r.man!==-1&&x.r.v<1&&!AUTO.has(x.r.it.src)&&!/걸음|^잠$|수면/.test(x.r.it.n));
-  const must=x=>{try{return gjTier.tierOf('c:'+x.id)==='must'}catch(e){return false}};const rk=x=>{const t=slOf(x.r);return must(x)?0:x.r.pb&&t===s?1:t===s?2:t<s?3:9};
-  const choose=()=>un.map(x=>({x,o:rk(x)})).filter(z=>z.o<9).sort((a,b)=>a.o-b.o||(+b.x.r.it.w||0)-(+a.x.r.it.w||0)).slice(0,6).map(z=>z.x.id);
-  let cur=ST.k===key?ST.ids.map(i=>L.find(x=>x.id===i)).filter(Boolean):[];if(!cur.length||cur.every(x=>x.r.v>=1||x.r.man===-1)){ST={k:key,ids:choose()};cur=ST.ids.map(i=>L.find(x=>x.id===i)).filter(Boolean)}
-  return{s,L:cur,left:cur.filter(x=>x.r.v<1&&x.r.man!==-1).length}}
- const AK='gj-v657a',aOpen=()=>{try{return localStorage.getItem(AK)==='1'}catch(e){return false}};
- {const _t=crqTodoHTML;crqTodoHTML=function(){const h=_t.apply(this,arguments);try{if(!isT()||CRQPICK)return h;const t=document.createElement('template');t.innerHTML=h;const B=t.content.querySelector('.crtbody'),on=t.content.querySelector('[data-crtab="c"].on');if(!B||!on)return h;const G=[...B.querySelectorAll(':scope>.crqg')];if(!G.length)return h;const P=pick(),op=aOpen();
-   const w=document.createElement('div');w.className='v657g';if(!op)w.hidden=true;const kids=[...B.children];kids.filter(e=>e!==kids[0]||!e.classList.contains('crqtop')).forEach(e=>w.appendChild(e));
-   const sc=G.map(g=>{const i=g.querySelector('[data-crex]'),k=i&&i.dataset.crex,v=+(D.score[k])||0;return k?`<span>${AREA_E[k]||'•'}<b>${Math.round(v*10)}</b></span>`:''}).join('');
-   const box=document.createElement('div');box.innerHTML=`<div class="v657h"><b>${SL[P.s][1]} 지금</b>${P.L.length?`${P.L.length-P.left}/${P.L.length}`:'다 했습니다 🎉'}</div>${P.L.length?`<div class="v657n">${P.L.map(x=>crqChip(x.k,x.r).replace('</i> ',`</i> ${AREA_E[x.k]||''} `)).join('')}</div>`:''}<button type="button" class="v657s" data-v657a="1" aria-expanded="${op}" aria-label="기둥별로 모두 보기">${sc}<em>${op?'▴':'▾'}</em></button>`;
-   const top=B.querySelector(':scope>.crqtop');if(top){[...box.childNodes].forEach(n=>top.before(n));top.hidden=false;w.prepend(top);const c=document.createElement('button');c.type='button';c.className='crqc';c.dataset.v657c='1';c.textContent='🧹 정리';top.appendChild(c)}else B.prepend(...box.childNodes);B.appendChild(w);
-   const sm=t.content.querySelector('summary small');if(sm&&P.left)sm.textContent=sm.textContent.replace(/남은 \d+개/,`지금 ${P.left}개 ·`);
-   return t.innerHTML}catch(e){console.warn('v657',e);return h}}}
- let ls=slot();setInterval(()=>{const s=slot();if(s!==ls&&!document.hidden){ls=s;try{crqPaint()}catch(e){}}},60000);
-
  /* ---------- 한 달 안 쓴 항목 ---------- */
  const born=id=>{const t=parseInt(String(id).slice(2,10),36);return t>1.6e12&&t<2.5e12?t:0};
  /* 최근에 새로 만든 항목은 묻지 않음(복원 등으로 한꺼번에 다시 만들어진 것은 제외) */const fresh=id=>{const t=born(id);if(!t||Date.now()-t>=30*864e5)return false;let n=0;try{SCORE.forEach(([k])=>crList(k).forEach(x=>{if(Math.abs(born(x.id)-t)<6e4)n++}))}catch(e){}return n<6};
@@ -23635,7 +23614,7 @@ addEventListener('resize',()=>{all=true;later()});addEventListener('load',()=>{a
  async function allYes(){const L=(window.__drPend||[]).filter(x=>x.p);if(!L.length)return;const done=[];for(const x of L){const key='d|'+x.d+'|'+x.p.id;await gjDrRecord(key,true);done.push({d:x.d,id:x.p.id})}
   const aft=()=>{try{applyDraft(D)}catch(e){}schedule();renderDay();if(window.gjDrRefresh)gjDrRefresh()};aft();
   toastAct(`✓ ${done.length}개를 계획대로 기록했습니다.`,'되돌리기',async()=>{for(const d of new Set(done.map(x=>x.d))){const I=done.filter(x=>x.d===d).map(x=>x.id);await wcEdit(d,o=>{o.time=(o.time||[]).filter(t=>!I.includes(t.from));if(o.drAns)I.forEach(i=>delete o.drAns[i])})}aft()});setTimeout(()=>{const c=document.querySelector('#dash .afc'),i=c?[...c.children].findIndex(e=>/되돌리기/.test(e.textContent)):-1;if(i>=0&&window.gjMxTo)gjMxTo('al'+i)},700)}
- document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let b;if(t.closest('[data-v657a]')){e.preventDefault();e.stopPropagation();try{localStorage.setItem(AK,aOpen()?'0':'1')}catch(x){}CRQOPEN=true;crqPaint()}else if(t.closest('[data-v657c]')){e.preventDefault();e.stopPropagation();tidy()}else if(b=t.closest('[data-v657y]')){e.preventDefault();e.stopPropagation();b.disabled=true;allYes()}},true);
+ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let b;if(t.closest('[data-v657c]')){e.preventDefault();e.stopPropagation();tidy()}else if(b=t.closest('[data-v657y]')){e.preventDefault();e.stopPropagation();b.disabled=true;allYes()}},true);
  try{setInterval(()=>{if(!document.hidden)nttPaint()},30000)}catch(e){}
 })();
 </script>
@@ -24041,5 +24020,36 @@ const FB={'운동':'운동','식사':'식사','수면':'수면','예배':'예배
  window.gjKinds=()=>{const c={book:()=>(BOOKS.items||[]).length};return[...nm.querySelectorAll(':scope>button.v666h')].filter(b=>!b.hidden&&!SKIP.includes(b.dataset.nm)&&b.dataset.nm!=='date').map((b,i)=>{b.dataset.v666=i;let n='';try{n=c[b.dataset.nm]?c[b.dataset.nm]():''}catch(e){}return{i,l:b.textContent.trim(),n}})};
  window.gjKindGo=i=>{const b=nm.querySelector(`[data-v666="${i}"]`);if(b)b.click()};
  {const _n=navBack;navBack=function(){if(curSection==='note'&&!nEdit&&!['tag','topic','nb','dia','yr','ln'].includes(nView)&&(!$('#sheet')||$('#sheet').hidden)&&![...document.querySelectorAll('.zoom,#v662,#v652')].some(z=>!z.hidden)){nView='tag';nTopic=null;renderNotes();return true}return _n.apply(this,arguments)}}window.navBack=navBack;
+})();
+</script>
+<script id="v667-pil">
+/* v667: ‘지금’ 묶음을 기둥 줄에 합침 · 기둥 안 항목은 시간대와 오늘 컨디션 순 */
+(function(){'use strict';
+ const st=document.createElement('style');st.textContent=`.v667h{display:flex;align-items:center;gap:6px;margin:10px 0 4px}.v667h>span{font-size:.84rem;color:var(--muted);white-space:nowrap}.v667h button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:16px;padding:6px 10px;font:inherit;font-size:.84rem;white-space:nowrap;min-height:34px}.v667h button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}.v667h .f{margin-left:auto}
+ .v657s{cursor:pointer}.v657s span.on{background:color-mix(in srgb,var(--ink) 12%,transparent);border-radius:9px}.v667x{display:none!important}`;document.head.appendChild(st);
+ const isT=()=>D&&D.date===today();
+ const CO=[['lo','😷','나쁨'],['mid','🙂','보통'],['hi','💪','좋음']];
+ const cond=()=>D&&D.cond||(D&&D.rmode==='min'?'lo':'mid');
+ const slot=()=>{const h=new Date().getHours();return h>=4&&h<11?0:h>=11&&h<17?1:2};
+ const AUTO=new Set(['sleep','wake','latebed','oversleep','steps','move','shower','cyclife','finrec']);
+ const AM=/큐티|기도|말씀|성경|묵상|영양제|비타민|체중|몸무게|스트레칭|다짐|공복|우선순위|예배/,PM=/감사|감정|생각|일기|가계부|예산|간식|야식|아내|남편|사랑|가족|운동|근력|유산소|러닝|달리|산책|골프|기타|돌아보|안\s?싸우|양육|독서/;
+ const HEAVY=/운동|근력|유산소|러닝|달리|걸음|골프|공부|독서|집중|업무|우선순위|양육|기타연습|논문|성경 읽기/;
+ const slOf=r=>{if(r.pb&&r.pb.s){const h=+r.pb.s.slice(0,2);return h<11?0:h<17?1:2}const n=String(r.it.n||''),s=r.it.src||'';return AM.test(n)||/^(qt|pray|bible|pri|supp)$/.test(s)?0:PM.test(n)||/^(grat|emo|thought|strength|cardio|spend)$/.test(s)?2:1};
+ function rank(k,r){if(r.man===-1)return 90;if(r.v>=1&&!r.rev)return 80;if(r.rev)return 60;if(AUTO.has(r.it.src||'')||/^잠$|수면|걸음/.test(r.it.n))return 50;
+  const s=slot(),t=slOf(r);let v=t===s?0:t<s?10:20;try{if(gjTier.tierOf(`c:${k}|${r.it.id}`)==='must')v-=8}catch(e){}if(r.pb&&t===s)v-=2;const hv=HEAVY.test(r.it.n)||/^(strength|cardio)$/.test(r.it.src||''),c=cond();if(c==='lo')v+=hv?30:0;else if(c==='hi')v+=hv?-5:0;return v}
+ /* 누르는 동안에는 자리가 바뀌지 않게, 손을 떼고 5초 뒤에 다시 정렬 */
+ const OR={};let TAP=0,tm=0;
+ window.gjCrOrd=(k,R)=>{if(!isT())return R.slice().sort((a,b)=>(+b.it.w||0)-(+a.it.w||0));const key=today()+slot()+cond()+R.length,o=OR[k];if(!o||o.key!==key||Date.now()-TAP>4500){OR[k]={key,ids:R.slice().sort((a,b)=>rank(k,a)-rank(k,b)||(+b.it.w||0)-(+a.it.w||0)).map(r=>r.it.id)}}const I=OR[k].ids,ix=r=>{const i=I.indexOf(r.it.id);return i<0?99:i};return R.slice().sort((a,b)=>ix(a)-ix(b))};
+ window.gjCrN=()=>isT()?{lo:1,mid:2,hi:3}[cond()]:2;
+ document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('[data-crq]'))return;TAP=Date.now();clearTimeout(tm);tm=setTimeout(()=>{if(curSection==='day'&&!document.querySelector('.crqt input:focus'))try{crqPaint()}catch(x){}},5000)},true);
+ const AK='gj-v667a',open=()=>{try{return localStorage.getItem(AK)!=='0'}catch(e){return true}};let ONE='';
+ {const _t=crqTodoHTML;crqTodoHTML=function(){const h=_t.apply(this,arguments);try{if(!isT()||CRQPICK)return h;const t=document.createElement('template');t.innerHTML=h;const B=t.content.querySelector('.crtbody'),on=t.content.querySelector('[data-crtab="c"].on');if(!B||!on)return h;const G=[...B.querySelectorAll(':scope>.crqg')];if(!G.length)return h;const op=open(),c=cond();
+   const w=document.createElement('div');w.className='v657g';[...B.children].forEach(e=>w.appendChild(e));const top=w.querySelector(':scope>.crqtop');if(top){const b=document.createElement('button');b.type='button';b.className='crqc';b.dataset.v657c='1';b.textContent='🧹 정리';top.appendChild(b)}
+   const gk=g=>{const i=g.querySelector('[data-crex]');return i&&i.dataset.crex};
+   if(!op){if(!G.some(g=>gk(g)===ONE))ONE='';if(!ONE)w.hidden=true;else [...w.children].forEach(e=>{if(!(e.classList.contains('crqg')&&gk(e)===ONE))e.classList.add('v667x')})}
+   const box=document.createElement('div');box.innerHTML=`<div class="v667h"><span>컨디션</span>${CO.map(([v,e,l])=>`<button type="button" data-v667c="${v}" class="${v===c?'on':''}" aria-pressed="${v===c}" aria-label="오늘 컨디션 ${l}">${e} ${l}</button>`).join('')}<button type="button" class="f" data-v667a="1" aria-expanded="${op}" aria-label="${op?'기둥 접기':'기둥 모두 펴기'}">${op?'▴':'▾'}</button></div>${op?'':`<div class="v657s">${G.map(g=>{const k=gk(g);return k?`<span role="button" data-v667k="${k}" class="${ONE===k?'on':''}" aria-label="${esc(areaName(k))}">${AREA_E[k]||'•'}<b>${Math.round((+D.score[k]||0)*10)}</b></span>`:''}).join('')}</div>`}`;
+   B.append(...box.childNodes,w);const sm=t.content.querySelector('summary small');if(sm)sm.textContent=sm.textContent.replace(/남은 \d+개\s*/,'');return t.innerHTML}catch(e){console.warn('v667',e);return h}}}
+ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const b=t.closest('[data-v667c],[data-v667a],[data-v667k]');if(!b)return;e.preventDefault();e.stopPropagation();const d=b.dataset;CRQOPEN=true;if(d.v667c){D.cond=d.v667c;TAP=0;schedule()}else if(d.v667a){try{localStorage.setItem(AK,open()?'0':'1')}catch(x){}ONE=''}else ONE=ONE===d.v667k?'':d.v667k;crqPaint()},true);
+ let ls=slot();setInterval(()=>{const s=slot();if(s!==ls&&!document.hidden){ls=s;try{crqPaint()}catch(e){}}},60000);
 })();
 </script>
