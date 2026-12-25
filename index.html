@@ -12192,7 +12192,7 @@ function xpDsig(){const d=D||{};return(window.XPDV||0)+':'+(d._sv||'')+':'+(d.pl
 
 /* ② 첫 화면: 설정·기록을 다 읽은 뒤 한 번에 그리고, 그 전에는 시작 화면(새싹)만 보임 */
 let BOOTD=0;
-function bootReady(){if(document.documentElement.classList.contains('gjready'))return;requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{document.documentElement.classList.add('gjready');setTimeout(()=>{document.documentElement.classList.add('gjset');const b=document.getElementById('gjboot');if(b)b.remove()},4000)},60)))}
+function bootReady(){if(document.documentElement.classList.contains('gjready'))return;requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{document.documentElement.classList.add('gjready');setTimeout(()=>{document.documentElement.classList.add('gjset');const b=document.getElementById('gjboot');if(b)b.remove()},6000)},60)))}
 {const _od=openDay;openDay=async function(){if(BOOTD)return _od.apply(this,arguments);BOOTD=1;
   try{lvApply()}catch(e){}/* 저장소가 열리기 전에 만들어진 빈 목록 때문에 레벨·통계가 오늘 하루만으로 계산되던 문제: 시작할 때 한 번 전부 읽음 */try{ALLMT=0;await allMap(true)}catch(e){}
   try{simApply()}catch(e){}try{cvCss();if(simOn()&&!CVM0){CVM0=1;mode='run'}}catch(e){}
@@ -16420,7 +16420,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/667})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/668})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -24000,10 +24000,10 @@ const FB={'운동':'운동','식사':'식사','수면':'수면','예배':'예배
  /* 화면을 여는 동안에는 뒤에 붙는 장식의 짧은 기다림을 없앰 */
  const _t=window.setTimeout;window.setTimeout=function(f,ms,...a){if(typeof f==='function'&&ms>=20&&ms<=220&&now()<W&&N>0){N--;return _t.call(window,f,0,...a)}return _t.call(window,f,ms,...a)};
  const hurry=ms=>{W=Math.max(W,now()+ms);N=120};
- const settle=(quiet,max,cb)=>{const t0=now();MUT=t0;const f=()=>{const n=now();if(n-t0>max||(n-MUT>quiet&&n-t0>quiet)){cb();return}_t.call(window,f,16)};_t.call(window,f,16)};
+ /* 폰이 바빠서 멈춘 시간은 ‘조용한 시간’으로 세지 않음 */const settle=(quiet,max,cb)=>{const t0=now();MUT=t0;let m=MUT,l=t0,q=0;const f=()=>{const n=now();if(MUT!==m){m=MUT;q=0}else q+=Math.min(n-l,22);l=n;if(n-t0>max||q>quiet){cb();return}_t.call(window,f,16)};_t.call(window,f,16)};
  let VK=0;const veil=()=>{const k=++VK;H.classList.add('gjveil');settle(45,900,()=>{if(k===VK)H.classList.remove('gjveil')})};
  /* 시작 화면은 첫 화면이 자리 잡을 때까지 둠 */
- const boot=()=>{hurry(2500);settle(180,2600,()=>{H.classList.add('gjset');_t.call(window,()=>{const b=document.getElementById('gjboot');if(b)b.remove()},260)})};
+ const boot=()=>{hurry(4000);settle(420,4500,()=>{H.classList.add('gjset');_t.call(window,()=>{const b=document.getElementById('gjboot');if(b)b.remove()},260)})};
  if(H.classList.contains('gjready'))boot();else{const o=new(window.__MO0||MutationObserver)(()=>{if(H.classList.contains('gjready')){o.disconnect();boot()}});o.observe(H,{attributes:true,attributeFilter:['class']})}
  /* 바뀐 것이 없으면 이미 그려 둔 화면을 그대로 */
  let CT=0;{const _w=wcEdit;wcEdit=function(){CT++;return _w.apply(this,arguments)}}
