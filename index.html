@@ -16420,7 +16420,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/668})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/669})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -24051,5 +24051,25 @@ const FB={'운동':'운동','식사':'식사','수면':'수면','예배':'예배
    B.append(...box.childNodes,w);const sm=t.content.querySelector('summary small');if(sm)sm.textContent=sm.textContent.replace(/남은 \d+개\s*/,'');return t.innerHTML}catch(e){console.warn('v667',e);return h}}}
  document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const b=t.closest('[data-v667c],[data-v667a],[data-v667k]');if(!b)return;e.preventDefault();e.stopPropagation();const d=b.dataset;CRQOPEN=true;if(d.v667c){D.cond=d.v667c;TAP=0;schedule()}else if(d.v667a){try{localStorage.setItem(AK,open()?'0':'1')}catch(x){}ONE=''}else ONE=ONE===d.v667k?'':d.v667k;crqPaint()},true);
  let ls=slot();setInterval(()=>{const s=slot();if(s!==ls&&!document.hidden){ls=s;try{crqPaint()}catch(e){}}},60000);
+})();
+</script>
+<script id="v669-bud">
+/* v669: 예산 파일 가져오기 — 지금 편성을 새 금액으로 바꿈(지출 기록은 그대로, 되돌리기 가능) */
+(function(){'use strict';
+ const nk=x=>String(x||'').replace(/[\s·\/]/g,''),UK='bk-budget';
+ const paint=()=>{try{if(curSection==='budget')renderBudget()}catch(e){}};
+ async function put(b){BUD=b;clearTimeout(bTimer);await store.putDoc('budget',BUD);paint()}
+ window.gjBudgetSet=async function(S){
+  if(!S||!Array.isArray(S.items))return false;
+  if(!await uiConfirm('지금 예산을 새 금액으로 바꿀까요?\n\n지출 기록은 그대로 남습니다.'))return false;
+  await store.putDoc(UK,{b:JSON.parse(JSON.stringify(BUD)),at:Date.now()});
+  const B=JSON.parse(JSON.stringify(BUD)),P=B.plans.find(p=>p.id===B.active)||B.plans[0];
+  P.accounts.forEach(a=>a.items.forEach(i=>{i.m=0;i.y=0}));
+  S.items.forEach(([ac,name,m,y])=>{const a=P.accounts.find(x=>x.id===ac);if(!a)return;let i=a.items.find(x=>nk(x.name)===nk(name));if(!i){i={id:ac+'-'+uid(),name,m:0,y:0};const e=a.items.findIndex(x=>!nk(x.name));e<0?a.items.push(i):a.items.splice(e,0,i)}i.m=Math.max(0,+m||0);i.y=Math.max(0,+y||0)});
+  if('unexpected' in S)P.unexpected=+S.unexpected||0;if('saving' in S)P.saving=+S.saving||0;if(S.inc&&typeof S.inc==='object')P.inc=Object.assign({kind:'m',amt:0,gross:false,rate:85,other:0},S.inc);
+  await put(B);const m=document.getElementById('exmsg');if(m)m.textContent='예산을 새 금액으로 바꿨습니다.';
+  const undo=async()=>{const u=await store.getDoc(UK);if(u&&u.b){await put(u.b);if(m)m.textContent='이전 예산으로 되돌렸습니다.';toast('이전 예산으로 되돌렸습니다.')}};window.gjBudgetUndo=undo;
+  toastAct('💰 예산을 바꿨습니다.','되돌리기',undo);return true};
+ const _i=importText;importText=async function(txt){if(typeof txt==='string'&&txt.length<200000&&txt.includes('"budgetSet"')){let p=null;try{p=JSON.parse(txt)}catch(e){}if(p&&p.budgetSet&&!p.days){try{await window.gjBudgetSet(p.budgetSet)}catch(e){toast('예산을 바꾸지 못했습니다: '+(e.message||e))}return}}return _i.apply(this,arguments)};
 })();
 </script>
