@@ -16420,7 +16420,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/664})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/665})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -23785,7 +23785,7 @@ addEventListener('resize',()=>{all=true;later()});addEventListener('load',()=>{a
   ['섬김','섬김|봉사','봉사활동',[['헌금','헌금|십일조','헌금|십일조'],['후원','후원','후원']]]]],
  ['work','업무','💼',[
   ['강군인사이드','강군 ?인사이드','강군 ?인사이드',[['시사회','시사|피드백',''],['강사섭외','섭외|강사안',''],['주제선정','주제 ?(선정|토의|찾기)',''],['대본·편집','대본|답변지|편 수정|녹화|녹솨|촬영','']]],
-  ['업무일반','업무|출근|국방부|공모전|안전훈련|영상올리기','',[['업무일지','업무일지',''],['보고','보고','보고서|보고드'],['회의','(?<!교)회의|토의','(?<![가-힣]교|^교)(?<!교)회의(?!하|감|적)'],['출장','출장','출장']]],
+  ['업무일반','업무|출근|국방부|공모전|안전훈련|영상올리기','',[['업무일지','업무일지',''],['보고','보고','보고서|보고드'],['회의','(?<!교)회의(?!하|감|적|를 ?느|가 ?들|에 ?빠)|토의','(?<![가-힣]교|^교)(?<!교)회의(?!하|감|적|를 ?느|가 ?들|에 ?빠)'],['출장','출장','출장']]],
   ['연구','연구|정신전력','',[['논문','논문|투고|IRB','논문|IRB'],['교안','교안|교육자료','교안'],['특강','특강','특강']]],
   ['진로','진로|전역 ?(후|전|준비)|진급|보직','전역 ?(후|준비)|진급',[]]]],
  ['body','건강','💪',[
@@ -23798,13 +23798,14 @@ addEventListener('resize',()=>{all=true;later()});addEventListener('load',()=>{a
   ['선후배','선배|후배|동기|초군반|고군반','선배|후배',[]],
   ['연락','통화|연락|전화','통화',[]]]],
  ['home','가정','🏠',[
-  ['가족','가족','가족',[['아내','(?<![가-힣])아내','(?<![가-힣])아내'],['부모님','부모님|어머니|아버지|엄마|아빠','부모님|어머니|엄마|아빠(?! ?아버지)'],['경조사','경조사|장례|결혼식|돌잔치|생신|봉안','장례|결혼식|돌잔치|생신'],['집안일','집안일|청소|빨래|김장|설거지','집안일|대청소|김장|설거지']]]]],
+  ['가족','가족','가족',[['아내','(?<![가-힣])아내','(?<![가-힣])아내'],['부모님','부모님|어머니|아버지|엄마|아빠','부모님|어머니|엄마|아빠(?! ?아버지)'],['처가','장모님|장인|처제|처남|처가','장모님|장인어른|처제|처남|처가'],['경조사','경조사|장례|결혼식|돌잔치|생신|봉안','장례|결혼식|돌잔치|생신'],['집안일','집안일|청소|빨래|김장|설거지','집안일|대청소|김장|설거지']]]]],
  ['mind','마음','💗',[
   ['감사','감사','',[]],
-  ['성찰','반성|깨달음|다짐|회고|감정','반성|회고',[['일기분석','일기 ?분석','']]]]],
+  ['감정','감정','',[['기쁨','행복(했|하다|함)|기뻤|기쁘다|뿌듯|즐거웠','행복했|기뻤|뿌듯|즐거웠'],['힘듦','슬펐|우울|화가 ?(났|난)|짜증|불안(했|하다)|속상|외로(웠|움)|답답(했|하다)|서운(했|하다|함)|힘들(었|다)|지쳤','슬펐|우울|화가 ?(났|난)|짜증|불안했|속상|외로웠|답답했|서운했|힘들었|지쳤']]],
+  ['성찰','반성|깨달|다짐|회고','반성|회고|깨달음',[['일기분석','일기 ?분석','']]]]],
  ['grow','개발','📚',[
-  ['독서','독서|읽은 책|책 ?정리|타이탄|재미있게 살기','독서|책을? (다 )?읽',[['독서일지','독서일지','']]],
-  ['공부','공부|수업|자격증|강의','자격증',[['대학원','대학원','대학원'],['어학','영어|오픽|토익','오픽|토익|영어 ?공부']]],
+  ['독서','독서|(?<!산)책.{0,8}(읽|쪽|페이지)|읽은 책|책 ?정리|타이탄|재미있게 살기','독서|(?<!산)책을? (다 )?읽',[['독서일지','독서일지','']]],
+  ['공부','공부|수업|자격증|강의','자격증',[['대학원','대학원','대학원'],['어학','영어|오픽|토익','오픽|토익|영어 ?공부'],['배운것','배웠|배운 ?(점|것)|배움|알게 ?(됐|되었)','배웠|배운 ?(점|것)']]],
   ['글쓰기','글쓰기|필사|칼럼|에세이','필사|칼럼',[]],
   ['앱개발','어플|앱 ?개발|위젯|코딩','어플|코딩|앱 ?개발',[]]]],
  ['fin','재정','💰',[
@@ -23827,7 +23828,7 @@ const FB={'운동':'운동','식사':'식사','수면':'수면','예배':'예배
  const SEC=[[/Things done:?/,''],[/Food:?/,'식사'],[/Sport & fitness:?/,'운동'],[/Expenses:?/,'지출'],[/Thankful for:?/,'감사'],[/Weather:?/,''],[/TV ?\/? ?Series:?/,'영상'],[/Music:?/,'']];
  function secs(b){if(!/Things done|Sport & fitness/.test(b))return[];const P=[];SEC.forEach(([r,t])=>{const m=b.match(r);if(m)P.push({i:m.index,e:m.index+m[0].length,t})});P.sort((a,c)=>a.i-c.i);const o=[];P.forEach((p,i)=>{if(!p.t)return;const nx=P[i+1]?P[i+1].i:(b.indexOf('\n',p.e)<0?p.e+80:b.indexOf('\n',p.e));const s=b.slice(p.e,nx).replace(/[^가-힣A-Za-z0-9]/g,'');if(s.length>1)o.push(p.t)});return o}
  /* 노트 하나 → {tags:[작은 것부터], k:기둥} */
- function guess(n){const H=strip(n.title).replace(/^💭|기록$/g,'').trim(),B=strip(n.body).slice(0,6000),dia=isDia(n);const h0=/^(My day|제목 없음)$/.test(H)?'':H;const sc=new Map();const add=(t,v)=>sc.set(t,(sc.get(t)||0)+v);
+ function guess(n,lim){lim=lim||5;const H=strip(n.title).replace(/^💭|기록$/g,'').trim(),B=strip(n.body).slice(0,6000),dia=isDia(n);const h0=/^(My day|제목 없음)$/.test(H)?'':H;const sc=new Map();const add=(t,v)=>sc.set(t,(sc.get(t)||0)+v);
   const long=B.length>160;const body=B.replace(H,' ').replace(/(Things done|Food|Sport & fitness|Expenses|Thankful for|Weather|Music|TV ?\/? ?Series):?/g,' ');
   RL.forEach(r=>{let v=0;if(h0&&!(dia&&h0.length>26)){const c=cntM(r.a,h0);if(c)v+=r.lv===3?6:5}else if(h0){if(cntM(r.b,h0))v+=3}
    if(dia||long){const c=cntM(r.b,body);if(c)v+=Math.min(3,c)*(r.lv===3?1.4:1)}else{const c=cntM(r.a,body);if(c)v+=1.5}
@@ -23839,7 +23840,8 @@ const FB={'운동':'운동','식사':'식사','수면':'수면','예배':'예배
   let L=[...sc].map(([t,v])=>({t,v,r:RL.find(r=>r.t===t)}));L.forEach(x=>{if(x.r.lv===2){const c=L.filter(y=>y.r.lv===3&&y.r.m===x.t);if(c.length){c.forEach(y=>y.v+=x.v*.3);x.drop=1}}});
   /* 강군인사이드 아래 작은 분류는 본문에 이름이 있을 때만 */
   const gi=/강군 ?인사이드/.test(H+' '+B.slice(0,1500));L=L.filter(x=>!x.drop&&!(x.r.m==='강군인사이드'&&x.r.lv===3&&!gi)).sort((a,b)=>b.v-a.v);
-  if(!dia&&L.length){const top=L[0].v;L=L.filter(x=>x.v>=top*.45).slice(0,3)}else L=L.slice(0,5);
+  if(/^(큐티|QT|묵상)|(큐티|묵상)$/i.test(h0))L=L.filter(x=>x.r.k==='spirit');
+  if(!dia&&L.length){const top=L[0].v;L=L.filter(x=>x.v>=Math.min(1.4,top*.45)&&(x.v>=top*.45||top<9)).slice(0,lim)}else L=L.slice(0,lim);
   let k='';if(L.length){const ks={};L.forEach((x,i)=>{ks[x.r.k]=(ks[x.r.k]||0)+x.v*(i?0.6:1)});k=Object.keys(ks).sort((a,b)=>ks[b]-ks[a])[0]}
   return{tags:L.map(x=>x.t),k}}
  /* ---------- 태그 나무 ---------- */
@@ -23905,13 +23907,16 @@ const FB={'운동':'운동','식사':'식사','수면':'수면','예배':'예배
  function freq(){if(FR&&Date.now()-FR.t<60000)return FR.L;const C=count(notes().sort((a,b)=>(b.created||0)-(a.created||0)).slice(0,300));const L=[...C].filter(([t])=>!/^(다이어리|운동일지|일기|일기장)$/.test(t)).sort((a,b)=>b[1].size-a[1].size).map(x=>x[0]);FR={t:Date.now(),L};return L}
  function allT(){const{R}=tree();return[...new Set([...freq(),...allTagList(),...R.flatMap(g=>g.M.flatMap(m=>[m.m,...m.S]))])]}
  function chips(n){const have=n.tags||[];if(BQ){const q=BQ.replace(/^#/,'').toLowerCase();return allT().filter(t=>!have.includes(t)&&(t.toLowerCase().includes(q)||(/^[ㄱ-ㅎ]+$/.test(q)&&cho(t).includes(q)))).slice(0,9).map(t=>({t}))}
-  const P=PIN(),o=[];P.forEach(t=>o.push({t}));(SG||[]).forEach(t=>{if(!o.some(x=>x.t===t)&&!have.includes(t))o.push({t,g:1})});freq().concat(['큐티','강군인사이드','달리기','식사교제','독서','아내']).forEach(t=>{if(o.length<9&&!o.some(x=>x.t===t)&&!have.includes(t))o.push({t})});return o.slice(0,Math.max(9,P.length))}
+  const P=PIN(),o=have.filter(t=>!/^(다이어리|일기)$/.test(t)).map(t=>({t}));P.forEach(t=>{if(!o.some(x=>x.t===t))o.push({t})});(SG||[]).forEach(t=>{if(!o.some(x=>x.t===t)&&!have.includes(t))o.push({t,g:1})});freq().concat(['큐티','강군인사이드','달리기','식사교제','독서','아내']).forEach(t=>{if(o.length<9&&!o.some(x=>x.t===t)&&!have.includes(t))o.push({t})});return o.slice(0,Math.max(9,P.length+have.length))}
  function bar(){const X=window.__nTags,b=document.getElementById('tqb');if(!X||!b||!b.isConnected)return;const n=X.n,have=n.tags||[];const C=chips(n);b._c=C;const row=`<div class="z6tqr"><button type="button" class="z6tch${BO?' on':''}" data-ztb="1">🏷️ ${BO?'▴':'▾'}</button><button type="button" class="z6tch" data-zrec="1">＋ 기록</button>${C.map((c,i)=>`<button type="button" class="z6tch${have.includes(c.t)?' on':c.g?' sg':''}" data-ztt="${esc(c.t)}">${i<9?`<u>${i+1}</u>`:''}${c.g?'✨':''}${esc(c.t)}</button>`).join('')}</div>`;
   const y=b.querySelector('.z6tqr')?b.querySelector('.z6tqr').scrollLeft:0;b.innerHTML=row+(BO?tree().R.filter(g=>g.M.length&&g.k!=='etc').map(g=>det('b'+g.k,g.e+' '+g.l,g.M.map(m=>`<div class="z6tcs">${[m.m,...m.S].map((t,i)=>`<button type="button" class="z6tch${have.includes(t)?' on':''}" data-ztt="${esc(t)}"${i?'':' style="font-weight:700"'}>${esc(t)}</button>`).join('')}</div>`).join(''))).join(''):'');b.querySelector('.z6tqr').scrollLeft=y}
- function tog(t){const X=window.__nTags;if(!X)return;const n=X.n;n.tags=n.tags||[];const i=n.tags.indexOf(t);i<0?n.tags.push(t):n.tags.splice(i,1);BQ='';X.save();X.draw();bar()}
+ /* 쓰는 동안 태그가 저절로 붙음. 글이 바뀌면 따라 바뀌고, 손으로 뺀 태그는 다시 붙지 않음 */
+ function auto(n){if(!n||n.person)return false;n.tags=n.tags||[];const old=(n.ta||[]).filter(t=>n.tags.includes(t)),no=new Set(n.tno||[]);(n.ta||[]).forEach(t=>{if(!n.tags.includes(t))no.add(t)});const man=n.tags.filter(t=>!old.includes(t));const tp=(SET.topics||[]).find(t=>t.id===n.topic);const g=guess({title:n.title,body:n.body,tags:man,topic:n.topic,topicName:''},12).tags.filter(t=>t!=='일기장'&&!man.includes(t)&&!no.has(t)).slice(0,6);const nx=[...man,...g];const ch=nx.join()!==n.tags.join()||g.join()!==(n.ta||[]).join();n.tags=nx;n.ta=g;if(no.size)n.tno=[...no];return ch}
+ window.gjAutoTag=auto;
+ function tog(t){const X=window.__nTags;if(!X)return;const n=X.n;n.tags=n.tags||[];const i=n.tags.indexOf(t);if(i<0){n.tags.push(t);n.tno=(n.tno||[]).filter(x=>x!==t)}else{n.tags.splice(i,1);n.ta=(n.ta||[]).filter(x=>x!==t);n.tno=[...new Set([...(n.tno||[]),t])]}BQ='';X.save();X.draw();bar()}
  {const _e=renderEditor;renderEditor=function(){const r=_e.apply(this,arguments);try{const X=window.__nTags,n=nEdit&&NOTES.get(nEdit);if(n&&X&&X.n===n&&!n.person&&!document.getElementById('tqb')){const a=document.getElementById('nopts')||document.getElementById('tagrow');const b=document.createElement('div');b.id='tqb';a.after(b);BO=false;BQ='';const tp=(SET.topics||[]).find(t=>t.id===n.topic);SG=guess({title:n.title,body:n.body,tags:n.tags,topic:n.topic,topicName:tp&&tp.name}).tags;bar();
    b.addEventListener('pointerdown',e=>{if(e.target.closest('[data-ztt]')&&document.activeElement&&document.activeElement!==document.body)e.preventDefault()});b.addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;e.preventDefault();if(x.dataset.zrec){if(window.gjRecSheet)gjRecSheet()}else if(x.dataset.ztb){BO=!BO;bar()}else if(x.dataset.ztt)tog(x.dataset.ztt)})}}catch(e){console.warn('v662 ed',e)}return r}}
- document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='ntag'){BQ=t.value.trim();bar()}else if(t&&(t.id==='ntitle'||t.id==='bded')){clearTimeout(bar.t);bar.t=setTimeout(()=>{const X=window.__nTags;if(!X||!document.getElementById('tqb')||!NOTES.has(X.n.id))return;const s=guess({title:X.n.title,body:X.n.body,tags:X.n.tags,topic:X.n.topic}).tags;if(s.join()!==(SG||[]).join()){SG=s;bar()}},900)}},true);
+ document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='ntag'){BQ=t.value.trim();bar()}else if(t&&(t.id==='ntitle'||t.id==='bded')){clearTimeout(bar.t);bar.t=setTimeout(()=>{const X=window.__nTags;if(!X||!document.getElementById('tqb')||!NOTES.has(X.n.id))return;if(auto(X.n)){X.save();if(document.activeElement!==document.getElementById('ntag'))X.draw()}SG=X.n.ta||[];bar()},900)}},true);
  document.addEventListener('keydown',e=>{if(!e.altKey||e.ctrlKey||e.metaKey||!nEdit)return;const m=/^(?:Digit|Numpad)([1-9])$/.exec(e.code||'');const b=document.getElementById('tqb');if(!m||!b||!b._c)return;const c=b._c[+m[1]-1];if(c){e.preventDefault();tog(c.t)}},true);
  window.gjTagGuess=guess;
  window.gjTagPil=()=>{const M=new Map();tree().R.forEach(g=>{if(g.k==='etc'||g.k==='diary')return;g.M.forEach(m=>{M.set(m.m,g.k);m.S.forEach(s=>M.set(s,g.k))})});return M};
@@ -23946,7 +23951,7 @@ const FB={'운동':'운동','식사':'식사','수면':'수면','예배':'예배
   if(qt){const m=(' '+H+' '+S.slice(0,12).join(' ')).match(REF);put({k:'nr',p:'spirit',ic:'📖',l:'큐티',t:m?m[1]:H.slice(0,60)})}
   S.forEach((s,ix)=>{if(s.length>90||/^\d+\s/.test(s))return;const holy=/하나님|주님|예수|성령|하시니|하였|이르시되|나이다/.test(s);NRR.forEach(r=>{if(qt&&r[2]==='큐티')return;if((qt||holy)&&r[0]!=='spirit'&&r[2]!=='감사')return;if(qt&&r[0]==='spirit'&&!/풍삶|예배|새벽 ?기도/.test(s))return;if(r[3].test(s)&&s.replace(/[^가-힣A-Za-z]/g,'').length>=2)put(mkNr(r[0],s,r))})});
   /* 같은 줄이 여러 기둥에 걸리면 앞선 것 둘까지 */
-  const c={};return O.filter(i=>{if(!i.t)return false;if(c[i.p+i.t])return false;c[i.p+i.t]=1;c[i.t]=(c[i.t]||0)+1;return c[i.t]<=2}).slice(0,8)}
+  const c={};return O.filter(i=>{if(!i.t)return false;if(c[i.p+i.t])return false;c[i.p+i.t]=1;c[i.t]=(c[i.t]||0)+1;return c[i.t]<=2}).filter(i=>i.min||i.pages).slice(0,4)}
  function parse(n){const S=plain(n).split(/[\n!?]+|\.(?!\d)|,(?!\d)|\s·\s/).map(s=>s.replace(/(Things done|Food|Sport & fitness|Expenses|Thankful for|Weather|Music|TV ?\/? ?Series):?/g,' ').replace(/\d{1,2}\s*시\s*(\d{1,2}\s*분)?|\d{1,2}:\d{2}/g,' ').replace(/[^\S\n]+/g,' ').trim()).filter(s=>s.length>2&&s.length<200),R=[],seen=new Set(),NM=names();
   const put=i=>{const l=lab(i),k=i.k+'|'+l.slice(1).join('|');if(!seen.has(k)){seen.add(k);R.push(i)}};
   S.forEach(s=>{if(!n.jt||n.jt!=='ex'){const x=mkEx(s);if(x.name&&(x.min||x.km))put({k:'ex',...x})}
@@ -23982,9 +23987,9 @@ const FB={'운동':'운동','식사':'식사','수면':'수면','예배':'예배
  const BR=new Map();
  async function paint(b,n){if(!b.isConnected)return;const o=await day(n.date);if(!b.isConnected)return;const L=linked(o,n);let S=[];try{S=parse(n)}catch(e){console.warn('v663',e)}
   S=S.map(i=>({i,f:find(o,i)})).filter(x=>!(x.f&&mine(x.f,n.id))&&!L.some(y=>{const a=lab(x.i);if(y.r)return y.r.p===pk(x.i.k,x.i)&&y.r.l===a[1];return y.l[0]===a[0]&&T(y.l[1])===T(a[1])&&T(y.l[2])===T(a[2])})).slice(0,12);
-  b._L=L;b._S=S;const h=L.map((x,i)=>`<button type="button" class="on" data-lkl="${i}">${x.l[0]} ${esc(T(x.l[1]+' '+x.l[2]).slice(0,26))} ✓</button>`).join('')+(S.length>1?`<button type="button" data-lka="1">✨ 모두 ${S.length}</button>`:'')+S.map((x,i)=>{const l=lab(x.i);return`<button type="button" data-lks="${i}">${x.f?'🔗':'＋'} ${l[0]} ${esc(T(l[1]+' '+l[2]).slice(0,26))}</button>`}).join('');if(b._h!==h){b._h=h;b.innerHTML=h}}
+  const TG=b.closest('#v652')?(n.tags||[]).filter(t=>!/^(일기|다이어리)$/.test(t)):[];b._L=L;b._S=S;const h=L.map((x,i)=>`<button type="button" class="on" data-lkl="${i}">${x.l[0]} ${esc(T(x.l[1]+' '+x.l[2]).slice(0,26))} ✓</button>`).join('')+(S.length>1?`<button type="button" data-lka="1">✨ 모두 ${S.length}</button>`:'')+S.map((x,i)=>{const l=lab(x.i);return`<button type="button" data-lks="${i}">${x.f?'🔗':'＋'} ${l[0]} ${esc(T(l[1]+' '+l[2]).slice(0,26))}</button>`}).join('')+TG.map(t=>`<button type="button" class="on" data-lkt="${esc(t)}"># ${esc(t)}</button>`).join('');if(b._h!==h){b._h=h;b.innerHTML=h}}
  function all(){BR.forEach((g,b)=>{if(!b.isConnected){BR.delete(b);return}const n=g();if(n)paint(b,n);else{b._h='';b.innerHTML=''}});try{if(window.gjPilRe)gjPilRe()}catch(e){}}
- function mount(get){const b=document.createElement('div');b.className='lkb';BR.set(b,get);b.addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});b.addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;e.preventDefault();e.stopPropagation();const n=get();if(!n||b._w)return;if(x.dataset.lka){b._w=1;(async()=>{const Q=b._S.slice();for(const q of Q)await add(n,q.i,true);toast(`${Q.length}개를 기록에 넣었습니다`);all()})().finally(()=>{b._w=0});return}if(x.dataset.lks!=null){b._w=1;add(n,b._S[+x.dataset.lks].i).finally(()=>{b._w=0})}else info(n,b._L[+x.dataset.lkl])});return b}
+ function mount(get){const b=document.createElement('div');b.className='lkb';BR.set(b,get);b.addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});b.addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;e.preventDefault();e.stopPropagation();const n=get();if(!n||b._w)return;if(x.dataset.lkt){const t=x.dataset.lkt;n.tags=(n.tags||[]).filter(y=>y!==t);n.ta=(n.ta||[]).filter(y=>y!==t);n.tno=[...new Set([...(n.tno||[]),t])];saveNote(n,true);all();return}if(x.dataset.lka){b._w=1;(async()=>{const Q=b._S.slice();for(const q of Q)await add(n,q.i,true);toast(`${Q.length}개를 기록에 넣었습니다`);all()})().finally(()=>{b._w=0});return}if(x.dataset.lks!=null){b._w=1;add(n,b._S[+x.dataset.lks].i).finally(()=>{b._w=0})}else info(n,b._L[+x.dataset.lkl])});return b}
  const shut=()=>{const S=$('#sheet');S.hidden=true;S.innerHTML=''};
  function info(n,L){const S=$('#sheet');S.innerHTML=`<div class="sheetbox" role="dialog" aria-label="연결된 기록"><div class="shead"><b>${L.l[0]} ${esc(T(L.l[1]+' '+L.l[2]).slice(0,40))}</b><button class="del" type="button">닫기</button></div><div class="row"><button type="button" class="btn" data-q="go">기록 보기</button><button type="button" class="btn ghost" data-q="cut">연결 끊기</button>${L.r?'':'<button type="button" class="btn ghost" data-q="del">기록 지우기</button>'}</div></div>`;S.hidden=false;S.querySelector('.del').onclick=shut;S.querySelectorAll('[data-q]').forEach(b=>b.onclick=async()=>{const q=b.dataset.q;shut();if(q==='go'){try{const o=document.getElementById('v652');if(o&&!o.hidden){const x=o.querySelector('[data-dx]');x&&x.click()}if(BD.inl&&BD.n===n&&$('#bded'))bdSave(true)}catch(e){}gjPilOpen(L.r?L.r.p:pk(L.k,L.x),L.r&&L.r.d||n.date)}else await cut(n,L,q==='del')})}
  /* 직접 넣기 */
@@ -23994,7 +23999,7 @@ const FB={'운동':'운동','식사':'식사','수면':'수면','예배':'예배
  window.gjRecSheet=()=>{const n=nEdit&&NOTES.get(nEdit);if(n)sheet(n)};
  {const _e=renderEditor;renderEditor=function(){const r=_e.apply(this,arguments);try{const n=nEdit&&NOTES.get(nEdit),a=document.getElementById('tqb');if(n&&a&&!n.person&&!a.nextElementSibling?.classList.contains('lkb')){const id=n.id,b=mount(()=>NOTES.get(id));a.after(b);paint(b,n)}}catch(e){console.warn('v663',e)}return r}}
  {const _d=window.gjDiaryDrawn;window.gjDiaryDrawn=function(){if(_d)_d.apply(this,arguments);try{const O=document.getElementById('v652');if(!O)return;let b=O.querySelector(':scope>.lkb');const get=()=>{const v=(O.querySelector('.d input')||{}).value,p=O.querySelector('.d input');if(!v||!p||p.hidden)return null;return[...NOTES.values()].filter(n=>n.date===v&&gjIsDiary(n)).sort((x,y)=>plain(y).length-plain(x).length)[0]||null};if(!b){b=mount(get);O.appendChild(b)}const n=get();if(n)paint(b,n);else{b._h='';b.innerHTML=''}}catch(e){console.warn('v663 d',e)}}}
- let tm=0;document.addEventListener('input',e=>{const t=e.target;if(!t||!t.closest||!t.closest('#v652,#nbody'))return;clearTimeout(tm);tm=setTimeout(()=>{try{all0()}catch(x){}},900)},true);
+ let tm=0;document.addEventListener('input',e=>{const t=e.target;if(!t||!t.closest||!t.closest('#v652,#nbody'))return;clearTimeout(tm);const di=!!t.closest('#v652');tm=setTimeout(()=>{try{if(di)BR.forEach((g,b)=>{if(b.closest('#v652')){const n=g();if(n&&window.gjAutoTag&&gjAutoTag(n))saveNote(n)}});all0()}catch(x){}},900)},true);
  function all0(){BR.forEach((g,b)=>{if(!b.isConnected){BR.delete(b);return}const n=g();if(n)paint(b,n)})}
  window.gjRecParse=parse;
 })();
