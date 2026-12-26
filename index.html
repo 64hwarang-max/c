@@ -16427,7 +16427,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/679})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/680})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -21592,7 +21592,7 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
     const act=items.filter(x=>!x.done),dn=items.filter(x=>x.done);
     const row=x=>`<label class="v616-g ${x.done?'dn':''}"><input type="checkbox" data-plgd="${x.id}" ${x.done?'checked':''}><span>${(typeof AREA_E!=='undefined'&&AREA_E[x.area])||''} ${esc(x.title)}</span></label>`;
     g=document.createElement('section');g.className='card nocol v616-goals';g.dataset.k=K.k;g.dataset.sig=sg;
-    g.innerHTML=`<div class="v616-h"><div><h3>🎯 ${NAME[K.lv]} 목표</h3><small>${act.length}개 진행 중${dn.length?` · ${dn.length}개 완료`:''}</small></div><span class="v616-btns">${typeof window.apOpen==='function'?'<button type="button" class="v616-auto" data-v616-auto="1">✨ 알아서</button>':''}<button type="button" class="v616-add" data-v616-add="1">＋ 추가</button></span></div>
+    g.innerHTML=`<div class="v616-h"><div><h3>🎯 ${K.per===perKey(K.lv,today())?NAME[K.lv]:esc(perLabel(K.lv,K.per))} 목표</h3><small>${act.length}개 진행 중${dn.length?` · ${dn.length}개 완료`:''}</small></div><span class="v616-btns">${typeof window.apOpen==='function'?'<button type="button" class="v616-auto" data-v616-auto="1">✨ 알아서</button>':''}<button type="button" class="v616-add" data-v616-add="1">＋ 추가</button></span></div>
      <div class="v616-list">${act.length?act.map(row).join(''):'<p class="v616-empty">목표가 없습니다. 필요할 때 ＋ 추가를 누르세요.</p>'}</div>
      ${dn.length?`<details class="v616-done" ${doneOpen?'open':''}><summary>완료한 목표 ${dn.length}개</summary>${dn.map(row).join('')}</details>`:''}`;
     top.insertAdjacentElement('afterend',g);
@@ -21621,7 +21621,7 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
   if(e.target.closest&&e.target.closest('[data-v616-auto]')){if(typeof window.apOpen==='function')window.apOpen();return}
   const a=e.target.closest&&e.target.closest('[data-v616-add]');
   if(a){const R=document.querySelector('#pbody');const K=R&&keyNow(R);if(!K)return;
-   const v=((await uiPrompt(`${NAME[K.lv]} 목표`))||'').trim();if(!v)return;
+   const v=((await uiPrompt(`${K.per===perKey(K.lv,today())?NAME[K.lv]:perLabel(K.lv,K.per)} 목표`))||'').trim();if(!v)return;
    GOALS.list.push({id:uid(),lv:K.lv,per:K.per,title:v,done:false,doneAt:'',parent:null,tasks:[],area:guessArea(v),rank:0,kind:'once'});
    saveGoalsSoon();plPaint();return}
   // 카드 제목을 누르면 그 카드만 접기/펴기 (단추·입력·링크를 누른 경우는 제외)
@@ -23378,7 +23378,7 @@ addEventListener('resize',()=>{all=true;later()});addEventListener('load',()=>{a
   const mo=new(window.__MO0||MutationObserver)(()=>{if(S.hidden||!S.querySelector('.v647-w')){mo.disconnect();return}put()});mo.observe(S,{childList:true});return r}}
 
  /* ---------- 🔭 돌아보기 ---------- */
- const NM={w:'이번 주',m:'이번 달',y:'올해'},NX={w:'다음 주',m:'다음 달',y:'내년'},PB=[['w','주'],['m','달'],['y','해']];let O=null,lv='w',per='';
+ const NM={w:'이번 주',m:'이번 달',q:'이번 분기',h:'이번 반기',y:'올해'},NX={w:'다음 주',m:'다음 달',q:'다음 분기',h:'다음 반기',y:'내년'},PB=[['w','주'],['m','달'],['q','분기'],['h','반기'],['y','해']],SB={w:'한 주',m:'한 달',q:'분기',h:'반기',y:'한 해'};let O=null,lv='w',per='';
  const days=(a,b)=>{const L=[];for(let d=a;d<=b;d=addD(d,1))L.push(d);return L};
  const sleepOf=(o,p)=>{const s=o.sleep||{};if(s.bed&&s.wake)return len(s.bed,s.wake);const m=(o.time||[]).filter(mornS).sort((a,b)=>len(b.s,b.e)-len(a.s,a.e))[0],e=((p&&p.time)||[]).filter(eveS).sort((a,b)=>len(b.s,b.e)-len(a.s,a.e))[0];if(e&&e.e!=='00:00')return len(e.s,e.e);if(m)return len(m.s,m.e)+(e&&m.s==='00:00'?len(e.s,'00:00'):0);return 0};
  const diaryN=n=>{try{return window.gjIsDiary?gjIsDiary(n):false}catch(e){return false}};
@@ -23399,7 +23399,7 @@ addEventListener('resize',()=>{all=true;later()});addEventListener('load',()=>{a
  async function draw(){const[a,b]=perRange(lv,per),T=today(),now=per===perKey(lv,T);O.querySelector('.h b').textContent=(now?NM[lv]+' · ':'')+perLabel(lv,per);O.querySelector('[data-rv="1"]').disabled=b>=T;O.querySelectorAll('[data-rl]').forEach(x=>x.classList.toggle('on',x.dataset.rl===lv));
   const key=lv+per,m=await allMap();if(key!==lv+per||O.hidden)return;const R=stat(m,a,b);let pa,pb;{const q=perRange(lv,prevPer());pa=q[0];pb=now?addD(pa,R.n-1):q[1];if(pb>q[1])pb=q[1]}const P=stat(m,pa,pb),has=P.wr>0;
   const df=(x,y,f)=>{if(!has||x==null||y==null)return'';const v=Math.round((x-y)*10)/10;return v?`<i>${v>0?'▲':'▼'}${f?f(Math.abs(v)):Math.abs(v)}</i>`:'<i>–</i>'};const K=(v,l,d)=>`<div><b>${v}</b><small>${l}</small>${d}</div>`;
-  const hp=x=>x.due?Math.round(x.ok/x.due*100):null,sc=x=>x.sc.length?Math.round(avg(x.sc.map(z=>z[1]))):null,sl=x=>x.sl.length?Math.round(avg(x.sl)):null;const sh=v=>v==null?'—':`${Math.floor(v/60)}:${pad(v%60)}`;const LV={w:['지난주'],m:['지난달'],y:['작년']}[lv][0];
+  const hp=x=>x.due?Math.round(x.ok/x.due*100):null,sc=x=>x.sc.length?Math.round(avg(x.sc.map(z=>z[1]))):null,sl=x=>x.sl.length?Math.round(avg(x.sl)):null;const sh=v=>v==null?'—':`${Math.floor(v/60)}:${pad(v%60)}`;const LV={w:['지난주'],m:['지난달'],q:['지난 분기'],h:['지난 반기'],y:['작년']}[lv][0];
   const G=goalsAt(lv,per).filter(g=>g.title),C=Object.entries(R.cat).sort((x,y)=>y[1]-x[1]).slice(0,6),H=Object.values(R.hab).sort((x,y)=>y.o/y.d-x.o/x.d),Q=pick(R),rt=retro();
   const h=`<div class="p"><section><div class="k">${K(R.wr+'일','기록한 날',df(R.wr,P.wr))}${K(R.dia+'일','일기',df(R.dia,P.dia))}${K(R.done+'개','마친 할 일',df(R.done,P.done))}${K(hp(R)==null?'—':hp(R)+'%','습관',df(hp(R),hp(P)))}${K(R.exd+'일','운동',df(R.exd,P.exd))}${K(R.km+'km','달리기',df(R.km,P.km))}${K(sh(sl(R)),'평균 잠',df(sl(R),sl(P),v=>Math.round(v)+'분'))}${K(sc(R)??'—','🍎 평균',df(sc(R),sc(P)))}</div>${has?`<p style="margin:10px 0 0;text-align:right;font-size:.72rem;color:var(--muted)">▲▼ ${LV}${now&&pb<perRange(lv,prevPer())[1]?' 같은 기간':''}과 비교</p>`:''}</section>
    ${lv==='y'?`<section><h3>📅 달마다 기록한 날</h3><div class="mo">${[...Array(12)].map((_,i)=>{const v=R.mon[i+1]||0;return`<div>${v||''}<i style="height:${Math.round(v/31*50)}px"></i>${i+1}</div>`}).join('')}</div></section>`:''}
@@ -23414,7 +23414,7 @@ addEventListener('resize',()=>{all=true;later()});addEventListener('load',()=>{a
   const B=O.querySelector('.b');B.innerHTML=h;B.scrollTop=0;B.dataset.k=key}
  const reG=()=>{const e=document.getElementById('v654gs');if(e)e.innerHTML=goalsHTML()};
  function close(){if(!O||O.hidden)return false;O.hidden=true;document.body.style.overflow='';try{if(curSection==='plan')renderPlan();else dayBar()}catch(e){}return true}
- function review(l,p){lv=NM[l]?l:l==='q'||l==='h'?'m':lv;per=p||perKey(lv,today());if(!O){O=document.createElement('div');O.id='v654';O.setAttribute('role','dialog');O.setAttribute('aria-label','돌아보기');O.innerHTML=`<div class="h"><button type="button" data-rq="1" aria-label="닫기" style="font-size:1.05rem">✕</button><button type="button" data-rv="-1" aria-label="이전">‹</button><b></b><button type="button" data-rv="1" aria-label="다음">›</button><span style="width:44px"></span></div><div class="sg">${PB.map(([k])=>`<button type="button" data-rl="${k}">${NM[k]}</button>`).join('')}</div><div class="b"></div>`;document.body.appendChild(O);
+ function review(l,p){lv=NM[l]?l:lv;per=p||perKey(lv,today());if(!O){O=document.createElement('div');O.id='v654';O.setAttribute('role','dialog');O.setAttribute('aria-label','돌아보기');O.innerHTML=`<div class="h"><button type="button" data-rq="1" aria-label="닫기" style="font-size:1.05rem">✕</button><button type="button" data-rv="-1" aria-label="이전">‹</button><b></b><button type="button" data-rv="1" aria-label="다음">›</button><span style="width:44px"></span></div><div class="sg">${PB.map(([k])=>`<button type="button" data-rl="${k}">${SB[k]}</button>`).join('')}</div><div class="b"></div>`;document.body.appendChild(O);
    const add=()=>{const i=document.getElementById('v654g'),v=i.value.trim();if(!v)return;GOALS.list.push({id:uid(),lv,per:nextPer(),title:v,done:false,doneAt:'',parent:null,tasks:[],area:guessArea(v),rank:0,kind:'proj'});saveGoals();reG();document.getElementById('v654g').focus()};
    O.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;if(s.rq)close();else if(s.rv){per=+s.rv>0?nextPer():prevPer();draw()}else if(s.rl){lv=s.rl;per=perKey(lv,today());draw()}else if(s.ra)add();
     else if(s.rc){const g=GOALS.list.find(x=>x.id===s.rc);if(!g)return;const n=JSON.parse(JSON.stringify(g));Object.assign(n,{id:uid(),per:nextPer(),done:false,doneAt:'',tasks:(n.tasks||[]).filter(t=>!t.done).map(t=>Object.assign(t,{id:uid()}))});GOALS.list.push(n);saveGoals();reG()}
@@ -24500,5 +24500,19 @@ const FB={'운동':'운동','식사':'식사','수면':'수면','예배':'예배
   if(b=t.closest('[data-v679g]')){stop();const n=NOTES.get(nEdit);if(n){const x=document.getElementById('bded');if(x&&document.activeElement===x)x.blur();move(n)}return}
   if(b=t.closest('[data-v679f]')){stop();return chain()}
   if(b=t.closest('[data-v679h]')){stop();const d=fcDraft,L=(SET.fcHist||[])[+b.dataset.v679h];if(d&&L){fcSegRead(d);d.seg=L.map(x=>({...x}));d.rounds=1;renderFocus()}}},true);
+})();
+</script>
+<script id="v680-quarter">
+/* v680: 분기 = 1~3·4~6·7~9·10~12월, 반기 = 1~6·7~12월로 고정 (이번 달부터 세지 않음) */
+(function(){'use strict';
+ /* 계획 카드: 알아서 세우기 · 목표 추가 · 세우기/핵심 칸을 빼고 돌아보기만 남김 (목표는 기둥 줄을 눌러 넣음) */
+ const st=document.createElement('style');st.textContent=`#v-plan .v616-auto:not(.v654-rb),#v-plan .v624-row .v616-add,#v-plan #apgo,#pbody.v616-on #wkcard>.v619-stog.v619-stog{display:none!important}
+ #pbody #wkcard .wbtg.wbf.op{display:flex;align-items:flex-start;gap:6px}#pbody #wkcard .wbtg.wbf.op{flex-wrap:wrap}#pbody #wkcard .wbtg.wbf.op>.wbte{flex-basis:60%!important}#pbody #wkcard .wbtg.wbf.op>:not(.wbte):not(.pdstar):not(.wbth):not(b){flex:1 0 100%}#pbody #wkcard .wbtg.wbf.op>.wbth,#pbody #wkcard .wbtg.wbf.op>b{display:none}#pbody #wkcard .wbtg.wbf.op>.wbte{flex:1;min-width:0;order:1}#pbody #wkcard .wbtg.wbf.op>.pdstar{position:static;order:2;flex:none;margin:6px 0 0;padding:2px 6px}#pbody #wkcard .wbtg.wbf.op>.wbte{display:flex;flex-direction:column;align-items:stretch}#pbody #wkcard .wbte .gl{display:flex;gap:6px}#pbody #wkcard .wbte .gl input{flex:1;min-width:0;width:auto}#pbody #wkcard .wbte .gl .btn{flex:none}`;document.head.appendChild(st);
+ const fx=(i,a)=>{const z=ZMS[i];if(!z||z[0]!=='m'||(z[1]!==3&&z[1]!==6))return a;const d=parseD(a||today()),n=z[1];return ymd(new Date(d.getFullYear(),Math.floor(d.getMonth()/n)*n,1))};
+ {const _f=zmDays;zmDays=function(i,a){return _f.call(this,i,fx(i,a))}}
+ {const _f=zmBody;zmBody=function(i,a){return _f.call(this,i,fx(i,a))}}
+ {const _f=zmRange;zmRange=function(i,a){const z=ZMS[i];if(z&&z[0]==='m'&&(z[1]===3||z[1]===6)){const d=parseD(fx(i,a)),m=d.getMonth(),n=z[1];return`${d.getFullYear()}년 ${n===3?(m/3+1)+'분기':m?'하반기':'상반기'} · ${m+1}~${m+n}월`}return _f.apply(this,arguments)}}
+ /* 보고 있는 기간에 오늘이 들어 있으면, 기간을 바꿀 때 오늘을 기준으로 */
+ {const _f=zmSet;zmSet=function(i){try{if(zmCtx()==='plan'&&pAnchor&&pAnchor!==today()){const T=today(),k=zbKind(ZMS[zmIdx('plan')]);const same=k==='w'?mondayOf(pAnchor)===mondayOf(T):k&&perKey(k,pAnchor)===perKey(k,T);if(same)pAnchor=T}}catch(e){}return _f.apply(this,arguments)}}
 })();
 </script>
