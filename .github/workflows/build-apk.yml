@@ -122,6 +122,29 @@ jobs:
                   for (int id : ids) TodayWidget.render(ctx, m, id);
                   call.resolve();
               }
+
+              /* 상태 표시줄 글자색: 화면 바탕이 밝으면 어두운 글자 (안드로이드 15 이상, 화면이 상태 표시줄 밑까지 그려질 때) */
+              @PluginMethod
+              public void bars(PluginCall call) {
+                  final boolean light = Boolean.TRUE.equals(call.getBoolean("light", true));
+                  final android.app.Activity a = getActivity();
+                  if (a != null && android.os.Build.VERSION.SDK_INT >= 35) {
+                      a.runOnUiThread(new Runnable() {
+                          @Override
+                          public void run() {
+                              try {
+                                  android.view.Window w = a.getWindow();
+                                  androidx.core.view.WindowInsetsControllerCompat c = androidx.core.view.WindowCompat.getInsetsController(w, w.getDecorView());
+                                  c.setAppearanceLightStatusBars(light);
+                                  c.setAppearanceLightNavigationBars(light);
+                              } catch (Exception e) {
+                                  // 바꾸지 못하면 그대로 둠
+                              }
+                          }
+                      });
+                  }
+                  call.resolve();
+              }
           }
           `);
           fs.writeFileSync(path.join(javaDir,'TodayWidget.java'),`package ${pkg};
