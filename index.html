@@ -16423,7 +16423,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/671})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/672})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -23063,7 +23063,7 @@ addEventListener('resize',()=>{all=true;later()});addEventListener('load',()=>{a
    if(steps[i]==='next')S.querySelectorAll('[data-wp]').forEach(x=>{const p=pri[+x.dataset.wp],v=x.value.trim();if(p.text!==v){p.text=v;const s=sg.find(s=>s.text===v);p.link=s?s.link:''}})};
   const close=()=>{S.hidden=true;S.innerHTML='';try{renderDay()}catch(e){}};
   const body={app:()=>gjTimeHTML(D)+'<div class="v670g"></div>'+gjAppHTML(AU),rec:()=>`<h3>🕘 안 적은 일과 ${P.length}</h3>${P.map((x,n)=>`<div class="v647-s" data-n="${n}"><span>${x.sleep?`🛏️ 잠 <small>${x.sleep.bed}~${x.sleep.wake}</small>`:`${x.d!==T?'어제 ':''}<small>${x.p.s}~${x.p.e}</small> ${esc(x.p.act||x.p.cat)}`}</span><button type="button" data-wy="${n}" aria-label="했어요">✓</button><button type="button" data-wn="${n}" aria-label="안 했어요">✕</button></div>`).join('')||'<p class="empty">모두 적었습니다 🎉</p>'}${P.length>1?'<button class="btn small ghost" data-wall="1" style="margin-top:8px">✓ 모두 계획대로</button>':''}`,
-   score:()=>`<h3>🍎 오늘 점수</h3>${ax.map(([k,l])=>`<div class="v647-s"><span>${AREA_E[k]||''} ${esc(l)}</span><button type="button" data-ws="${k}|-1" aria-label="${esc(l)} 내리기">−</button><b>${+D.score[k]||'–'}</b><button type="button" data-ws="${k}|1" aria-label="${esc(l)} 올리기">＋</button></div>`).join('')}`,
+   score:()=>`<h3>🍎 오늘 점수</h3>${ax.map(([k,l])=>`<div class="v647-s"><span>${AREA_E[k]||''} ${esc(l)}${DRAFTWHY[k]&&DRAFTWHY[k].why&&DRAFTWHY[k].why.length<60?`<small style="display:block;color:var(--muted);font-size:.78rem">${esc(DRAFTWHY[k].why)}</small>`:''}</span><button type="button" data-ws="${k}|-1" aria-label="${esc(l)} 내리기">−</button><b>${+D.score[k]||'–'}</b><button type="button" data-ws="${k}|1" aria-label="${esc(l)} 올리기">＋</button></div>`).join('')}`,
    grat:()=>`<h3>🙏 감사</h3>${[0,1,2].map(n=>`<input type="text" data-wg="${n}" value="${esc(tk(g[n]))}" aria-label="감사 ${n+1}" placeholder="${n?'':'오늘 감사한 일'}">`).join('')}`,
    next:()=>`<h3>⭐ 내일 꼭 할 것</h3>${pri.map((p,n)=>`<input type="text" data-wp="${n}" value="${esc(p.text)}" aria-label="내일 꼭 할 것 ${n+1}" placeholder="${n+1}">`).join('')}${sg.length?`<div class="v647-c">${sg.map((s,n)=>pri.some(p=>p.text===s.text)?'':`<button type="button" data-wsg="${n}">＋ ${esc(s.text)}</button>`).join('')}</div>`:''}`};
   const draw=()=>{S.innerHTML=`<div class="sheetbox v647-w" role="dialog" aria-label="하루 마무리"><div class="shead"><b>🌙 하루 마무리 · ${md(T)}</b><button class="del" id="wx">닫기</button></div><div class="v647-dots">${steps.map((_,n)=>`<i class="${n<=i?'on':''}"></i>`).join('')}</div>${body[steps[i]]()}
@@ -24129,5 +24129,53 @@ const FB={'운동':'운동','식사':'식사','수면':'수면','예배':'예배
  {const _d=typeof qDesc==='function'?qDesc:null;if(_d)qDesc=function(r){if(r&&r.kind==='pil'&&r.pk)return nm(r.pk)+' · '+r.t;const s=_d.apply(this,arguments);return r&&r.pk?nm(r.pk)+' · '+String(s).replace(/(^|\s|‘)[1-9]\s/,'$1'):s}}
  {const _a=qApply;qApply=function(){const v=$('#qin').value.trim(),r=QP&&QP.raw===v?QP:v?qParse(v):null;if(r&&r.kind==='pil'){const p=gjPn(v),k=r.pk||(p&&p.k);if(k){$('#qin').value='';QP=null;const x=$('#qpv');if(x)x.hidden=true;qkAppend(k,r.t||v).then(n=>{if(n)toastAct(`${nm(k)}에 기록했습니다`,'열기',()=>{nEdit=n.id;nReturn='day';go('note',true)})});return}}return _a.apply(this,arguments)}}
  window.gjPnName=nm;
+})();
+</script>
+<script id="v672-score">
+/* v672: 오늘 한 일·루틴으로 점수 가안 + 하루 몇 번 알려서 점수 매기기 */
+(function(){'use strict';
+ const st=document.createElement('style');st.textContent=`.crsc.v672d{background:none!important;color:var(--ink)!important;box-shadow:none!important;outline:1.5px dashed currentColor;outline-offset:-2px;opacity:.75}.crsc[data-v672]{cursor:pointer}
+ .v672r{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}.v672r>span{flex:1;min-width:0}.v672r small{display:block;color:var(--muted);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v672r b{width:2em;text-align:center;font-size:1.08rem;font-weight:700}.v672r b.d{opacity:.6;border:1.5px dashed currentColor;border-radius:8px}.v672r button{width:40px;height:38px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);font:inherit;font-size:1.15rem;flex:none}
+ .v672b{display:block;width:100%;margin:6px 0 2px}`;document.head.appendChild(st);
+ const M=x=>mins('00:00',x),hmm=m=>m>=60?Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':''):m+'분',isT=()=>!!(D&&D.date===today());
+ /* 기둥별 실제 시간(겹치면 짧은 쪽, 앱 자동 기록·잠 제외) */
+ const areaMin=o=>{const T=new Array(1440),L=((o&&o.time)||[]).filter(b=>b&&b.s&&b.e&&!b.alk&&!/^잠$|취침|수면/.test(String(b.act||'').trim())&&!/^(수면|식사|휴식|이동)$/.test(b.cat||'')).map(b=>{const s=M(b.s);let e=M(b.e);if(e<=s)e=1440;return{s,e,a:b.area||catArea(b.cat)||''}});L.sort((a,b)=>(b.e-b.s)-(a.e-a.s)).forEach(x=>{for(let i=x.s;i<x.e;i++)T[i]=x.a});const C={};for(const a of T)if(a)C[a]=(C[a]||0)+1;return C};
+ /* 평소: 지난 28일 가운데 한 날들의 가운데값 */
+ let MD=null,MK='';const DEF={spirit:60,rel:60,body:60,work:360,grow:60,home:60,mind:20};
+ const med=k=>{const key=today()+(cacheAll?cacheAll.size:0);if(MK!==key){MK=key;MD={};const G={};if(cacheAll)for(let i=1;i<29;i++){const o=cacheAll.get(addD(today(),-i));if(!o)continue;const C=areaMin(o);Object.keys(C).forEach(a=>(G[a]=G[a]||[]).push(C[a]))}Object.keys(G).forEach(a=>{const L=G[a].sort((x,y)=>x-y);if(L.length>3)MD[a]=L[L.length>>1]})}return Math.max(15,MD[k]||DEF[k]||60)};
+ const habPil=h=>/취침|기상|수면|잠/.test(h.name)?'life':guessArea(h.name)||'';
+ const since=()=>{if(!SET.v672){SET.v672=today();saveSet().catch(()=>{})}return SET.v672};
+ {const _d=draftScores;draftScores=function(o){const out=_d.apply(this,arguments);try{if(!o||!o.date||o.date>today()||o.date<since())return out;const C=areaMin(o);
+   SCORE.forEach(([k])=>{let E=null;try{E=crEval(o,k)}catch(e){}const got=E?E.rows.filter(r=>!r.rev&&r.man!==-1&&r.v>0&&r.it.src!=='cyclife').map(r=>r.it.n):[];const hb=(SET.habits||[]).filter(h=>(o.habits||{})[h.id]&&habPil(h)===k).map(h=>h.name);const m=k==='life'||k==='fin'?0:C[k]||0;
+    const w=[];if(m)w.push(`${hmm(m)} (평소 ${hmm(med(k))})`);if(got.length)w.push('✓ '+got.slice(0,3).join('·'));if(hb.length)w.push('🔁 '+hb.join('·'));
+    if(!w.length){/* 아무 근거도 없으면 점수를 지어내지 않고 비워 둠 */delete out[k];return}
+    let v=got.length&&out[k]?out[k].v:0;if(m)v=Math.max(v,Math.max(2,Math.min(9,Math.round(7*m/med(k)))));if(hb.length)v=Math.max(v+1,5);out[k]={v:Math.max(1,Math.min(9,v)),why:w.join(' · ')}})}catch(e){console.warn('v672',e)}return out}}
+ /* 기록이 바뀌면 가안도 바로 따라감 */
+ let q=0;{const _s=schedule;schedule=function(){const r=_s.apply(this,arguments);clearTimeout(q);q=setTimeout(()=>{try{if(isT()&&document.documentElement.classList.contains('gjready')&&applyDraft(D)){_s();const a=document.activeElement;if(curSection==='day'&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))crqPaint()}}catch(e){}},900);return r}}
+ const auto=k=>!!(D.scAuto&&D.scAuto[k]&&!(D.scUser&&D.scUser[k]));
+ /* 챙길 것: 가안은 점선, 누르면 점수 매기기 */
+ {const _t=crqTodoHTML;crqTodoHTML=function(){const h=_t.apply(this,arguments);try{if(!isT()||!h.includes('crsc'))return h;const t=document.createElement('template');t.innerHTML=h;t.content.querySelectorAll('.crqg').forEach(g=>{const i=g.querySelector('[data-crex]'),b=g.querySelector('.crsc');if(!i||!b)return;const k=i.dataset.crex;b.dataset.v672=k;const v=+D.score[k]||0;b.textContent=v?v*10:'–';b.classList.toggle('v672d',!v||auto(k));b.title=v&&auto(k)?'가안':'점수'});
+   const c=t.content.querySelector('.crtbody .v670t');if(c&&t.content.querySelector('[data-crtab="r"].on')){const n=document.createElement('button');n.type='button';n.className='btn ghost v672b';n.dataset.v672o='1';n.textContent='🍎 점수 매기기';c.before(n)}return t.innerHTML}catch(e){return h}}}
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-v672],[data-v672o]');if(!b)return;e.preventDefault();e.stopPropagation();sheet()},true);
+ /* 점수 매기기: 가안이 들어 있고, 다르면 고침 */
+ async function sheet(){if(!isT())try{await openDay(today())}catch(e){}try{applyDraft(D)}catch(e){}const S=$('#sheet'),W=weightsOf(D.date).W,A=SCORE.filter(([k])=>W[k]>0);const V={},ch={};A.forEach(([k])=>V[k]=+D.score[k]||0);const dr=draftScores(D);
+  S.hidden=false;const tot=()=>{let a=0,m=0;A.forEach(([k])=>{if(V[k]){a+=V[k]*W[k];m+=10*W[k]}});return m?Math.round(a/m*100):0};
+  S.innerHTML=`<div class="sheetbox" role="dialog" aria-label="점수 매기기"><div class="shead"><b>🍎 오늘 점수 <span id="v672t">${tot()}</span></b><button class="del" id="v672x">닫기</button></div>${A.map(([k,l])=>`<div class="v672r"><span>${AREA_E[k]||''} ${esc(areaName(k))}<small>${esc(dr[k]?dr[k].why:'기록 없음')}</small></span><button type="button" data-a="${k}|-1" aria-label="${esc(l)} 내리기">−</button><b class="${!V[k]||auto(k)?'d':''}" data-v="${k}">${V[k]||'–'}</b><button type="button" data-a="${k}|1" aria-label="${esc(l)} 올리기">＋</button></div>`).join('')}<button class="btn" id="v672k" style="width:100%;margin-top:12px">✓ 이대로 저장</button></div>`;
+  const close=()=>{S.hidden=true;S.innerHTML=''};$('#v672x').onclick=close;S.onclick=e=>{if(e.target===S)close()};
+  S.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const[k,d]=b.dataset.a.split('|');V[k]=Math.max(0,Math.min(10,V[k]+ +d));ch[k]=1;const e=S.querySelector(`[data-v="${k}"]`);e.textContent=V[k]||'–';e.classList.remove('d');$('#v672t').textContent=tot()});
+  $('#v672k').onclick=()=>{D.scUser=D.scUser||{};D.scAuto=D.scAuto||{};Object.keys(ch).forEach(k=>{D.score[k]=V[k];D.scUser[k]=1;delete D.scAuto[k]});D.scOk=Date.now();schedule();close();try{renderDay()}catch(e){}toast(`🍎 오늘 점수 ${tot()}점`);try{nudgeSoon()}catch(e){}}}
+ window.gjScoreSheet=sheet;
+ /* ---------- 알림: 하루 몇 번 ---------- */
+ const EV=()=>SET.scNz==null?3:+SET.scNz;const slots=()=>{const g=EV(),L=[];if(g)for(let h=10;h<=20;h+=g)L.push(h*60);return L};
+ const hm=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+ function msgs(now){if(!isT())return[];let dr={};try{dr=draftScores(D)}catch(e){}const W=weightsOf(D.date).W;const v=k=>D.scUser&&D.scUser[k]?+D.score[k]||0:dr[k]?dr[k].v:0;const A=SCORE.filter(([k])=>W[k]>0).map(x=>x[0]);let a=0,m=0;A.forEach(k=>{if(v(k)){a+=v(k)*W[k];m+=10*W[k]}});const sc=m?Math.round(a/m*100):0,no=A.filter(k=>!v(k)).map(areaName);let pv=Math.max(0,now-EV()*60);
+  return slots().filter(s=>s>now+2).map((s,i)=>{const P=(D.plan||[]).filter(b=>b&&b.s&&b.e&&M(b.e)>pv&&M(b.e)<=s&&!/^잠$|수면/.test(b.act||b.cat||'')).filter(b=>{try{return!planDone(b)}catch(e){return true}}).map(b=>b.act||b.cat);pv=s;
+   return{id:2320+i,s,title:P.length?`🍎 ${P[0].slice(0,18)}${P.length>1?` 외 ${P.length-1}개`:''} 하셨나요?`:`🍎 지금까지 ${sc?sc+'점 (가안)':'어땠나요?'}`,body:[P.length&&sc?`가안 ${sc}점`:'',no.length?`아직 없음: ${no.slice(0,3).join('·')}${no.length>3?` 외 ${no.length-3}`:''}`:'','눌러서 점수 매기기'].filter(Boolean).join(' · ')}})}
+ window.gjScoreMsgs=msgs;
+ if(typeof scheduleNative==='function'){const _n=scheduleNative;scheduleNative=async function(){const r=await _n.apply(this,arguments);try{const LN=NP('LocalNotifications');if(!LN)return r;await LN.cancel({notifications:[...Array(12)].map((_,i)=>({id:2320+i}))}).catch(()=>{});if(!EV()||!D)return r;const p=await LN.checkPermissions();if(p.display!=='granted')return r;const n=new Date(),L=msgs(n.getHours()*60+n.getMinutes()).map(x=>{const at=new Date();at.setHours(Math.floor(x.s/60),x.s%60,0,0);return{id:x.id,title:x.title,body:x.body,schedule:{at,allowWhileIdle:true},extra:{scq:1}}});
+   /* 내일 앱을 안 열어도 첫 알림은 가게 */const T=new Date();T.setDate(T.getDate()+1);slots().forEach((s,i)=>{const at=new Date(T);at.setHours(Math.floor(s/60),0,0,0);L.push({id:2326+i,title:'🍎 지금까지 어땠나요?',body:'눌러서 점수 매기기',schedule:{at,allowWhileIdle:true},extra:{scq:1}})});if(L.length)await LN.schedule({notifications:L})}catch(e){}return r}}
+ if(IS_NATIVE){try{const LN=NP('LocalNotifications');if(LN&&LN.addListener)LN.addListener('localNotificationActionPerformed',a=>{const ex=a&&a.notification&&a.notification.extra||{};if(!ex.scq)return;const f=()=>document.documentElement.classList.contains('gjready')&&D?setTimeout(sheet,500):setTimeout(f,400);f()})}catch(e){}}
+ /* 알림 설정에 간격 */
+ if(window.gjNudgeSheet){const _g=window.gjNudgeSheet;window.gjNudgeSheet=function(){const r=_g.apply(this,arguments);try{const v=document.getElementById('nzpv');if(v){const d=document.createElement('label');d.style.cssText='display:flex;gap:10px;align-items:center;margin-top:10px';d.innerHTML=`<span style="flex:1">🍎 점수 매기기</span><select id="v672n" style="width:auto">${[[0,'끔'],[2,'2시간마다'],[3,'3시간마다'],[5,'5시간마다']].map(([n,l])=>`<option value="${n}" ${EV()===n?'selected':''}>${l}</option>`).join('')}</select>`;v.before(d);d.querySelector('select').onchange=e=>{SET.scNz=+e.target.value;saveSet().catch(()=>{});nudgeSoon()}}}catch(e){}return r}}
 })();
 </script>
