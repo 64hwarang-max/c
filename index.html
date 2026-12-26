@@ -16427,7 +16427,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/682})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/683})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -24678,5 +24678,38 @@ const FB={'운동':'운동','식사':'식사','수면':'수면','예배':'예배
    const n=Q('[data-hn]',S),r=Q('[data-hr]',S);if(n)n.onclick=()=>{close();openN(+CUR)};if(r)r.onclick=async()=>{const o=nm(CUR),c=CUR,v=await uiPrompt(`${E1(c)[1]} 이 색의 뜻`,o);if(v&&v.trim()&&v.trim()!==o){const t0=tag(c),B=bbS();(B.hln=B.hln||{})[c]=v.trim().slice(0,14);await saveSet().catch(()=>{});const N=find(c);if(N){if(N.title===`${E1(c)[1]} ${o}`)N.title=`${E1(c)[1]} ${nm(c)}`;N.tags=(N.tags||[]).map(x=>x===t0?tag(c):x);saveNote(N,true)}paint()}S.hidden=false;draw()}};draw()}
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hlp],[data-hlall],[data-v682c]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(b.dataset.hlp!=null)color(+b.dataset.hlp);else if(b.dataset.hlall)list();else{const l=gjTts.S.last();if(l)gjTts.start(l.day,null,l.src)}},true);
  window.gjHl={paint,list,nm,color,find};DECO.add('형광펜 뜻',{root:'#bbbody',deep:true,wait:80,run:paint,now:true});document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.eotxt p[data-eov],.bbtxt p[data-bbv]'))setTimeout(paint,0)});
+})();
+</script>
+<script id="v683-unit">
+/* v683: 성경 본문 옛 단위 옆에 오늘날 단위 — 화면에만 붙임(복사·듣기·노트의 본문은 그대로).
+   기준: 대한성서공회 '성경의 단위' 표(규빗 46cm·큰 규빗 52cm·세겔 11.5g·달란트 35kg·에바 22L…), 품삯은 2027년 최저임금 하루 8시간 85,600원 */
+(function(){'use strict';
+ const WAGE=85600,NA={'한':1,'두':2,'세':3,'석':3,'서':3,'네':4,'넉':4,'너':4,'다섯':5,'여섯':6,'일곱':7,'여덟':8,'아홉':9,'열':10,'스물':20,'스무':20,'서른':30,'마흔':40,'쉰':50,'예순':60,'일흔':70,'여든':80,'아흔':90},SI={'일':1,'이':2,'삼':3,'사':4,'오':5,'육':6,'칠':7,'팔':8,'구':9},MU={'십':10,'백':100,'천':1000},TK=/다섯|여섯|일곱|여덟|아홉|스물|스무|서른|마흔|예순|일흔|여든|아흔|[한두세석서네넉너열쉰일이삼사오육칠팔구십백천만]/g;
+ const num=s=>{if(s==='반')return .5;let T=0,S=0,d=0;for(const t of s.replace(/\s/g,'').match(TK)||[]){if(NA[t])S+=NA[t];else if(SI[t])d=SI[t];else if(MU[t]){S+=(d||1)*MU[t];d=0}else{T+=((S+d)||1)*1e4;S=d=0}}return T+S+d};
+ const N='(?:다섯|여섯|일곱|여덟|아홉|스물|스무|서른|마흔|예순|일흔|여든|아흔|[한두세석서네넉너열쉰일이삼사오육칠팔구십백천만])',NUM=`(?:반|${N}+(?: ${N}+)*)`;
+ const co=n=>n.toLocaleString('en-US'),rd=n=>n>=1000?+n.toPrecision(3):n>=10?Math.round(n):n>=1?+n.toFixed(1):+n.toPrecision(1),man=n=>n>=1e4?co(rd(n/1e4))+'만 ':co(rd(n));
+ const len=m=>m<1?Math.round(m*100)+'cm':m<1000?co(rd(m))+'m':co(rd(m/1000))+'km',wt=g=>g<20?+g.toFixed(1)+'g':g<1000?co(rd(g))+'g':g<1e6?co(rd(g/1000))+'kg':co(rd(g/1e6))+'톤',vol=l=>man(l)+'L';
+ const won=w=>{const a=+w.toPrecision(2);if(a>=1e12)return co(+(a/1e12).toFixed(1))+'조 원';if(a>=1e8)return co(+(a/1e8).toFixed(1))+'억 원';if(a>=1e4)return co(+(a/1e4).toFixed(1))+'만 원';return co(a)+'원'};
+ const pay=d=>(d<1?'':d===1?'하루 품삯, ':d<600?co(d)+'일 품삯, ':'품삯 '+(d>=3e6?man(d/300)+'년치, ':co(rd(d/300))+'년치, '))+'약 '+won(d*WAGE);
+ const A=f=>x=>'약 '+f(x),L=k=>x=>'약 '+len(x*k),W=k=>x=>'약 '+wt(x*k),V=k=>x=>'약 '+vol(x*k),P=k=>x=>pay(x*k);
+ const OT={'규빗':L(.46),'뼘':L(.23),'장대':L(3.12),'에바':V(22),'오멜':V(2.2),'호멜':V(220),'고르':V(220),'스아':V(7.3),'세아':V(7.3),'갑':V(1.5),'힌':V(3.6),'밧':V(22),'록':V(.3),'세겔':W(11.5),'달란트':W(35000),'게라':W(.575),'베가':W(5.75),'마네':W(575),'다릭':W(8.4),'드라크마':W(8.4)};
+ const NT={'규빗':L(.46),'스다디온':L(185),'리트라':W(330),'세겔':P(4),'달란트':P(6000),'므나':P(100),'데나리온':P(1),'드라크마':P(1),'앗사리온':P(1/16),'고드란트':P(1/64),'렙돈':P(1/128)};
+ const EZ=Object.assign({},OT,{'규빗':L(.52),'척':L(.52)}),RX=U=>new RegExp(`(?<![가-힣])(?:(${N}+)분의 (${N}) |(${NUM}) )(${Object.keys(U).join('|')})(?!세바|세메스|단|모|놈|반|지|게|니|넬|돈|자)( 한 뼘| 반(?=[ ,이으]|$))?`,'g'),ro=RX(OT),rn=RX(NT),re=RX(EZ);
+ /* 규칙으로 잡히지 않는 곳은 절마다 직접 */
+ const X={'39-4-41':[['오 리','약 1.5km'],['십 리','약 3km']],'41-24-13':[['이십오 리','약 11km']],'42-6-19':[['십여 리쯤','약 5km']],'42-11-18':[['오 리쯤','약 3km']],'43-1-12':[['안식일에 가기 알맞은 길','약 900m']],'43-27-28':[['스무 길','약 36m'],['열다섯 길','약 27m']],
+  '3-11-31':[['하룻길','약 30km']],'10-19-4':[['하룻길쯤','약 30km']],'41-2-44':[['하룻길','약 30km']],'1-25-25':[['손바닥 넓이','약 8cm']],'1-37-12':[['손바닥 넓이','약 8cm']],'23-52-21':[['네 손가락 두께','약 8cm']],'25-40-5':[['한 손바닥 너비','약 8cm']],'25-40-43':[['손바닥 넓이','약 8cm']],'25-43-13':[['한 손바닥 넓이','약 8cm']],
+  '42-2-6':[['두세 통','80~120L']],'41-16-6':[['기름 백 말','약 3,900L']],'41-16-7':[['밀 백 석','약 39,000L']],'39-13-33':[['서 말','약 36L']],'41-13-21':[['서 말','약 36L']],'65-6-6':[['밀 한 되','약 1L'],['보리 석 되','약 3L']],'42-12-3':[['한 근','약 330g']],
+  '0-20-16':[['은 천 개','약 12kg']],'0-37-28':[['은 이십','약 230g']],'9-18-11':[['은 열 개','약 120g']],'9-18-12':[['은 천 개','약 12kg']],'21-8-11':[['은 천','약 12kg']],'22-7-23':[['은 천 개','약 12kg']],'27-3-2':[['은 열다섯 개','약 170g']],'37-11-12':[['은 삼십 개','약 350g']],'37-11-13':[['은 삼십 개','약 350g']],
+  '39-26-15':[['은 삼십',pay(120)]],'39-27-3':[['은 삼십',pay(120)]],'39-27-9':[['은 삼십',pay(120)]],'43-19-19':[['은 오만',pay(5e4)]],'65-16-21':[['한 달란트','약 35kg']],
+  '6-7-19':[['이경 초','밤 10시쯤']],'39-14-25':[['밤 사경','새벽 3~6시']],'40-6-48':[['밤 사경쯤','새벽 3~6시']],'41-12-38':[['이경','밤 9~12시'],['삼경','밤 12~3시']],'42-1-39':[['열 시쯤','오후 4시']],'42-4-6':[['여섯 시쯤','낮 12시']],'42-4-52':[['일곱 시','오후 1시']],'43-23-23':[['밤 제 삼 시','밤 9시']]};
+ const HR={'삼':'오전 9시','육':'낮 12시','구':'오후 3시','십일':'오후 5시'};
+ function marks(b,c,v,t){const M=[],x=X[`${b}-${c}-${v}`]||[];let from=0;for(const[s,a]of x){const i=t.indexOf(s,from);if(i>=0){M.push([i+s.length,a,i]);from=i+s.length}}
+  const hit=(i,j)=>M.some(m=>i<m[0]&&j>m[2]),U=b>38?NT:b===25&&c>39?EZ:OT,R=b>38?rn:U===EZ?re:ro;R.lastIndex=0;let m;while(m=R.exec(t)){if(m[3]==='이')continue;let n=m[1]?num(m[2])/num(m[1]):num(m[3]);if(m[5]===' 반')n+=.5;let e=m.index+m[0].length;if(m[5]===' 한 뼘'){if(m[4]==='규빗')n+=.5;else e-=4}if(n&&!hit(m.index,e))M.push([e,U[m[4]](n),m.index])}
+  if(b>38){const h=/제 ?(삼|육|구|십일) ?시(?:쯤)?/g;while(m=h.exec(t))if(!hit(m.index,m.index+m[0].length))M.push([m.index+m[0].length,HR[m[1]],m.index])}
+  return M.sort((p,q)=>p[0]-q[0])}
+ const st=document.createElement('style');st.textContent='.bbu{font-size:.78em;color:var(--muted);font-weight:500;white-space:nowrap}';document.head.appendChild(st);
+ function paint(){const R=document.getElementById('bbbody');if(!R)return;R.querySelectorAll('.bbtxt p[data-bbv]:not([data-u]),.eotxt p[data-eov]:not([data-u])').forEach(p=>{p.dataset.u='1';const k=p.dataset.eov?p.dataset.eov.split('-').map(Number):[bbB,bbC,+p.dataset.bbv],x=[...p.childNodes].filter(n=>n.nodeType===3&&n.data.trim());if(x.length!==1)return;const t=x[0].data,M=marks(k[0],k[1],k[2],t);if(!M.length)return;const f=document.createDocumentFragment();let i=0;for(const[e,a]of M){f.append(t.slice(i,e));const s=document.createElement('small');s.className='bbu';s.textContent=`(${a})`;f.append(s);i=e}f.append(t.slice(i));x[0].replaceWith(f)})}
+ const run=()=>{try{paint()}catch(e){console.warn('v683',e)}};(function w(){const R=document.getElementById('bbbody');if(!R)return setTimeout(w,300);new(window.__MO0||MutationObserver)(run).observe(R,{childList:true,subtree:true});run()})();
+ window.gjUnit={marks,paint};
 })();
 </script>
