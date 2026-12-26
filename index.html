@@ -10855,11 +10855,11 @@ function rxAll(){const m=cacheAll||new Map();const all=[...m.values()];if(D&&!al
 async function rxEdit(d,i,fn){await wcEdit(d,o=>{const r=(o.refl||[])[i];if(r)fn(r)});renderRfx()}
 async function renderRfx(){const R=$('#rfxbody');if(!R)return;if(!cacheAll){R.innerHTML='<p class="hint" style="margin-top:12px">반성을 모으는 중…</p>';try{await allMap()}catch(e){}if(curSection!=='rfx')return}
   const L=rxAll(),ok=L.filter(x=>x.r.ok),op=L.filter(x=>!x.r.ok),ls=L.filter(x=>tx(x.r.lesson||''));const V=RXF==='ok'?ok:RXF==='all'?L:op;
-  let h=`<p class="secintro">🔧 <b>반성 노트</b> — 평가에 적은 반성이 여기 쌓입니다. 반성에서 얻은 것을 <b>💎 나만의 원칙</b>으로 다듬고, 실제로 고쳤는지 체크합니다. 같은 일이 또 생기면 🔁를 눌러 둡니다.</p>
+  let h=`<p class="secintro">🔧 <b>반성 노트</b></p>
   <div class="rxst"><div><b>${op.length}</b><small>아직 고치는 중</small></div><div><b>${ok.length}</b><small>✅ 고친 것</small></div><div><b>${ls.length}</b><small>💎 원칙</small></div></div>`;
   if(ls.length)h+=`<div class="card nocol" style="--k:#7e57c2"><h3>💎 반성에서 얻은 나의 원칙</h3><ul class="list rxp">${ls.map(x=>`<li>${x.r.ok?'✅':'⏳'} ${esc(x.r.lesson)} <small class="hint">${md(x.d)}</small></li>`).join('')}</ul></div>`;
   h+=`<div class="chips" role="group" aria-label="보기">${[['open',`⏳ 고치는 중 ${op.length}`],['ok',`✅ 고친 것 ${ok.length}`],['all',`전체 ${L.length}`]].map(([k,l])=>`<button class="chip ${RXF===k?'on':''}" data-rxf="${k}">${l}</button>`).join('')}</div>`;
-  if(!V.length)h+=`<p class="empty">${L.length?(RXF==='open'?'고치는 중인 반성이 없습니다. 잘하고 계십니다.':'아직 고친 반성이 없습니다.'):'아직 적은 반성이 없습니다. ☀️ 오늘 › 📊 평가의 🔧 오늘의 반성에 적으면 여기 모입니다.'}</p>`;
+  if(!V.length)h+=`<p class="empty">${L.length?(RXF==='open'?'고치는 중인 반성이 없습니다. 잘하고 계십니다.':'아직 고친 반성이 없습니다.'):'밤에 적은 한 줄이 여기 모입니다.'}</p>`;
   h+=V.map(x=>{const r=x.r,k=x.d+'|'+x.i,ag=Array.isArray(r.again)?r.again:[];return`<div class="rxi ${r.ok?'ok':''}"><div class="rxh"><small>${md(x.d)}</small><b>${esc(r.what||'(무엇을 적지 않음)')}</b></div>${tx(r.fix||'')?`<p class="rxf">→ 고칠 방법: ${esc(r.fix)}</p>`:''}
     <div class="rxl"><span title="원칙으로 승화">💎</span><input type="text" data-rxl="${k}" value="${esc(r.lesson||'')}" placeholder="이 반성에서 얻은 원칙 한 줄 (예: 준비 시작 시각을 정한다)" maxlength="120"></div>
     <div class="rxb">${r.ok?`<span class="tag">✅ ${md(r.ok)} 고침</span><button class="del" data-rxo="${k}">↺ 아직이다</button>`:`<button class="btn small" data-rxo="${k}">✅ 고쳤다</button>`}<button class="btn small ghost" data-rxa="${k}">🔁 또 그랬다${ag.length?` · ${ag.length}`:''}</button>${ag.length?`<span class="tag">마지막 ${md(ag[ag.length-1])}</span>`:''}<button class="del" data-rxd="${x.d}" style="margin-left:auto">그날 보기 ›</button></div></div>`}).join('');
@@ -14234,7 +14234,7 @@ async function wkFlowOpen(step){const S=$('#sheet');S.hidden=false;let M=new Map
     const cats=w168Cats();const grp={};cats.forEach(c=>{const a=w168Ar(c);if(a)(grp[a]=grp[a]||[]).push(c)});
     S.innerHTML=`<div class="sheetbox wbfl" role="dialog" aria-label="주간 돌아보기와 다음 주 세우기"><div class="shead"><b>🗓️ 한 주 마무리</b><button class="del" id="wkx">닫기</button></div>
      <div class="wbsteps"><button type="button" class="${st===1?'on':''}" data-wkst="1">① 돌아보기</button><button type="button" class="${st===2?'on':''}" data-wkst="2">② 목표 세우기</button><button type="button" class="${st===3?'on':''}" data-wkst="3">③ 시간 배정</button></div>
-     ${st===1?`${wkBoardHTML(mon,M,{nonav:1,noflow:1})}
+     ${st===1?`${wkBoardHTML(mon,M,{nonav:1,noflow:1})}${window.gjFixWk?gjFixWk(mon):''}
        <label class="f" style="margin-top:10px">📝 이번 주 한 줄 돌아보기<textarea id="wkline" rows="2" placeholder="잘된 것 · 아쉬운 것 · 깨달은 것">${esc(R.line||'')}</textarea></label>
        <button class="btn" id="wknext" style="width:100%;margin-top:8px">다음 주 세우기 ›</button>`
      :st===3?wkAsHTML(nm,M,AS):`<p class="wbsub">${md(nm)} ~ ${md(addD(nm,6))}</p>
@@ -16425,7 +16425,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/676})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/677})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -19980,7 +19980,7 @@ let WZ=null;
 function unmet(lv,a){const per=perA(lv,a);return GOALS.list.filter(g=>g.lv===lv&&g.per===per&&g.title&&pg(g)<1).sort((x,y)=>(y.key?1:0)-(x.key?1:0))}
 function wzDraw(){if(!WZ)return;const S=$('#sheet');if(S.hidden){WZ=null;return}const{lv,a,step}=WZ;const nm=LVN[lv];const na=nextA(lv,a);const nper=perA(lv,na);const NG=GOALS.list.filter(g=>g.lv===lv&&g.per===nper).map(g=>g.title);
   let body='';
-  if(step===1)body=`${(window.achCore&&achCore(lv,a))||''}<div class="fbw"><b>📝 돌아보기 세 가지</b>${fbHTML(lv,a)}</div>`;
+  if(step===1)body=`${(window.achCore&&achCore(lv,a))||''}${lv==='w'&&window.gjFixWk?gjFixWk(mondayOf(a)):''}<div class="fbw"><b>📝 돌아보기 세 가지</b>${fbHTML(lv,a)}</div>`;
   else if(step===2){const L=unmet(lv,a);body=L.length?`<p class="hint">이번 ${nm}에 못 이룬 목표입니다. 다음 ${nm}에도 이어갈 것만 고르십시오.</p>${L.map(g=>{const has=NG.includes(g.title);return`<label class="wzg${has?' has':''}"><input type="checkbox" data-wzc="${g.id}"${has?' disabled':WZ.sel.has(g.id)?' checked':''}><span>${g.key?'⭐ ':''}${esc(g.title)}</span><small>${has?'이미 있음':Math.round(pg(g)*100)+'%'}</small></label>`}).join('')}`:`<p class="hint">못 이룬 목표가 없습니다. 👏</p>`}
   else body=`${keyHTML(lv,na,1)}${lv==='w'?`<button type="button" class="btn ghost" data-wzt="1" style="width:100%;margin-top:8px">⏳ 다음 주 시간 배분하기 (계획 화면)</button>`:''}`;
   S.innerHTML=`<div class="sheetbox wzbox" role="dialog" aria-label="${nm} 마무리"><div class="shead"><b>🗓️ 한 ${nm} 마무리</b><button class="del" data-wzx="1">닫기</button></div>
@@ -23066,17 +23066,18 @@ addEventListener('resize',()=>{all=true;later()});addEventListener('load',()=>{a
   try{applyDraft(D)}catch(e){}const W=weightsOf(T).W,ax=SCORE.filter(([k])=>W[k]>0);const tk=x=>typeof x==='string'?x:x&&x.text||'';
   let tm=null;try{tm=await store.load(TM)}catch(e){}const pri=[0,1,2].map(i=>{const p=tm&&(tm.pri||[])[i];return p&&p.text?{text:p.text,link:p.link||''}:{text:'',link:''}});
   const sg=[];const push=(text,link)=>{if(text&&sg.length<8&&!sg.some(x=>x.text===text))sg.push({text,link:link||''})};['w','m'].forEach(l=>goalsAt(l,perKey(l,TM)).filter(g=>!g.done).forEach(g=>g.tasks.filter(t=>!t.done).slice(0,3).forEach(t=>push(t.text,g.id+'|'+t.id))));((TASKS&&TASKS.items)||[]).filter(t=>!t.done&&!t.del&&t.due&&t.due<=TM).slice(-8).forEach(t=>push(t.title,t.gl));
-  const AU=isN&&window.gjAppUse?await gjAppUse().catch(()=>null):D.appU&&D.appU.t?{D:D.appU}:null;const steps=[...(P.length?['rec']:[]),'app','score','grat','next'];let i=0;const g=[...(D.grat||[])];
+  const AU=isN&&window.gjAppUse?await gjAppUse().catch(()=>null):D.appU&&D.appU.t?{D:D.appU}:null;const steps=[...(P.length?['rec']:[]),'app','score',...(window.gjFixStep?['fix']:[]),'grat','next'];let i=0;const g=[...(D.grat||[])];
   const keep=()=>{if(steps[i]==='grat'){D.grat=Array.isArray(D.grat)?D.grat:[];S.querySelectorAll('[data-wg]').forEach(x=>{D.grat[+x.dataset.wg]=x.value.trim();g[+x.dataset.wg]=x.value.trim()});schedule()}
    if(steps[i]==='next')S.querySelectorAll('[data-wp]').forEach(x=>{const p=pri[+x.dataset.wp],v=x.value.trim();if(p.text!==v){p.text=v;const s=sg.find(s=>s.text===v);p.link=s?s.link:''}})};
   const close=()=>{S.hidden=true;S.innerHTML='';try{renderDay()}catch(e){}};
   const body={app:()=>gjTimeHTML(D)+'<div class="v670g"></div>'+gjAppHTML(AU),rec:()=>`<h3>🕘 안 적은 일과 ${P.length}</h3>${P.map((x,n)=>`<div class="v647-s" data-n="${n}"><span>${x.sleep?`🛏️ 잠 <small>${x.sleep.bed}~${x.sleep.wake}</small>`:`${x.d!==T?'어제 ':''}<small>${x.p.s}~${x.p.e}</small> ${esc(x.p.act||x.p.cat)}`}</span><button type="button" data-wy="${n}" aria-label="했어요">✓</button><button type="button" data-wn="${n}" aria-label="안 했어요">✕</button></div>`).join('')||'<p class="empty">모두 적었습니다 🎉</p>'}${P.length>1?'<button class="btn small ghost" data-wall="1" style="margin-top:8px">✓ 모두 계획대로</button>':''}`,
    score:()=>`<h3>🍎 오늘 점수</h3>${ax.map(([k,l])=>`<div class="v647-s"><span>${AREA_E[k]||''} ${esc(l)}${DRAFTWHY[k]&&DRAFTWHY[k].why&&DRAFTWHY[k].why.length<60?`<small style="display:block;color:var(--muted);font-size:.78rem">${esc(DRAFTWHY[k].why)}</small>`:''}</span><button type="button" data-ws="${k}|-1" aria-label="${esc(l)} 내리기">−</button><b>${+D.score[k]||'–'}</b><button type="button" data-ws="${k}|1" aria-label="${esc(l)} 올리기">＋</button></div>`).join('')}`,
+   fix:()=>gjFixStep(),
    grat:()=>`<h3>🙏 감사</h3>${[0,1,2].map(n=>`<input type="text" data-wg="${n}" value="${esc(tk(g[n]))}" aria-label="감사 ${n+1}" placeholder="${n?'':'오늘 감사한 일'}">`).join('')}`,
    next:()=>`<h3>⭐ 내일 꼭 할 것</h3>${pri.map((p,n)=>`<input type="text" data-wp="${n}" value="${esc(p.text)}" aria-label="내일 꼭 할 것 ${n+1}" placeholder="${n+1}">`).join('')}${sg.length?`<div class="v647-c">${sg.map((s,n)=>pri.some(p=>p.text===s.text)?'':`<button type="button" data-wsg="${n}">＋ ${esc(s.text)}</button>`).join('')}</div>`:''}`};
   const draw=()=>{S.innerHTML=`<div class="sheetbox v647-w" role="dialog" aria-label="하루 마무리"><div class="shead"><b>🌙 하루 마무리 · ${md(T)}</b><button class="del" id="wx">닫기</button></div><div class="v647-dots">${steps.map((_,n)=>`<i class="${n<=i?'on':''}"></i>`).join('')}</div>${body[steps[i]]()}
     <div class="v647-nv">${i?'<button class="btn ghost" id="wb">이전</button>':''}<button class="btn" id="wn">${i===steps.length-1?'✓ 마치기':'다음'}</button></div><button class="del" id="wm" style="width:100%;margin-top:8px">자세히 쓰기 ›</button></div>`;
-   $('#wx').onclick=()=>{keep();close()};if($('#wb'))$('#wb').onclick=()=>{keep();i--;draw()};
+   window.__v677w=()=>{if(!S.hidden&&steps[i]==='fix')draw()};$('#wx').onclick=()=>{keep();close()};if($('#wb'))$('#wb').onclick=()=>{keep();i--;draw()};
    $('#wm').onclick=async()=>{keep();await fin();close();mode='pm';go('day');renderDay()};
    $('#wn').onclick=async()=>{keep();if(i<steps.length-1){i++;if(steps[i]==='score')try{applyDraft(D)}catch(e){}return draw()}await fin();close();const sc=(()=>{try{return scoreOf(D)}catch(e){return null}})();toast(`🌙 오늘도 수고했습니다${sc!=null?` · 🍎 ${sc}점`:''}`)};
    const one=async(n,ok)=>{const x=P[n];if(x.sleep)await wcEdit(x.d,o=>{if(ok)o.sleep=Object.assign({},o.sleep||{},{bed:x.sleep.bed,wake:x.sleep.wake});else o.drAns=Object.assign({},o.drAns,{'~sleep':'no'})});else{const key='d|'+x.d+'|'+x.p.id;if(ok)await X().rec(key,{});else await X().no(key)}};
@@ -24308,5 +24309,51 @@ const FB={'운동':'운동','식사':'식사','수면':'수면','예배':'예배
  document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let b=t.closest('[data-v676c]');if(b){e.preventDefault();e.stopPropagation();ls('gj-cmp',b.dataset.v676c);crqPaint();return}
   b=t.closest('.v676d>summary');if(b){const d=b.parentElement;setTimeout(()=>ls('gj-f-'+d.dataset.v676,d.open?'1':'0'),0);return}
   b=t.closest('.rvp .xradt');if(b){e.preventDefault();e.stopPropagation();const p=b.closest('.rvp'),f=p.classList.toggle('v676f');ls('gj-f-score',f?'0':'1')}},true);
+})();
+</script>
+<script id="v677-loop">
+/* v677: 고칠 점과 반성 노트를 하나로 — 밤에 한 줄, 다음 날 챙길 것에서 다시 만나 지켰는지 확인. 감사·잘한 것·예상 밖은 접어 둠 */
+(function(){'use strict';
+ const st=document.createElement('style');st.textContent=`.v677{margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--ink) 3%,var(--paper))}.v677 .y{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.v677 .y>span{flex:1 1 9em;min-width:0;font-weight:600;overflow-wrap:anywhere}.v677 .y+.q,.v677 .m+.q{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.v677 .y+.m,.v677 .m{display:flex;gap:6px;margin-top:8px}
+ .v677 button.p{flex:none;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;font:inherit;font-size:.86rem;padding:5px 12px;min-height:34px;white-space:nowrap}.v677 button.p.ok{background:#2e7d6b;border-color:#2e7d6b;color:#fff}.v677 button.p.no{background:#c0504d;border-color:#c0504d;color:#fff}
+ .v677 .q b{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.v677 .q b button{margin-left:auto;border:0;background:none;color:var(--muted);font:inherit;font-weight:400;font-size:.86rem;padding:4px 0;white-space:nowrap}.v677 .q input{width:100%;box-sizing:border-box;margin:0 0 6px}.v677 .w{color:var(--muted);font-size:.82rem;white-space:nowrap}`;document.head.appendChild(st);
+ const isT=()=>!!(D&&D.date===today()),night=()=>new Date().getHours()>=20,txt=r=>String(tx(r.fix||'')?r.fix:r.what||'').trim();
+ /* 고칠 점 줄 ↔ 반성 노트 항목: 적는 곳은 하나, 쌓이는 곳도 하나 */
+ const sync=o=>{if(!o)return false;const L=String(o.better||'').split('\n').map(x=>x.trim()).filter(Boolean),F=(Array.isArray(o.refl)?o.refl:[]).filter(r=>r&&r.fb);if(!L.length&&!F.length)return false;let ch=false;o.refl=Array.isArray(o.refl)?o.refl:[];
+  L.forEach((l,i)=>{const e=F[i];if(!e){o.refl.push({what:l,fix:'',fb:l});ch=true}else if(e.fb!==l){e.what=l;e.fb=l;ch=true}});F.slice(L.length).forEach(e=>{if(!e.ok&&!(e.again||[]).length){o.refl.splice(o.refl.indexOf(e),1);ch=true}});return ch};
+ window.gjFixSync=sync;{const _s=schedule;schedule=function(){try{sync(D)}catch(e){}return _s.apply(this,arguments)}}
+ let wait=false;const need=()=>{if(cacheAll||wait)return;wait=true;allMap().then(()=>{wait=false;rep()}).catch(()=>{wait=false})};
+ const rep=()=>{const a=document.activeElement;if(curSection==='day'&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))crqPaint()};
+ setTimeout(async()=>{try{if(SET.v677)return;const M=await allMap();for(const[d,o]of M)if(String(o.better||'').trim()&&!(o.refl||[]).some(r=>r&&r.fb))await wcEdit(d,sync);SET.v677=1;await saveSet();rep()}catch(e){console.warn('v677',e)}},14000);
+ /* 오늘 다시 만날 한 줄: 지난 이레 가운데 가장 최근의, 아직 못 고친 것 */
+ const pick=()=>{if(!isT())return null;need();const T=today(),F=addD(T,-7);return rxAll().filter(x=>x.d<T&&x.d>=F&&txt(x.r)&&(!x.r.ok||x.r.ok===T))[0]||null};
+ const wk=(a,b)=>{let y=0,n=0;rxAll().forEach(({r})=>{if(r.ok&&r.ok>=a&&r.ok<=b)y++;[...(r.old||[]),...(r.again||[])].forEach(d=>{if(d>=a&&d<=b)n++})});return{y,n}};
+ const wkT=(a,b)=>{const w=wk(a,b);return w.y+w.n?`지킴 ${w.y} · 못 지킴 ${w.n}`:''};
+ const yHTML=()=>{const x=pick();if(!x)return'';const T=today(),r=x.r,A=r.again||[],no=A.includes(T)&&!r.ok,k=`${x.d}|${x.i}`;return`<div class="y"><span>🔧 ${esc(txt(r))}</span><button type="button" class="p ${r.ok?'ok':''}" data-v677y="${k}">지켰다</button><button type="button" class="p ${no?'no':''}" data-v677n="${k}">못 지켰다</button></div>${A.length>2&&!r.ok?`<div class="m"><button type="button" class="p" data-v677s="${k}">더 작게 바꾸기</button><button type="button" class="p" data-v677p="${k}">내일 시간 잡기</button></div>`:''}`};
+ const qHTML=()=>{const n=crrN('better'),w=isT()?wkT(mondayOf(today()),today()):'';return`<div class="q"><b>🌙 내일 하나만 바꾼다면?<button type="button" data-v677g="1">반성 노트 ›</button></b>${Array.from({length:n},(_,i)=>`<input type="text" data-crrf="better" data-i="${i}" aria-label="내일 바꿀 것" autocomplete="off">`).join('')}${w?`<span class="w">이번 주 ${w}</span>`:''}</div>`};
+ /* 감사·잘한 것·예상 밖: 접어 둠 */
+ const cnt=()=>[['grat','감사'],['great','잘한 것'],['mcDiff','예상 밖']].map(([k,l])=>[l,crrArr(k).filter(v=>String(v||'').trim()).length]).filter(x=>x[1]).map(x=>x.join(' ')).join(' · ');
+ const fold=()=>{const d=document.createElement('details');d.className='v676d';d.dataset.v676='rec';let o=false;try{o=localStorage.getItem('gj-f-rec')==='1'}catch(e){}if(o)d.setAttribute('open','');const s=document.createElement('summary');s.textContent='🙏 감사 · 잘한 것 · 예상 밖';const m=document.createElement('small');m.textContent=cnt();s.append(m);d.append(s);return d};
+ {const _t=crqTodoHTML;crqTodoHTML=function(){const h=_t.apply(this,arguments);try{if(!D||D.date>today())return h;const t=document.createElement('template');t.innerHTML=h;const F=t.content,B=F.querySelector('.crtbody'),r=F.querySelector('[data-crtab="r"].on'),c=F.querySelector('[data-crtab="c"].on');if(!B||!(r||c))return h;const Y=yHTML(),box=q=>{const x=document.createElement('div');x.className='v677';x.innerHTML=Y+(q?qHTML():'');return x};
+   if(r){const R=B.querySelector('.crrf');if(!R)return h;const G=[...R.querySelectorAll('.crrg')];G.forEach(g=>{if(g.querySelector('[data-crrf="better"]'))g.remove()});const d=fold(),f=R.querySelector('.crrg');if(f){f.before(d);R.querySelectorAll('.crrg').forEach(g=>d.append(g))}const x=box(true);if(isT()&&night()){const s=B.querySelector('.v676s');s?s.before(x):B.prepend(x)}else R.before(x)}
+   else{if(Y||(isT()&&night()))B.prepend(box(isT()&&night()));const q=document.createElement('template');q.innerHTML=crRfHTML();const d=fold();q.content.querySelectorAll('.crrg').forEach(g=>{if(!g.querySelector('[data-crrf="better"]'))d.append(g)});const w=document.createElement('div');w.className='crrf v677r';w.style.cssText='margin-top:4px;border:0;padding-top:0';w.append(d);B.append(w)}
+   return t.innerHTML}catch(e){console.warn('v677',e);return h}}}
+ const kp=k=>{const j=k.lastIndexOf('|');return[k.slice(0,j),+k.slice(j+1)]};
+ const edit=async(k,fn)=>{const[d,i]=kp(k);await wcEdit(d,o=>{const r=(o.refl||[])[i];if(r)fn(r)});if(cacheAll&&!(D&&D.date===d)){try{const o=await store.load(d);if(o)cacheAll.set(d,norm(o))}catch(e){}}};
+ const judge=async(k,ok)=>{const T=today();await edit(k,r=>{const A=(Array.isArray(r.again)?r.again:[]).filter(d=>d!==T),no=(r.again||[]).includes(T)&&!r.ok;if(ok){if(r.ok===T)delete r.ok;else r.ok=T}else{delete r.ok;if(!no)A.push(T)}if(A.length)r.again=A;else delete r.again})};
+ window.gjFix={pick,sync,wkT,judge};
+ const plan=async k=>{const[d,i]=kp(k),x=rxAll().find(x=>x.d===d&&x.i===i);if(!x)return;const s=await uiPrompt('내일 몇 시에 할까요?','07:00');if(!s)return;const m=String(s).match(/^(\d{1,2})(?:[:시]\s*(\d{1,2})?)?/);if(!m||+m[1]>23||+(m[2]||0)>59)return toast('07:00처럼 적어 주십시오.');const a=pad(+m[1])+':'+pad(+(m[2]||0)),t=txt(x.r),c=(guessBlock(t)||{}).cat||'생활',TM=addD(today(),1);await wcEdit(TM,o=>{o.plan=o.plan||[];o.plan.push({id:uid(),s:a,e:addMin(a,15),act:t,cat:c,who:''});o.plan.sort((p,q)=>(p.s||'99')<(q.s||'99')?-1:1)});toast(`🗓️ 내일 ${a} 계획에 넣었습니다.`)};
+ window.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-v677y],[data-v677n],[data-v677s],[data-v677p],[data-v677g],[data-rvw="반성"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const W=b.dataset,inS=!!b.closest('#sheet');
+  if(W.v677g||W.rvw){if(inS){const S=$('#sheet');S.hidden=true;S.innerHTML=''}go('rfx');scrollTo(0,0);return}
+  if(W.v677p)return plan(W.v677p);
+  if(W.v677s){const[d,i]=kp(W.v677s),x=rxAll().find(x=>x.d===d&&x.i===i);if(!x)return;const v=await uiPrompt('더 작게 바꾸면?',txt(x.r));if(!v||!v.trim()||v.trim()===txt(x.r))return;await edit(W.v677s,r=>{if(tx(r.fix||''))r.fix=v.trim();else r.what=v.trim();r.old=[...(r.old||[]),...(r.again||[])];delete r.again});rep();return}
+  const k=W.v677y||W.v677n;await judge(k,!!W.v677y);if(inS&&window.__v677w)window.__v677w();rep()},true);
+ /* 하루 마무리 한 장 */
+ window.gjFixStep=()=>`<div class="v677" style="border:0;padding:0;background:none">${yHTML()}<div class="q"><b>🌙 내일 하나만 바꾼다면?<button type="button" data-v677g="1">반성 노트 ›</button></b><input type="text" data-v677i="1" value="${esc(crrArr('better')[0]||'')}" aria-label="내일 바꿀 것" autocomplete="off"></div></div>`;
+ document.addEventListener('input',e=>{const i=e.target;if(!i.dataset||!i.dataset.v677i||!D)return;const L=String(D.better||'').split('\n');L[0]=i.value.replace(/\n/g,' ');D.better=L.join('\n').replace(/\n+$/,'');schedule()},true);
+ /* 한 주 마무리 */
+ window.gjFixWk=mon=>{const w=wkT(mon,addD(mon,6)),H=rxAll().filter(x=>!x.r.ok&&(x.r.again||[]).length>2).slice(0,3);return w||H.length?`<p style="margin:12px 0 0"><b>🔧 바꾸기로 한 것</b> ${w}</p>${H.map(x=>`<p style="margin:4px 0 0">🔁 ${esc(txt(x.r))} <small>${x.r.again.length}번 못 지킴</small></p>`).join('')}`:''};
+ /* 저녁 8시가 되면 저절로 나옴 */
+ let N=night();setInterval(()=>{const n=night();if(n!==N){N=n;rep()}},60000);
 })();
 </script>
