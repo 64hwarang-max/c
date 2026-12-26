@@ -1703,10 +1703,12 @@ const DEF_R=[['이불 정리',1],['물 한 잔',1],['기도',10],['스트레칭'
 const DEF_PM=[['내일 계획 확인',5],['저녁 일지',10],['기도',10],['씻기·정리',10]];
 const mkR=(id,name,arr,time,days)=>({id,name,items:arr.map(([n,m],i)=>({id:id+'-'+i,name:n,min:m})),alarm:{on:false,time,days}});
 let SET={cats:JSON.parse(JSON.stringify(DEF_CATS)),habits:DEF_H.map((n,i)=>({id:'h'+(i+1),name:n})),routines:[mkR('r-am','아침 루틴',DEF_R,'06:00',[1,2,3,4,5]),mkR('r-pm','저녁 루틴',DEF_PM,'22:00',[0,1,2,3,4,5,6])],topics:['신앙','양육','업무·연구','가정','자유 노트'].map((n,i)=>({id:'t'+(i+1),name:n,c:i}))};
-async function loadSet(){try{const s=await store.getDoc('settings');if(s){if(Array.isArray(s.cats)&&s.cats.length)SET.cats=s.cats;if(Array.isArray(s.habits)&&(s.habits.length||s.hEdited))SET.habits=s.habits;if(Array.isArray(s.topics)&&s.topics.length)SET.topics=s.topics;
+/* v675: 저장된 설정을 읽기 전에는 절대 저장하지 않음(기본값이 내 설정을 덮던 문제) */
+let SETOK=false,SETPD=false,SETRT=null;
+async function loadSet(){try{const s=await store.getDoc('settings');SETOK=true;clearTimeout(SETRT);if(s){if(Array.isArray(s.cats)&&s.cats.length)SET.cats=s.cats;if(Array.isArray(s.habits)&&(s.habits.length||s.hEdited))SET.habits=s.habits;if(Array.isArray(s.topics)&&s.topics.length)SET.topics=s.topics;
   Object.keys(s).forEach(k=>{if(!['cats','habits','topics','routines','routine'].includes(k))SET[k]=s[k]});
-  if(Array.isArray(s.routines))SET.routines=s.routines;else if(Array.isArray(s.routine)&&s.routine.length)SET.routines[0].items=s.routine.map(x=>({id:x.id,name:x.name,min:x.min}))}}catch(e){}}
-async function saveSet(){await store.putDoc('settings',SET)}
+  if(Array.isArray(s.routines))SET.routines=s.routines;else if(Array.isArray(s.routine)&&s.routine.length)SET.routines[0].items=s.routine.map(x=>({id:x.id,name:x.name,min:x.min}))}if(SETPD){SETPD=false;setTimeout(()=>saveSet().catch(()=>{}),0)}}catch(e){if(!SETOK){clearTimeout(SETRT);SETRT=setTimeout(loadSet,1500)}}}
+async function saveSet(){if(!SETOK){SETPD=true;return}await store.putDoc('settings',SET)}
 
 /* ---------- day ---------- */
 let cur=today(),D=blank(cur),mode='run',sec='growth',timer=null,dirty=false,prevDay=null;
@@ -6956,11 +6958,11 @@ function bbPlanState(P){const idx=bbPlanIdx(P);P.d=P.d||{};let behind=0,bch=0,fi
 function bbPlanNext(){const P=bbPlan();if(!P)return null;const st=bbPlanState(P);if(st.idx<0||st.next<0)return null;const i=st.first>=0?st.first:st.idx;if(i>=P.days)return null;if(st.first<0&&P.d[i])return null;const L=bbDayRange(P,i);if(!L.length)return null;return{i,L,lab:bbRangeLab(L),late:st.first>=0&&st.first<st.idx}}
 let BBPS={n:1,days:365,start:'',open:false};
 function bbPlanHTML(){const P=bbPlan();if(!BBPS.start)BBPS.start=today();
-  const form=`<div class="bbpf"><div class="seg" style="--k:var(--acc);margin:6px 0">${[1,2,3,4].map(n=>`<button data-bppn="${n}" class="${BBPS.n===n?'on':''}">${n}독</button>`).join('')}</div>
+  const form=`<div class="bbpf"><div class="seg" style="--k:var(--acc);margin:6px 0">${[1,2,3,4,6,10,12].map(n=>`<button data-bppn="${n}" class="${BBPS.n===n?'on':''}">${n}독</button>`).join('')}</div>
     <div class="qtsr"><label class="hint" style="margin:0">시작 <input type="date" id="bppst" value="${esc(BBPS.start)}" style="width:auto"></label><select id="bppd" aria-label="기간">${[[91,'3개월'],[182,'6개월'],[365,'1년'],[730,'2년'],[1095,'3년']].map(([d,l])=>`<option value="${d}" ${BBPS.days===d?'selected':''}>${l} 안에</option>`).join('')}</select></div>
     <p class="hint" style="margin:2px 0 8px">하루 평균 <b>${(BBTOT*BBPS.n/BBPS.days).toFixed(1)}장</b> · 끝나는 날 ${addD(BBPS.start,BBPS.days-1).slice(2).replace(/-/g,'.')}</p>
     <div class="row" style="gap:6px"><button class="btn" id="bppgo">📅 일정 만들기</button>${P?'<button class="del" id="bppcx">취소</button>':''}</div></div>`;
-  if(!P||BBPS.open)return`<div class="card nocol" id="bbplan" style="--k:#2e7d6b"><div class="bbhd"><h3>📅 성경 읽기 일정</h3><span class="hint">1~4독 선택</span></div>${P?'':'<p class="hint" style="margin:4px 0">몇 독을 읽을지 고르면 기간에 맞춰 하루 분량을 정해 드립니다.</p>'}${form}</div>`;
+  if(!P||BBPS.open)return`<div class="card nocol" id="bbplan" style="--k:#2e7d6b"><div class="bbhd"><h3>📅 성경 읽기 일정</h3></div>${P?'':'<p class="hint" style="margin:4px 0">몇 독을 읽을지 고르면 기간에 맞춰 하루 분량을 정해 드립니다.</p>'}${form}</div>`;
   const st=bbPlanState(P),nx=bbPlanNext(),idx=st.idx;const pct=Math.round(st.doneCh/st.total*100);
   const todayL=idx>=0&&idx<P.days?bbDayRange(P,idx):[];const tdone=idx>=0&&idx<P.days&&!!P.d[idx];
   let body='';
@@ -11981,7 +11983,7 @@ function xrUnits(r,d,o){o=o||xrDoc(d);switch(r.m){
   case'pr':return((XR_PR||{})[d]||[]).length;
   case'pages':return BOOKS.items.reduce((a,b)=>a+bkLogSum(b,d),0);
   case'books':return BOOKS.items.filter(b=>b.st==='done'&&b.end===d).length;
-  case'bible':try{return Object.values((SET.bible||{}).read||{}).filter(x=>x===d).length}catch(e){return 0}
+  case'bible':try{return Object.values((SET.bible||{}).read||{}).filter(x=>x===d).length+(((SET.bible||{}).again||{})[d]||0)}catch(e){return 0}
   case'catmin':{const a=String(r.arg||'').trim();if(!a||!o)return 0;return(o.time||[]).filter(b=>b.s&&b.e&&(b.cat===a||b.sub===a||String(b.act||'').includes(a))).reduce((s,b)=>{let m=mins(b.s,b.e);return s+(m>0?m:0)},0)}
   case'kw':{const a=String(r.arg||'').trim();if(!a)return 0;let n=0;if(o){n+=(o.time||[]).filter(b=>String(b.act||'').includes(a)||b.sub===a||b.cat===a).length;if(o.nurture&&o.nurture.done&&a==='양육')n+=1}
     n+=(XR_NT.get(d)||[]).filter(t=>t.includes(a)).length;try{n+=TASKS.items.filter(t=>t.done&&t.doneAt===d&&(t.title||'').includes(a)).length}catch(e){}return n}
@@ -12171,7 +12173,7 @@ function tpApply(){try{const card=document.querySelector('#dash .topcard');if(!c
 /* ① 경험치: 날짜별 노트·할 일·성경 수를 한 번에 세어 두고 재사용 (날마다 전체 노트를 다시 세던 부분) */
 let XPIX={s:'',v:null};window.XPDV=0;
 function xpIdx(){let dn=0,lg=0;const T=(TASKS&&TASKS.items)||[];for(const t of T){if(t.done)dn++;if(t.log)lg+=t.log.length}
-  const B=SET.bible||{},rd=B.read||{},er=(B.eo&&B.eo.r)||[];
+  const B=SET.bible||{},rd=B.read||{},er=[...(((B.eo||{}).hist)||[]).flatMap(h=>h.r||[]),...((B.eo&&B.eo.r)||[])];
   const s=NOTES.size+'|'+T.length+'|'+dn+'|'+lg+'|'+Object.keys(rd).length+'|'+er.length;if(XPIX.s===s&&XPIX.v)return XPIX.v;
   const v={tk:{},nt:{},bc:{},eo:{}};
   for(const t of T){if(t.done&&t.doneAt)v.tk[t.doneAt]=(v.tk[t.doneAt]||0)+1;if(t.rep&&t.log)new Set(t.log).forEach(x=>{v.tk[x]=(v.tk[x]||0)+1})}
@@ -13100,7 +13102,7 @@ const eoRef=p=>{const nm=BBA[p.b];const full1=p.v1===1,full2=p.v2===eoVC(p.b,p.c
 const eoDayRef=d=>{if(d.bk&&EO_BKREF[d.bk])return EO_BKREF[d.bk];const L=[];d.p.forEach(p=>{const r=eoRef(p);if(L[L.length-1]!==r)L.push(r)});return L.join(' · ')};
 const eoCovered=(s,e)=>{const R=eoSt().r.slice().sort((a,b)=>a[0]-b[0]);let x=s;for(const[a,z]of R){if(a>x)break;if(z>x)x=z;if(x>=e)return true}return x>=e};
 function eoMark(d,on){const E=eoSt();if(on){E.r.push([d.s,d.e,today()]);
-    const S=bbS();d.p.forEach(p=>{for(let c=p.c1;c<=p.c2;c++){const a=c===p.c1?p.v1:1,z=c===p.c2?p.v2:eoVC(p.b,c);if(a===1&&z===eoVC(p.b,c)&&!S.read[p.b+'-'+c])S.read[p.b+'-'+c]=today()}})}
+    const S=bbS();d.p.forEach(p=>{for(let c=p.c1;c<=p.c2;c++){const a=c===p.c1?p.v1:1,z=c===p.c2?p.v2:eoVC(p.b,c);if(a===1&&z===eoVC(p.b,c)){const k=p.b+'-'+c,T=today();if(!S.read[k])S.read[k]=T;else if(S.read[k]!==T){S.again=S.again||{};S.again[T]=(S.again[T]||0)+1}}}})}
   else{const R=[];E.r.forEach(([a,z,dt])=>{if(z<=d.s||a>=d.e){R.push([a,z,dt]);return}if(a<d.s)R.push([a,d.s,dt]);if(z>d.e)R.push([d.e,z,dt])});E.r=R}
   E.r=E.r.filter(([a,z])=>z>a);saveSet().catch(()=>{})}
 function eoTodayIdx(L){const E=eoSt();if(!E.start)return null;const k=Math.round((parseD(today())-parseD(E.start))/864e5);return Math.max(0,Math.min(L.length-1,k))}
@@ -16423,7 +16425,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/674})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/675})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -22412,7 +22414,8 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
  const webOK=()=>typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined';
  function qtItems(i){const x=qtFlat()[i];if(!x||!BIB)return[];const out=[];x.runs.forEach(r=>{for(let c=r[1];c<=r[3];c++){out.push({t:`${BBN[r[0]]} ${c}${r[0]===18?'편':'장'}`,h:1});const a=c===r[1]?r[2]:1,z=c===r[3]?r[4]:(BIB[r[0]][c-1]||[]).length;
    for(let v=a;v<=z;v++){const t=BIB[r[0]]&&BIB[r[0]][c-1]&&BIB[r[0]][c-1][v-1];if(t)out.push({t:String(t).replace(/[\[\]{}<>]/g,''),r:`${r[0]}-${c}-${v}`,lab:`${BBA[r[0]]} ${c}:${v}`})}}});return out}
- function itemsFor(i){if(S.src==='qt')return qtItems(i);const E=eoSt(),L=eoPlan(E.n),d=L[i];if(!d||!BIB)return[];const out=[];let lb=-1,lc=-1;
+ const chOf=i=>[Math.floor(i/1000),i%1000];const chNext=i=>{const[b,c]=chOf(i);return c<BBC[b]?i+1:b<65?(b+1)*1000+1:0};
+ function itemsFor(i){if(S.src==='qt')return qtItems(i);if(!BIB)return[];const E=eoSt(),L=eoPlan(E.n);let d;if(S.src==='ch'){const[b,c]=chOf(i),n=((BIB[b]||[])[c-1]||[]).length;d=n?{p:[{b,c1:c,v1:1,c2:c,v2:n}]}:null}else if(S.src==='pt')d=(window.gjEoParts?gjEoParts(L[Math.floor(i/10)]):[])[i%10];else d=L[i];if(!d)return[];const out=[];let lb=-1,lc=-1;
   d.p.forEach(p=>{for(let c=p.c1;c<=p.c2;c++){if(p.b!==lb||c!==lc){out.push({t:`${BBN[p.b]} ${c}${p.b===18?'편':'장'}`,h:1});lb=p.b;lc=c}const a=c===p.c1?p.v1:1,z=c===p.c2?p.v2:eoVC(p.b,c);
     for(let v=a;v<=z;v++){const t=BIB[p.b]&&BIB[p.b][c-1]&&BIB[p.b][c-1][v-1];if(t)out.push({t:String(t).replace(/[\[\]{}<>]/g,''),r:`${p.b}-${c}-${v}`,lab:`${BBA[p.b]} ${c}:${v}`})}}});return out}
  const syl=s=>(String(s).match(/[가-힣]/g)||[]).length;
@@ -22421,7 +22424,7 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
  let mpV=null;const mpDuck=on=>{try{const a=MP&&MP.el;if(!a||a.paused)return;if(on){if(mpV==null){mpV=a.volume;a.volume=Math.max(.05,mpV*.35)}}else if(mpV!=null){a.volume=mpV;mpV=null}}catch(e){}};
  const mpPlaying=()=>{try{return!!(MP&&MP.el&&!MP.el.paused)}catch(e){return false}};
  function keep(on){try{if(!IS_NATIVE||!plugOK('MusicBridge'))return;const B=NP('MusicBridge');if(on){if(S.wake)return;S.wake=true;B.start({title:ttl()+' 듣기',tts:true}).catch(()=>{S.wake=false})}else{if(!S.wake)return;S.wake=false;if(!(typeof MP!=='undefined'&&MP.fgsOn))B.stop().catch(()=>{})}}catch(e){}}
- const ttl=()=>{if(S.src==='qt'){const x=qtFlat()[S.day];return x?`🙏 큐티 ${x.w}주 ${x.wd}요일`:'🙏 큐티'}return`📖 어성경 Day ${S.day+1}`};
+ const ttl=()=>{if(S.src==='qt'){const x=qtFlat()[S.day];return x?`🙏 큐티 ${x.w}주 ${x.wd}요일`:'🙏 큐티'}if(S.src==='ch'){const[b,c]=chOf(S.day);return`📖 ${BBN[b]} ${c}${b===18?'편':'장'}`}return`📖 어성경 Day ${S.src==='pt'?Math.floor(S.day/10)+1:S.day+1}`};
  async function say(){const it=S.items[S.k];if(!it){return finish()}if(S.sl&&Date.now()>=S.sl){S.sl=0;toast('⏲ 잠자기 타이머로 멈췄습니다.');return stop()}const id='t'+(++S.seq);S.cur=id;paint();hi();mpDuck(true);
   const tb=TB();if(tb){try{await tb.speak({text:it.t,id,rate:S.rate,duck:S.duck&&!mpPlaying()})}catch(e){toast('음성으로 읽지 못했습니다: '+(e.message||e));stop();}return}
   if(webOK()){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(it.t);u.lang='ko-KR';u.rate=S.rate;const vs=speechSynthesis.getVoices().filter(v=>/ko/i.test(v.lang));if(vs[0])u.voice=vs[0];u.onend=()=>onDone(id);u.onerror=()=>onDone(id);speechSynthesis.speak(u)}catch(e){toast('이 브라우저는 소리 내어 읽기를 지원하지 않습니다.');stop()}return}
@@ -22430,6 +22433,9 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
  const it_gap=()=>{const it=S.items[S.k];return it&&it.h?450:120};
  async function finish(){const d=S.day;S.play=false;mpDuck(false);try{const tb=TB();if(tb)await tb.stop()}catch(e){}
   if(S.src==='qt'){sv({src:'qt',day:d,k:0});keep(false);S.on=false;paint();hi();toast('✓ 오늘 큐티 본문을 다 들었습니다.');return}
+  if(S.src==='ch'){const[b,c]=chOf(d),nx=chNext(d);if(S.mark){const B=bbS();if(!B.read[b+'-'+c])B.read[b+'-'+c]=today();saveSet().catch(()=>{});toast(`✓ ${BBN[b]} ${c}장 다 들어 읽음으로 표시했습니다.`)}
+   const here=curSection==='bible'&&bbTab==='read'&&bbView==='read'&&bbB===b&&bbC===c;sv({src:'ch',day:nx||d,k:0});if(S.cont&&nx){if(here)bbOpen(...chOf(nx));await start(nx,0,'ch');return}keep(false);S.on=false;paint();if(here)renderBible();return}
+  if(S.src==='pt'){const D0=eoPlan(eoSt().n)[Math.floor(d/10)],P=gjEoParts(D0),q=P[d%10];if(S.mark&&q&&!eoCovered(q.s,q.e)){const E=eoSt();if(!E.start)E.start=today();eoMark(q,true);toast('✓ 다 들어 읽음으로 표시했습니다.')}const nx=P[d%10+1]?d+1:0;sv({src:'pt',day:nx||d,k:0});if(S.cont&&nx){await start(nx,0,'pt');return}keep(false);S.on=false;paint();if(curSection==='bible'&&bbTab==='eo')renderBible();return}
   const L=eoPlan(eoSt().n);if(S.mark&&L[d]&&!eoCovered(L[d].s,L[d].e)){try{eoMark(L[d],true);toast(`✓ Day ${d+1} 다 들어 읽음으로 표시했습니다.`)}catch(e){}}
   sv({src:'eo',day:d+1,k:0});
   if(S.cont&&L[d+1]){await start(d+1,0);return}
@@ -22449,26 +22455,28 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
  (function bind(){const tb=TB();if(tb&&tb.addListener){try{tb.addListener('done',e=>onDone(e&&e.id))}catch(e){}
   try{tb.addListener('ctl',e=>{const a=e&&e.a;if(!S.on)return;if(a==='pp')S.play?pause():resume();else if(a==='next')jump(1);else if(a==='stop')stop()})}catch(e){}}})();
  /* 지금 읽는 절 표시 */
- let lastEl=null;function hi(){try{if(lastEl)lastEl.classList.remove('ttsnow');lastEl=null;if(!S.on)return;const it=S.items[S.k];if(!it||!it.r)return;const el=document.querySelector(`[data-eov="${it.r}"]`);if(el){el.classList.add('ttsnow');lastEl=el;if(!document.hidden&&el.offsetParent){const r=el.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight-180)el.scrollIntoView({block:'center',behavior:'smooth'})}}}catch(e){}}
+ let lastEl=null;function hi(){try{if(lastEl)lastEl.classList.remove('ttsnow');lastEl=null;if(!S.on)return;const it=S.items[S.k];if(!it||!it.r)return;let el=document.querySelector(`[data-eov="${it.r}"]`);if(!el&&curSection==='bible'&&bbTab==='read'&&bbView==='read'){const[x,y,z]=it.r.split('-').map(Number);if(x===bbB&&y===bbC)el=document.querySelector(`#bbbody [data-bbv="${z}"]`)}if(el){el.classList.add('ttsnow');lastEl=el;if(!document.hidden&&el.offsetParent){const r=el.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight-180)el.scrollIntoView({block:'center',behavior:'smooth'})}}}catch(e){}}
  /* 플레이어 */
  function paint(){let el=document.getElementById('v637-tts');if(!S.on){if(el)el.remove();return}
   if(!el){el=document.createElement('div');el.id='v637-tts';document.body.appendChild(el)}
   const it=S.items[S.k]||{},prev=S.items.slice(0,S.k+1).reverse().find(x=>x.r)||{};const pct=S.items.length?Math.round(S.k/S.items.length*100):0;
-  el.innerHTML=`<div class="tt1"><b>${S.src==='qt'?'🙏 큐티':'📖 Day '+(S.day+1)}</b><span>${esc(it.lab||prev.lab||it.t||'')}</span><small>${S.sl?`⏲ ${Math.max(1,Math.ceil((S.sl-Date.now())/60000))}분 · `:''}약 ${left()}분 남음</small></div><i class="ttbar"><em style="width:${pct}%"></em></i>
+  el.innerHTML=`<div class="tt1"><b>${S.src==='qt'?'🙏 큐티':S.src==='ch'?'📖 성경':'📖 Day '+((S.src==='pt'?Math.floor(S.day/10):S.day)+1)}</b><span>${esc(it.lab||prev.lab||it.t||'')}</span><small>${S.sl?`⏲ ${Math.max(1,Math.ceil((S.sl-Date.now())/60000))}분 · `:''}약 ${left()}분 남음</small></div><i class="ttbar"><em style="width:${pct}%"></em></i>
    <div class="tt2"><button data-tt="prev" aria-label="이전 절">⏮</button><button data-tt="pp" class="pp" aria-label="${S.play?'멈춤':'재생'}">${S.play?'⏸':'▶'}</button><button data-tt="next" aria-label="다음 절">⏭</button><button data-tt="rate" class="ch">${S.rate}×</button><button data-tt="music" class="ch" title="앱 음악 켜기">🎵</button><button data-tt="menu" class="ch" aria-label="듣기 설정">⋯</button><button data-tt="stop" aria-label="끄기">✕</button></div>`}
  const st=document.createElement('style');st.textContent=`#v637-tts{position:fixed;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;background:var(--ink);color:var(--paper);border-radius:16px;padding:10px 12px 8px;box-shadow:0 6px 24px rgba(0,0,0,.28)}#v637-tts .tt1{display:flex;align-items:baseline;gap:8px;white-space:nowrap;overflow:hidden}#v637-tts .tt1 span{flex:1;overflow:hidden;text-overflow:ellipsis;opacity:.85;font-size:.86rem}#v637-tts .tt1 small{opacity:.6;font-size:.72rem}#v637-tts .ttbar{display:block;height:3px;border-radius:3px;background:rgba(255,255,255,.18);margin:7px 0 6px;overflow:hidden}#v637-tts .ttbar em{display:block;height:100%;background:#9ccc65}#v637-tts .tt2{display:flex;align-items:center;gap:4px}#v637-tts .tt2 button{background:none;border:0;color:inherit;font:inherit;font-size:1.15rem;padding:4px 8px;min-height:36px}#v637-tts .tt2 .pp{font-size:1.4rem}#v637-tts .tt2 .ch{font-size:.82rem;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:3px 10px;min-height:30px}#v637-tts .tt2 [data-tt="stop"]{margin-left:auto;opacity:.7}.ttsnow{background:color-mix(in srgb,#9ccc65 28%,transparent);border-radius:6px}`;document.head.appendChild(st);
  function menu(){const S2=$('#sheet');S2.hidden=false;const row=(k,l,on)=>`<label style="display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)"><input type="checkbox" data-ttm="${k}" ${on?'checked':''} style="width:20px;height:20px"><span style="flex:1">${l}</span></label>`;
   S2.innerHTML=`<div class="sheetbox" role="dialog" aria-label="듣기 설정"><div class="shead"><b>🔊 성경 듣기</b><button class="del" id="ttmx">닫기</button></div>
    <div style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px">${SP.map(r=>`<button class="chip ${S.rate===r?'on':''}" data-ttr="${r}">${r}×</button>`).join('')}</div>
    <small style="opacity:.6">⏲ 잠자기 타이머</small><div style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px">${[0,15,30,60].map(m=>{const on=m?S.sl&&S.slm===m:!S.sl;return`<button class="chip ${on?'on':''}" data-tts="${m}">${m?m+'분':'끄기'}</button>`}).join('')}</div>
-   ${row('mark','다 들으면 읽음으로 표시',S.mark)}${row('cont','다음 Day 이어서 듣기',S.cont)}${row('duck','읽는 동안 다른 음악 앱 소리 줄이기',S.duck)}
-   <div class="row" style="margin-top:12px;gap:8px"><button class="btn ghost small" id="ttm0">이 Day 처음부터</button><button class="btn ghost small" id="ttmmp">🎵 앱 음악 열기</button></div></div>`;
+   ${row('mark','다 들으면 읽음으로 표시',S.mark)}${row('cont','끝나면 다음 것 이어서 듣기',S.cont)}${row('duck','읽는 동안 다른 음악 앱 소리 줄이기',S.duck)}
+   <div class="row" style="margin-top:12px;gap:8px"><button class="btn ghost small" id="ttm0">처음부터</button><button class="btn ghost small" id="ttmmp">🎵 앱 음악 열기</button></div></div>`;
   const close=()=>{S2.hidden=true;S2.innerHTML=''};S2.querySelector('#ttmx').onclick=close;
   S2.querySelectorAll('[data-ttr]').forEach(b=>b.onclick=()=>{S.rate=+b.dataset.ttr;sv({rate:S.rate});S2.querySelectorAll('[data-ttr]').forEach(x=>x.classList.toggle('on',x===b));paint()});
   S2.querySelectorAll('[data-tts]').forEach(b=>b.onclick=()=>{const m=+b.dataset.tts;S.slm=m;S.sl=m?Date.now()+m*60000:0;clearTimeout(S.slT);if(m)S.slT=setTimeout(()=>{if(S.sl&&Date.now()>=S.sl-500&&S.on){S.sl=0;toast('⏲ 잠자기 타이머로 멈췄습니다.');stop()}},m*60000);S2.querySelectorAll('[data-tts]').forEach(x=>x.classList.toggle('on',x===b));paint()});
   S2.querySelectorAll('[data-ttm]').forEach(c=>c.onchange=()=>{S[c.dataset.ttm]=c.checked;sv({[c.dataset.ttm]:c.checked})});
   S2.querySelector('#ttm0').onclick=()=>{close();start(S.day,0,S.src)};S2.querySelector('#ttmmp').onclick=()=>{close();try{mpOpen()}catch(e){}}}
- document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tt],[data-eolisten],[data-qtlisten]');if(!b)return;e.preventDefault();e.stopPropagation();
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tt],[data-eolisten],[data-qtlisten],[data-chlisten],[data-ptlisten]');if(!b)return;e.preventDefault();e.stopPropagation();
+  if(b.dataset.ptlisten!=null){const i=+b.dataset.ptlisten;if(S.on&&S.src==='pt'&&S.day===i){S.play?pause():resume()}else start(i,null,'pt');return}
+  if(b.dataset.chlisten!=null){const i=+b.dataset.chlisten,v=Math.min(...bbSel);if(isFinite(v)){bbLoad().then(()=>{const o=S.src;S.src='ch';const k=itemsFor(i).findIndex(x=>x.r===chOf(i).join('-')+'-'+v);S.src=o;start(i,Math.max(0,k),'ch')}).catch(()=>{})}else if(S.on&&S.src==='ch'&&S.day===i){S.play?pause():resume()}else start(i,null,'ch');return}
   if(b.dataset.eolisten!=null){const i=+b.dataset.eolisten;if(S.on&&S.src==='eo'&&S.day===i){S.play?pause():resume()}else start(i,null,'eo');return}
   if(b.dataset.qtlisten!=null){const i=+b.dataset.qtlisten;if(S.on&&S.src==='qt'&&S.day===i){S.play?pause():resume()}else start(i,null,'qt');return}
   const k=b.dataset.tt;if(k==='pp')S.play?pause():resume();else if(k==='prev')jump(-1);else if(k==='next')jump(1);else if(k==='stop')stop();else if(k==='menu')menu();else if(k==='music'){try{mpOpen()}catch(x){}}
@@ -24214,5 +24222,49 @@ const FB={'운동':'운동','식사':'식사','수면':'수면','예배':'예배
   e.preventDefault();e.stopImmediatePropagation();b.classList.add('v674p');document.documentElement.classList.add('v674');
   const go=()=>{b.classList.remove('v674p');pass=true;try{b.click()}finally{pass=false}};let ran=false;
   try{const v=document.startViewTransition(async()=>{ran=true;HOLD=true;heat();/* 멈춘 동안에는 그리기 신호가 오지 않으므로 잠시 시계로 대신함 */const my=f=>setTimeout(()=>f(performance.now()),4);window.requestAnimationFrame=my;try{go();await quiet(b.dataset.crtab?45:90);try{gjFit();gjFit();document.body.offsetHeight}catch(x){}}finally{if(window.requestAnimationFrame===my)window.requestAnimationFrame=RF}});v.ready.catch(()=>{});v.updateCallbackDone.catch(()=>{});v.finished.catch(()=>{}).then(()=>{document.documentElement.classList.remove('v674');HOLD=false;const n=NX;NX=null;if(n){const t=document.elementFromPoint(n[0],n[1]),q=t&&t.closest(SEL);if(q)q.click()}})}catch(x){HOLD=false;if(!ran)go()}},true);
+})();
+</script>
+<script id="v675-bible">
+/* v675: 성경을 누르면 첫 화면 · 이어 읽기 · 장마다 듣기 · 어성경 1년 N독 계획(하루를 아침·낮·저녁으로) */
+(function(){'use strict';
+ const st=document.createElement('style');st.textContent=`#bbbody.v622-on:not(.v622-open)>.v675c.v622-f,.v675c{display:flex!important}.v675c{gap:6px;margin:8px 0}.v675c .btn:first-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .bbnav>span:has([data-chlisten]){display:flex;justify-content:center}
+ .v675g{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.v675g b{font-size:1.02rem}.v675g ul{list-style:none;margin:6px 0 10px;padding:0}.v675g li{display:flex;justify-content:space-between;padding:4px 0;font-size:.92rem}.v675g li span{color:var(--muted)}.v675g .row{gap:6px}.v675g .btn{flex:1;white-space:nowrap;padding-left:6px;padding-right:6px}
+ .v675p{display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line)}.v675p>button{flex:none;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;width:40px;height:40px;font:inherit}.v675p>button.r{flex:1;min-width:0;width:auto;height:auto;border:0;background:none;text-align:left;padding:2px 0}.v675p small{display:block;color:var(--muted);font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.v675p.ok>button.r{opacity:.5}.v675p.ok>button.c{background:#2e7d6b;border-color:#2e7d6b;color:#fff}`;document.head.appendChild(st);
+ const cap=()=>{try{return document.querySelector('#bbbody')}catch(e){return null}};
+ /* 아래 메뉴의 성경: 언제나 첫 화면(보던 탭의 목록) */
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('nav.main [data-sk="pillar"],.v604-bible');if(!b)return;try{bbUIRestore();bbView='home';bbSel.clear();if(typeof eoView!=='undefined')eoView='home';if(curSection==='bible'){renderBible();scrollTo(0,0)}}catch(x){}},true);
+ /* ---------- N독 계획 ---------- */
+ const NS=[1,2,3,4,6,10,12],per=n=>n===1?365:Math.floor(365/n),mn=(v,r)=>Math.max(1,Math.round(v*44/(5.8*60*r))),hm=m=>m>=60?Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':''):m+'분',dt=d=>d.slice(2).replace(/-/g,'.');
+ let GP=0;
+ /* 하루 분량을 장 단위로 셋으로 나눔(적으면 그대로) */
+ window.gjEoParts=d=>{if(!d)return[];const tot=d.e-d.s;if(tot<200)return[{p:d.p,s:d.s,e:d.e}];const C=[];d.p.forEach(p=>{let x=p.s;for(let c=p.c1;c<=p.c2;c++){const a=c===p.c1?p.v1:1,z=c===p.c2?p.v2:eoVC(p.b,c),n=z-a+1;C.push({b:p.b,c1:c,v1:a,c2:c,v2:z,era:p.era,fill:p.fill,n,s:x});x+=n}});
+  const G=[[],[],[]];C.forEach(q=>G[Math.min(2,Math.floor((q.s+q.n/2-d.s)/tot*3))].push(q));return G.filter(g=>g.length).map(g=>{const P=[];g.forEach(q=>{const l=P[P.length-1];if(l&&l.b===q.b&&l.fill===q.fill&&l.c2+1===q.c1&&l.v2===eoVC(l.b,l.c2)&&q.v1===1&&l.s+l.n===q.s){l.c2=q.c2;l.v2=q.v2;l.n+=q.n}else P.push({...q})});const z=P[P.length-1];return{p:P,s:P[0].s,e:z.s+z.n}})};
+ const arc=(E,all)=>{E.hist=E.hist||[];if((all&&E.r.length)||Object.keys(E.notes).length)E.hist.push({n:E.n,start:E.start||'',r:all?E.r:[],notes:E.notes});if(all)E.r=[];E.notes={}};
+ const begin=(E,n,start,all)=>{arc(E,all);E.n=per(n);E.start=start;E.goal={n,start,rd:1};delete E.next};
+ /* 예약한 날이 되면 시작 · 한 독을 마치면 다음 독으로 */
+ function tick(){const E=eoSt();let ch=false;if(E.next&&E.next.start<=today()){begin(E,E.next.n,E.next.start,true);ch=true}
+  const G=E.goal;if(G&&G.rd<G.n&&eoCovered(0,EO_TOT)){arc(E,true);G.rd++;E.start=addD(G.start,(G.rd-1)*E.n);ch=true;toast(`🎉 ${G.rd-1}독 완독! 이제 ${G.rd}독째입니다.`)}
+  if(ch)saveSet().catch(()=>{});return E}
+ setTimeout(()=>{try{tick()}catch(e){}},9000);
+ const goalHTML=E=>{const n=GP;if(!n)return'';const v=EO_TOT/per(n),y=String(+today().slice(0,4)+1)+'-01-01';return`<div class="v675g"><b>${n}독 = 한 독 ${per(n)}일 · 하루 약 ${Math.round(BBTOT/per(n))}장</b><ul><li><span>듣기 1배속</span>하루 ${hm(mn(v,1))}</li><li><span>듣기 1.5배속</span>하루 ${hm(mn(v,1.5))}</li><li><span>듣기 2배속</span>하루 ${hm(mn(v,2))}</li></ul><div class="row"><button class="btn small" data-v675s="${today()}">오늘부터</button><button class="btn small ghost" data-v675s="${y}">1월 1일부터</button></div></div>`};
+ const nowN=E=>E.goal?E.goal.n:({365:1,180:2,182:2,121:3,90:4,91:4,60:6})[E.n]||0;
+ {const _h=eoHomeHTML;eoHomeHTML=function(){const E=tick();if(!GP&&!E.goal&&!E.next)GP=10;const t=document.createElement('template');t.innerHTML=_h.apply(this,arguments);const F=t.content;try{
+   const ch=F.querySelector('.eopl');if(ch){ch.innerHTML=NS.map(n=>`<button class="chip ${(GP||nowN(E))===n?'on':''}" data-v675n="${n}">${n}독</button>`).join('');const card=ch.closest('.card'),d=document.createElement('div');
+    const G=E.goal;d.innerHTML=(E.next?`<p style="margin:10px 0 0">🎯 <b>${E.next.n}독</b> · ${dt(E.next.start)}. 시작 <button class="del" data-v675x="1">취소</button></p>`:G&&!GP?`<p style="margin:10px 0 0">🎯 <b>${G.n}독 가운데 ${G.rd}독째</b> · 하루 약 ${Math.round(BBTOT/E.n)}장</p>`:'')+goalHTML(E);card.append(...d.childNodes)}
+   const L=eoPlan(E.n),i=L.findIndex(d=>!eoCovered(d.s,d.e)),P=i<0?[]:gjEoParts(L[i]),o=F.querySelector('[data-eodone]');if(o&&P.length>1){const card=o.closest('.card'),row=o.closest('.row'),rf=card.querySelector('.eoref');if(rf)rf.remove();const NM=['🌅 아침','☀️ 낮','🌙 저녁'];const r=+((()=>{try{return JSON.parse(localStorage.getItem('gj-tts')||'{}').rate}catch(e){}})()||1);
+     const x=document.createElement('div');x.innerHTML=P.map((q,k)=>{const ok=eoCovered(q.s,q.e),f=q.p[0];return`<div class="v675p ${ok?'ok':''}"><button class="r" data-v675o="${i}|${f.b}-${f.c1}-${f.v1}"><b>${NM[k]}</b><small>${esc(eoDayRef({p:q.p}))} · ${mn(q.e-q.s,r)}분</small></button><button data-ptlisten="${i*10+k}" aria-label="듣기">🔊</button><button class="c" data-v675d="${i}|${k}" aria-label="${ok?'읽음 취소':'다 읽음'}">✓</button></div>`}).join('');row.before(...x.childNodes);row.querySelectorAll('[data-eolisten],[data-eoopen]').forEach(b=>b.remove())}
+  }catch(e){console.warn('v675',e)}return t.innerHTML}}
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-v675n],[data-v675s],[data-v675x],[data-v675o],[data-v675d],[data-v675r]');if(!b)return;e.preventDefault();e.stopPropagation();const E=eoSt(),W=b.dataset,re=()=>{const y=scrollY;Promise.resolve(renderBible()).then(()=>scrollTo(0,y))};
+  if(W.v675n){const n=+W.v675n;GP=n===(E.goal?E.goal.n:0)?0:n;return re()}
+  if(W.v675s){const n=GP,was=JSON.stringify(E),fut=W.v675s>today();if(fut)E.next={n,start:W.v675s};else begin(E,n,today(),false);GP=0;saveSet().catch(()=>{});re();toastAct(fut?`🎯 ${dt(W.v675s)}.부터 ${n}독을 시작합니다.`:`🎯 ${n}독을 시작했습니다.`,'되돌리기',()=>{Object.keys(E).forEach(k=>delete E[k]);Object.assign(E,JSON.parse(was));saveSet().catch(()=>{});re()});return}
+  if(W.v675x){delete E.next;saveSet().catch(()=>{});return re()}
+  if(W.v675o){const[i,v]=W.v675o.split('|');bbMarkGo({k:'eo',day:+i,v});return}
+  if(W.v675d){const[i,k]=W.v675d.split('|').map(Number),q=gjEoParts(eoPlan(E.n)[i])[k];if(!q)return;const on=!eoCovered(q.s,q.e);if(on&&!E.start)E.start=today();eoMark(q,on);return re()}
+  if(W.v675r){const l=document.querySelector('#bblast');if(l)l.click()}},true);
+ /* ---------- 성경: 첫 화면의 이어 읽기, 장마다 듣기 ---------- */
+ {const _r=renderBible;renderBible=async function(){const r=await _r.apply(this,arguments);try{const R=cap();if(!R||bbTab!=='read')return r;
+   if(bbView==='home'){const l=R.querySelector('#bblast'),L=bbS().last,seg=R.querySelector('.bbg')&&R.querySelector('.bbg').previousElementSibling;if(l&&L&&seg&&!R.querySelector('.v675c')){const d=document.createElement('div');d.className='v675c';d.innerHTML=`<button class="btn" data-v675r="1">${esc(l.textContent)}</button><button class="btn ghost" data-chlisten="${L[0]*1000+L[1]}">🔊 듣기</button>`;seg.before(d)}}
+   else if(bbView==='read'){const s=R.querySelector('.bbnav>span');if(s&&!s.firstChild)s.innerHTML=`<button class="btn small" data-chlisten="${bbB*1000+bbC}">🔊 듣기</button>`}}catch(e){console.warn('v675',e)}return r}}
 })();
 </script>
