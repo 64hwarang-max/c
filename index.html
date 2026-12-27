@@ -1878,7 +1878,7 @@ function openArFMgr(k){const S=$('#sheet');S.hidden=false;let F=JSON.parse(JSON.
     $('#afrs').onclick=()=>{F=JSON.parse(JSON.stringify(ARF0[k]||[]));draw()};
     $('#afok').onclick=async()=>{rd();SET.arF=SET.arF||{};SET.arF[k]=F;await saveSet().catch(()=>{});close();renderDay();toast('✏️ 기록 칸을 저장했습니다.')}};draw()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-arfm]');if(b)openArFMgr(b.dataset.arfm)});
-const noteTopicFor=k=>{const T=SET.topics||[];return T.find(t=>topicArea(t.id)===k||topicGuess(t.id)===k)||T[T.length-1]};
+const noteTopicFor=k=>{const T=SET.topics||[];return T.find(t=>t.pb===k)||T.find(t=>topicArea(t.id)===k||topicGuess(t.id)===k)||T[T.length-1]};
 function areaNoteRow(k){const L=[...NOTES.values()].filter(n=>n&&n.kind==='note'&&n.date===cur&&noteArea(n)===k);return`<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px"><button class="btn small ghost" data-newnote="${k}">📝 긴 글은 노트로</button>${L.map(n=>`<button class="del" data-opennote="${n.id}">📄 ${esc(n.title||'제목 없음')}</button>`).join('')}</div>`}
 function areaExtraHTML(k){return areaBuiltinHTML(k)+arFieldsHTML(k)}
 function areaBuiltinHTML(k){if(k==='rel')return`<div class="panel sub"><h2>🤝 만남</h2>${secOf('meet')}<button class="xlink" data-xgo="people">🤝 관계관리 ›</button></div>`;
@@ -16427,7 +16427,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/694})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/695})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -19273,23 +19273,23 @@ let NB=null,NBF='';/* 열린 권, 섹션(주제) 필터 */
 const isPage=n=>!n.person&&!(n.kind&&n.kind!=='note');
 function books(){const all=[...NOTES.values()].filter(isPage);const cnt={},up={};all.forEach(n=>{const k=n.topic||'';cnt[k]=(cnt[k]||0)+1;up[k]=Math.max(up[k]||0,n.updated||n.created||0)});
   const M=new Map();(SET.topics||[]).forEach(t=>{if(!(cnt[t.id]||t.nb||t.book))return;const k=keyOf(t);if(!M.has(k))M.set(k,{k,name:t.book||t.name,topics:[],n:0,u:0});const B=M.get(k);B.topics.push(t);B.n+=cnt[t.id]||0;B.u=Math.max(B.u,up[t.id]||0)});
-  return[...M.values()].map(B=>{const o=B.k.startsWith('b:')?NBK()[B.name]||{}:B.topics[0];B.c=o.c??B.topics[0].c??0;B.tpl=o.tpl||'blank';B.pin=!!o.pin;return B}).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.u-a.u)}
+  return[...M.values()].map(B=>{const o=B.k.startsWith('b:')?NBK()[B.name]||{}:B.topics[0];B.c=o.c??B.topics[0].c??0;B.tpl=o.tpl||'blank';B.pin=!!o.pin;if(window.gjBook&&['pray','nur'].includes(gjBook.pb(B))){const ids=new Set(B.topics.map(t=>t.id));all.forEach(n=>{if(!ids.has(n.topic||'')&&gjBook.extra(B,n)){B.n++;B.u=Math.max(B.u,n.updated||n.created||0)}})}return B}).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.u-a.u)}
 const bookBy=k=>books().find(B=>B.k===k);
 const cfg=B=>B.k.startsWith('b:')?(NBK()[B.name]=NBK()[B.name]||{}):B.topics[0];
 const colOf=c=>`var(${NCOL[(c??0)%NCOL.length]})`;
-function pagesOf(B){const ids=new Set((NBF?[NBF]:B.topics.map(t=>t.id)));return[...NOTES.values()].filter(n=>isPage(n)&&ids.has(n.topic||'')).sort((a,b)=>(a.date<b.date?-1:a.date>b.date?1:(a.created||0)-(b.created||0)))}
+function pagesOf(B,WA){const ids=new Set((NBF?[NBF]:B.topics.map(t=>t.id)));return[...NOTES.values()].filter(n=>isPage(n)&&(ids.has(n.topic||'')||(!NBF&&window.gjBook&&gjBook.extra(B,n)))&&(!window.gjBook||!['pray','nur'].includes(gjBook.pb(B))||WA||gjBook.who(n))).sort((a,b)=>(a.date<b.date?-1:a.date>b.date?1:(a.created||0)-(b.created||0)))}
 const md2=ms=>{if(!ms)return'';const d=new Date(ms);return`${d.getMonth()+1}.${d.getDate()}`};
-function shelfHTML(){const B=books();
+function shelfHTML(){const B=window.gjBook?gjBook.sort(books()):books();
   return`<div class="nbsh"><div class="nbsh-h"><b>📚 노트북</b><small>${B.length}권</small><button type="button" class="btn small ghost" id="nborg">🗂 정리</button><button type="button" class="btn small" id="nbnew">＋ 새 노트</button></div>
-   <div class="nbgrid">${B.map(b=>`<button type="button" class="nbcv" data-nbo="${esc(b.k)}" style="--k:${colOf(b.c)}"><span class="nbsp"></span><b>${esc(b.name)}</b><small>${b.n}장${b.u?' · '+md2(b.u):''}${b.topics.length>1?` · 섹션 ${b.topics.length}`:''}</small>${b.pin?'<i>📌</i>':''}</button>`).join('')||'<p class="hint">아직 노트가 없습니다. ＋ 새 노트로 한 권을 만드십시오.</p>'}</div></div>`}
+   <div class="nbgrid">${B.map(b=>`<button type="button" class="nbcv" data-nbo="${esc(b.k)}" style="--k:${colOf(b.c)}"><span class="nbsp"></span><b>${window.gjBook?gjBook.icon(b):''}${esc(b.name)}</b><small>${b.n}장${b.u?' · '+md2(b.u):''}${b.topics.length>1?` · 섹션 ${b.topics.length}`:''}</small>${b.pin?'<i>📌</i>':''}</button>`).join('')||'<p class="hint">아직 노트가 없습니다. ＋ 새 노트로 한 권을 만드십시오.</p>'}</div></div>`}
 function shell(n,i,B){return`<article class="nbp nbt-${B.tpl}" data-nbp="${n.id}" data-i="${i}"><header><span>${i+1}</span><b>${esc(n.title||'제목 없음')}</b><small>${md(n.date)}</small></header><div class="nbc"></div></article>`}
 function fill(el,B){if(el._f)return;el._f=1;const n=NOTES.get(el.dataset.nbp);if(!n)return;const RT=n.bdoc||(n.body?mdToHtml(n.body):'');const ph=(n.photos||[]).slice(0,4).map(p=>imgTag(p,'alt="" loading="lazy"')).join('');const t=B.topics.length>1?(SET.topics.find(x=>x.id===n.topic)||{}).name:'';
-  el.querySelector('.nbc').innerHTML=`${t?`<p class="nbsec">${esc(t)}</p>`:''}${RT||'<p class="hint">빈 장 · 눌러서 쓰기</p>'}${ph?`<div class="nbph">${ph}</div>`:''}`;try{hydrate(el)}catch(e){}}
-function bookHTML(B){const L=pagesOf(B);const big=L.length>40;
+  el.querySelector('.nbc').innerHTML=`${t?`<p class="nbsec">${esc(t)}</p>`:''}${(z=>(z?`<div class="v695z">${z}</div>`:'')+(RT||(z?'':'<p class="hint">빈 장 · 눌러서 쓰기</p>')))(window.gjBook?gjBook.show(n):'')}${ph?`<div class="nbph">${ph}</div>`:''}`;try{hydrate(el)}catch(e){}}
+function bookHTML(B){const PB=window.gjBook?gjBook.bar(B,pagesOf(B,1)):'';const L=pagesOf(B);const big=L.length>40;
   return`<div class="nbbk" style="--k:${colOf(B.c)}"><div class="nbbar"><button type="button" class="del" id="nbback">‹ 책장</button><b>${esc(B.name)}</b><button type="button" class="nbar2" id="nbprev" aria-label="이전 장">‹</button><small id="nbpn">${L.length?`1 / ${L.length}`:'0장'}</small><button type="button" class="nbar2" id="nbnext" aria-label="다음 장">›</button><button type="button" class="xwic" id="nbset" aria-label="이 노트 설정">⚙</button></div>
-   ${B.topics.length>1?`<div class="nbidx nbsecs"><button type="button" data-nbs="" class="${NBF?'':'on'}">전체</button>${B.topics.map(t=>`<button type="button" data-nbs="${esc(t.id)}" class="${NBF===t.id?'on':''}">${esc(t.name)}</button>`).join('')}</div>`:''}
+   ${PB}${B.topics.length>1?`<div class="nbidx nbsecs"><button type="button" data-nbs="" class="${NBF?'':'on'}">전체</button>${B.topics.map(t=>`<button type="button" data-nbs="${esc(t.id)}" class="${NBF===t.id?'on':''}">${esc(t.name)}</button>`).join('')}</div>`:''}
    ${L.length?(big?`<div class="nbjump"><input type="range" id="nbrng" min="1" max="${L.length}" value="${L.length}" aria-label="장 이동"><input type="date" id="nbdt" aria-label="날짜로 이동" value="${L[L.length-1].date}"></div>`:`<div class="nbidx">${L.map((n,i)=>`<button type="button" data-nbj="${i}">${i+1}. ${esc((n.title||'제목 없음').slice(0,14))}</button>`).join('')}</div>`):''}
-   <div class="nbpages" id="nbpages">${L.map((n,i)=>shell(n,i,B)).join('')}<div class="nbp nbadd"><button type="button" class="btn" id="nbadd">＋ 다음 장 쓰기</button><small>${TPL[B.tpl][0]} 종이${NBF?' · '+esc((SET.topics.find(x=>x.id===NBF)||{}).name||''):''}</small></div></div></div>`}
+   <div class="nbpages" id="nbpages">${L.map((n,i)=>shell(n,i,B)).join('')}<div class="nbp nbadd"><button type="button" class="btn" id="nbadd">${window.gjBook&&gjBook.pb(B)&&!NBF?'＋ 오늘 일지 쓰기':'＋ 다음 장 쓰기'}</button>${window.gjBook&&gjBook.pb(B)&&!NBF?'<button type="button" class="v695w" data-v695w="1">빈 장 쓰기</button>':''}<small>${TPL[B.tpl][0]} 종이${NBF?' · '+esc((SET.topics.find(x=>x.id===NBF)||{}).name||''):''}</small></div></div></div>`}
 function bind(R,B){const box=$('#nbpages');const L=pagesOf(B);const els=box?[...box.querySelectorAll('[data-nbp]')]:[];
   const cur=()=>box?Math.round(box.scrollLeft/Math.max(1,box.clientWidth)):0;
   const lazy=i=>{for(let j=i-2;j<=i+2;j++)if(els[j])fill(els[j],B)};
@@ -19304,7 +19304,7 @@ function bind(R,B){const box=$('#nbpages');const L=pagesOf(B);const els=box?[...
   const pv=$('#nbprev'),nx=$('#nbnext');if(pv)pv.onclick=()=>goP(cur()-1);if(nx)nx.onclick=()=>goP(cur()+1);
   els.forEach(a=>a.onclick=e=>{if(e.target.closest('a'))return;NLH=[];nReturn=null;nEdit=a.dataset.nbp;renderNotes();window.scrollTo(0,0)});
   const bk=$('#nbback');if(bk)bk.onclick=()=>{NB=null;NBF='';LS('gj-nbo','');draw()};
-  const ad=$('#nbadd');if(ad)ad.onclick=()=>addPage(B);
+  const ad=$('#nbadd');if(ad)ad.onclick=()=>{if(!NBF&&window.gjBookAdd&&gjBookAdd(B))return;addPage(B)};window.gjBookBlank=()=>addPage(B);window.gjBookNow=()=>B;
   const st=$('#nbset');if(st)st.onclick=()=>openSet(B)}
 function mainTopic(B){if(NBF)return NBF;const c=cfg(B);if(c.main&&B.topics.some(t=>t.id===c.main))return c.main;const cnt={};[...NOTES.values()].forEach(n=>{cnt[n.topic]=(cnt[n.topic]||0)+1});return B.topics.slice().sort((a,b)=>(cnt[b.id]||0)-(cnt[a.id]||0))[0].id}
 function addPage(B){const tid=mainTopic(B);const t=SET.topics.find(x=>x.id===tid);const id='note-'+uid();const n={kind:'note',id,date:today(),topic:tid,title:'',body:TPL[B.tpl][1]||'',photos:[],created:Date.now(),updated:Date.now()};if(t&&t.area)n.area=t.area;NOTES.set(id,n);saveNote(n,true);LS('gj-nbp:'+B.k+NBF,String(pagesOf(B).length-1));NLH=[];nReturn=null;nEdit=id;renderNotes();window.scrollTo(0,0);setTimeout(()=>{const x=$('#ntitle');if(x)x.focus()},50)}
@@ -25137,5 +25137,68 @@ let S1=null;
  /* 하루 점수 화면은 주간 돌아보기로 */
  {const _o=openSection;openSection=function(v){if(v==='score'){try{gjReview('w');return}catch(e){}}return _o.apply(this,arguments)}}
  (function w(n){if(document.documentElement.classList.contains('gjready')){if(!SET.v694){SET.v694=1;SET.topOff=[...new Set([...(SET.topOff||[]),'hero'])];saveSet().catch(()=>{});try{nudgeSoon()}catch(e){}}try{navScore();if(curSection==='day')crqPaint()}catch(e){}}else if(n<300)setTimeout(()=>w(n+1),300)})(0);
+})();
+</script>
+<script id="v695-books">
+/* v695: 기도제목 일지 · 양육일지 · 기둥마다 일지 — 노트북 한 권씩 */
+(function(){'use strict';
+ const st=document.createElement('style');st.textContent=`.nbcv b,.nbp .nbc{white-space:normal}.v695s{display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.v695s::-webkit-scrollbar{display:none}.v695s button{flex:none;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:16px;font:inherit;font-size:.82rem;padding:5px 11px;min-height:34px}.v695s button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}.v695f{margin:0 0 10px}.v695f small{display:block;color:var(--muted);font-size:.8rem;margin-bottom:1px}.v695f div{white-space:pre-wrap;overflow-wrap:anywhere}.v695r{display:flex;align-items:center;gap:8px;min-height:42px;border-top:1px dashed var(--line)}.v695r>span{flex:1;min-width:0;overflow-wrap:anywhere}.v695r.a>span{color:var(--muted)}.v695r button{flex:none;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);font:inherit;font-size:.82rem;padding:4px 10px;min-height:34px}.v695r button.on{background:#43a047;border-color:#43a047;color:#fff}.nbadd .v695w{border:0;background:none;color:var(--muted);font:inherit;min-height:44px;padding:0 14px}
+ .v695p{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.v695p button{border:1px solid var(--line);border-radius:18px;background:var(--paper);color:var(--ink);font:inherit;font-size:.92rem;padding:6px 13px;min-height:40px}.v695p button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}`;document.head.appendChild(st);
+ const SP={pray:['기도제목 일지','🕯️','기도제목'],nur:['양육일지','🌱','양육']},P=()=>SCORE.map(x=>x[0]),bn=k=>SP[k]?SP[k][0]:areaName(k)+'일지',save=()=>saveSet().catch(()=>{});
+ /* ---------- 양식 ---------- */
+ const F={nl_pray:{id:'nl_pray',e:'🕯️',n:'기도제목',area:'spirit',f:[['a','기도제목 (이름: 내용)','area'],['b','응답 · 감사','area']]},nl_nur:{id:'nl_nur',e:'🌱',n:'양육',area:'spirit',f:[['who','함께한 사람','text'],['l','나눈 말씀 · 과','area'],['t','나눈 이야기','area'],['p','기도제목','area'],['n','다음에 할 것','area']]}};
+ {const _s=syncJT;syncJT=function(){const r=_s.apply(this,arguments);Object.assign(JT,F);return r}}try{Object.assign(JT,F)}catch(e){}
+ /* ---------- 권 나누기 (한 번) ---------- */
+ const OLD=['신앙','업무','건강','생활','관계·가정','자기계발',''];
+ function setup(){if(!Array.isArray(SET.topics)||!SET.topics.length||!SCORE.length||SET.topics.some(t=>t.pb))return;const T=SET.topics,KS=P(),mk=(name,area)=>{const t={id:'t-'+uid(),name,c:T.length,area};T.push(t);return t};
+  T.forEach(t=>{if(t.id==='t-people'||!OLD.includes(t.book||''))return;if(!t.book&&(t.nb||/흘려보냄/.test(t.name)))return;if(/양육/.test(t.name)){t.book=SP.nur[0];return}if(/기도 ?제목/.test(t.name)){t.book=SP.pray[0];return}
+   let a=topicArea(t.id)||topicGuess(t.id);if(/가정|가족|부부/.test(t.name))a='home';else if(!t.area&&/생활|이동|정리/.test(t.name))a='life';if(a&&KS.includes(a)&&!/일기|자유 노트|메모/.test(t.name))t.book=bn(a)});
+  const O=SET.nbk||{},K=SET.nbk=SET.nbk||{},HU=3;KS.forEach((k,i)=>{let t=T.find(t=>t.name===areaName(k))||mk(areaName(k),k);t.pb=k;t.book=bn(k);if(!t.area)t.area=k;const o=K[bn(k)]=K[bn(k)]||{};if(o.c==null)o.c=(i+HU)%6;o.main=t.id});
+  ['pray','nur'].forEach((k,i)=>{let t=T.find(t=>t.book===SP[k][0])||mk(SP[k][2],'spirit');t.pb=k;t.book=SP[k][0];const o=K[SP[k][0]]=K[SP[k][0]]||{};if(o.c==null)o.c=i;o.main=t.id});
+  SET.nbAuto=1;SET.v695=1;save()}
+ (function w(n){if(document.documentElement.classList.contains('gjready')){try{setup();if(curSection==='note'&&nView==='nb'&&!nEdit)renderNotes()}catch(e){console.warn('v695',e)}}else if(n<300)setTimeout(()=>w(n+1),300)})(0);window.gjBookSetup=setup;
+ {const _r=renderNotes;renderNotes=function(){try{if(document.documentElement.classList.contains('gjready'))setup()}catch(e){}return _r.apply(this,arguments)}}
+ const cl=v=>String(v||'').split('\n').map(x=>x.replace(/^\s*\d{1,2}\.\d{1,2}\.\s*\([일월화수목금토]\)\s*\d{1,2}:\d{2}\s*/,'')).join('\n').trim();
+ const pbOf=B=>{const t=B&&B.topics.find(t=>t.pb);return t?t.pb:''};
+ /* 다른 노트에 있어도 제목이 맞으면 함께 보임(노트는 옮기지 않음) */
+ const RX={pray:/기도 ?제목/,nur:/양육/},extra=(B,n)=>{const r=RX[pbOf(B)];return!!(r&&r.test(n.title||''))};
+ /* 사람별로 보기 */
+ let WHO='';const names=()=>(PEOPLE.list||[]).map(p=>String(p.name||'').trim()).filter(x=>x.length>1),txt=n=>((n.jf&&n.jf.who)||'')+' '+(n.title||'')+(n.jt==='nl_pray'?' '+((n.jf||{}).a||''):'');
+ const bar=(B,L)=>{const k=pbOf(B);if(!k)return'';const add=`<button type="button" class="on" data-v695b="1">＋ 오늘 일지</button>`;if(!SP[k])return L.length?`<div class="v695s">${add}</div>`:'';const c={};L.forEach(n=>{const t=txt(n);names().forEach(x=>{if(t.includes(x))c[x]=(c[x]||0)+1})});const N=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,30);if(WHO&&!c[WHO])WHO='';return`<div class="v695s">${add}${k==='pray'?(A=>{const o=A.filter(e=>prStat(e.x)==='on').length,a=A.filter(e=>prStat(e.x)==='ans').length;return`<button type="button" data-v695a="1">🙏 기도 중 ${o} · 응답 ${a} ›</button>`})(prAll()):''}</div>`+(N.length?`<div class="v695s"><button type="button" data-v695n="" class="${WHO?'':'on'}">모두</button>${N.map(([x,v])=>`<button type="button" data-v695n="${esc(x)}" class="${WHO===x?'on':''}">${esc(x)} ${v}</button>`).join('')}</div>`:'')};
+ /* 쪽 안에 적은 칸과 기도제목 */
+ const show=n=>{const J=n&&JT[n.jt];if(!J||!n.jf)return'';const L=J.f.map(([k,l])=>{const v=String(n.jf[k]??'').trim();return v?`<div class="v695f"><small>${esc(l.replace(/ \(.*\)$/,''))}</small><div>${esc(v)}</div></div>`:''}).join('');
+  const I=/^nl_/.test(n.jt)?prAll().filter(e=>e.x.nid===n.id):[];return L+I.map(e=>{const a=!!e.x.ans,t=!!prLog(e.x)[today()],w=e.p?e.p.name:e.x.who||'';return`<div class="v695r ${a?'a':''}"><span>${w?`<b>${esc(w)}</b> `:''}${esc(e.x.t)}</span>${a?'':`<button type="button" data-v695t="${esc(e.x.id)}" class="${t?'on':''}" aria-pressed="${t}">🙏 오늘</button>`}<button type="button" data-v695x="${esc(e.x.id)}" class="${a?'on':''}" aria-pressed="${a}">응답</button></div>`}).join('')};
+ window.gjBook={pb:pbOf,icon:B=>{const k=pbOf(B);return k?(SP[k]?SP[k][1]:AREA_E[k]||'')+' ':''},extra,bar,show,who:n=>!WHO||txt(n).includes(WHO),
+  sort:L=>{const O=['pray','nur',...P()],i=B=>{const x=O.indexOf(pbOf(B));return x<0?99:x};return L.slice().sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||i(a)-i(b)||b.u-a.u)}};
+ /* ---------- 새 장 ---------- */
+ const edit=id=>{NLH=[];nReturn=null;nEdit=id;renderNotes();window.scrollTo(0,0)};
+ const make=(B,jt,title,jf)=>{const t=B.topics.find(t=>t.pb)||B.topics[0],id='note-'+uid(),n={kind:'note',id,date:today(),topic:t.id,title,body:'',photos:[],tags:[],jt,jf:jf||{},created:Date.now(),updated:Date.now()};if(t.area)n.area=t.area;NOTES.set(id,n);saveNote(n,true);edit(id)};
+ window.gjBookAdd=B=>{const k=pbOf(B);if(!k)return false;const T=today();
+  if(k==='nur'){pick(B);return true}
+  const jt=k==='pray'?'nl_pray':'pl_'+k;if(!JT[jt])return false;for(const n of NOTES.values())if(n.jt===jt&&n.date===T){edit(n.id);return true}
+  make(B,jt,k==='pray'?'기도제목':areaName(k)+' 기록');return true};
+ function pick(B){const S=document.getElementById('sheet'),L=(PEOPLE.list||[]).filter(p=>p.name),A=L.filter(p=>p.type==='양육'),on=new Set(WHO?[WHO]:[]);const dr=()=>{S.hidden=false;S.innerHTML=`<div class="sheetbox" role="dialog" aria-label="누구와 했나요"><div class="shead"><b>🌱 누구와 했나요?</b></div><div class="v695p">${(A.length?A:L).map(p=>p.name).concat([...on].filter(x=>!(A.length?A:L).some(p=>p.name===x))).map(x=>`<button type="button" data-w="${esc(x)}" class="${on.has(x)?'on':''}" aria-pressed="${on.has(x)}">${esc(x)}</button>`).join('')}<button type="button" data-w2="1">＋ 다른 사람</button></div><button type="button" class="btn" id="v695k" style="width:100%">쓰기</button></div>`;
+   S.onclick=e=>{if(e.target===S){S.hidden=true;S.innerHTML=''}};S.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const x=b.dataset.w;on.has(x)?on.delete(x):on.add(x);dr()});S.querySelector('[data-w2]').onclick=async()=>{const v=((await uiPrompt('이름',''))||'').trim();if(v)on.add(v);dr()};
+   S.querySelector('#v695k').onclick=()=>{S.hidden=true;S.innerHTML='';const w=[...on].join(', ');make(B,'nl_nur',(w?w+' ':'')+'양육',{who:w})}};dr()}
+ /* ---------- 적은 것 잇기: 기도제목 → 기도 목록·사람 카드, 양육 → 만남 기록 ---------- */
+ const find=x=>(PEOPLE.list||[]).find(p=>String(p.name||'').trim()===x);
+ function prays(n){const dw=n.jt==='nl_nur'?String((n.jf||{}).who||'').split(/[,，、·]/).map(x=>x.trim()).filter(Boolean):[],one=dw.length===1?dw[0]:'';
+  const W=cl((n.jf||{})[n.jt==='nl_pray'?'a':'p']).split('\n').map(s=>s.replace(/^[\s\-•·▪*]+/,'').trim()).filter(Boolean).map(s=>{const m=s.match(/^([가-힣A-Za-z]{2,10})\s*[:：]\s*(.+)$/);return m?{w:m[1],t:m[2].trim().slice(0,300)}:{w:one,t:s.slice(0,300)}});
+  let E=prAll().filter(e=>e.x.nid===n.id);const who=e=>e.p?String(e.p.name||'').trim():e.x.who||'',C=new Set();let own=false;const left=[];
+  W.forEach(o=>{const i=E.findIndex(e=>e.x.t===o.t&&who(e)===o.w);if(i>=0)E.splice(i,1);else left.push(o)});
+  left.forEach(o=>{const i=E.findIndex(e=>who(e)===o.w);if(i>=0){const e=E.splice(i,1)[0];e.x.t=o.t;e.p?C.add(e.p):own=true;return}const p=o.w&&find(o.w),x={id:'pr'+uid(),t:o.t,d:n.date,ans:false,cat:p?'관계':'개인',log:{},nid:n.id};if(p){try{pcMig(p)}catch(e){}(p.prays=p.prays||[]).push(x);C.add(p)}else{if(o.w)x.who=o.w;prSt().items.push(x);own=true}});
+  E.forEach(e=>{if(e.x.ans||Object.keys(prLog(e.x)).length)return;if(e.p){e.p.prays=e.p.prays.filter(y=>y!==e.x);C.add(e.p)}else{prSt().items=prSt().items.filter(y=>y!==e.x);own=true}});
+  C.forEach(p=>pcSave(p));if(own)save()}
+ async function meet(n){const j=n.jf||{},W=String(j.who||'').split(/[,，、·]/).map(x=>x.trim()).filter(Boolean),L=cl(j.n),t=[j.l,j.t].map(cl).filter(Boolean).join(' / ');const o0=D&&D.date===n.date?D:cacheAll&&cacheAll.get(n.date),had=((o0&&o0.meet)||[]).filter(m=>m&&String(m.nid||'').startsWith(n.id+'|'));
+  if(had.length===W.length&&W.every(w=>had.some(m=>m.who===w&&m.what===t&&m.learn===L)))return;
+  await wcEdit(n.date,o=>{o.meet=Array.isArray(o.meet)?o.meet:[];o.meet=o.meet.filter(m=>!(m&&String(m.nid||'').startsWith(n.id+'|')&&!W.includes(m.who)));W.forEach(w=>{const id=n.id+'|'+w,m=o.meet.find(m=>m&&m.nid===id),v={who:w,kind:'양육',what:t,learn:L,follow:false,nid:id};m?Object.assign(m,v):o.meet.push(v)})})}
+ {const q={},_s=saveNote;saveNote=function(n){if(n&&/^nl_/.test(n.jt||'')){clearTimeout(q[n.id]);q[n.id]=setTimeout(()=>{delete q[n.id];try{prays(n);if(n.jt==='nl_nur')meet(n).catch(()=>{})}catch(e){console.warn('v695',e)}},1200)}return _s.apply(this,arguments)}}
+ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-v695b],[data-v695n],[data-v695a],[data-v695t],[data-v695x],[data-v695w]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const s=b.dataset;
+  if(s.v695n!=null){WHO=s.v695n;nbDraw();return}
+  if(s.v695b){const B=window.gjBookNow&&gjBookNow();if(B)gjBookAdd(B);return}
+  if(s.v695a){bbTab='pray';openSection('bible');return}
+  if(s.v695w){window.gjBookBlank&&gjBookBlank();return}
+  const x=prFind(s.v695t||s.v695x);if(!x)return;if(s.v695t){const l=prLog(x.x),T=today();if(l[T])delete l[T];else l[T]=1}else{x.x.ans=!x.x.ans;if(x.x.ans)x.x.ad=today();else delete x.x.ad}prPersist(x);
+  const a=b.closest('[data-nbp]'),n=a&&NOTES.get(a.dataset.nbp);if(n){const h=a.querySelector('.nbc>.v695z');if(h)h.innerHTML=show(n)}},true);
 })();
 </script>
