@@ -5543,10 +5543,10 @@ jobs:
                   init("", null);
               }
 
-              void init(String e, PluginCall call) {
+              void init(String name, PluginCall call) {
                   ready = false;
                   try { if (tts != null) { tts.stop(); tts.shutdown(); } } catch (Exception x) { /* 무시 */ }
-                  eng = e == null ? "" : e;
+                  eng = name == null ? "" : name;
                   vcur = "";
                   TextToSpeech.OnInitListener on = st -> {
                       ready = st == TextToSpeech.SUCCESS;
@@ -5628,7 +5628,7 @@ jobs:
               public void engine(PluginCall call) {
                   String n = call.getString("name", "");
                   if (ready && n.equals(eng)) { call.resolve(); return; }
-                  init(n, call);
+                  getActivity().runOnUiThread(() -> init(n, call));
               }
 
               void pick(String n) {
