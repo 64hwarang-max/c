@@ -16427,7 +16427,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/697})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/698})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -22422,12 +22422,26 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
  const mpPlaying=()=>{try{return!!(MP&&MP.el&&!MP.el.paused)}catch(e){return false}};
  function keep(on){try{if(!IS_NATIVE||!plugOK('MusicBridge'))return;const B=NP('MusicBridge');if(on){if(S.wake)return;S.wake=true;B.start({title:ttl()+' 듣기',tts:true}).catch(()=>{S.wake=false})}else{if(!S.wake)return;S.wake=false;if(!(typeof MP!=='undefined'&&MP.fgsOn))B.stop().catch(()=>{})}}catch(e){}}
  const ttl=()=>{if(S.src==='qt'){const x=qtFlat()[S.day];return x?`🙏 큐티 ${x.w}주 ${x.wd}요일`:'🙏 큐티'}if(S.src==='ch'){const[b,c]=chOf(S.day);return`📖 ${BBN[b]} ${c}${b===18?'편':'장'}`}return`📖 어성경 Day ${S.src==='pt'?Math.floor(S.day/10)+1:S.day+1}`};
- async function say(){const it=S.items[S.k];if(!it){return finish()}if(S.sl&&Date.now()>=S.sl){S.sl=0;toast('⏲ 잠자기 타이머로 멈췄습니다.');return stop()}const id='t'+(++S.seq);S.cur=id;S.t0=Date.now();paint();hi();mpDuck(true);
-  const tb=TB();if(tb){try{await tb.speak({text:it.t,id,rate:S.rate,duck:S.duck&&!mpPlaying()})}catch(e){toast('음성으로 읽지 못했습니다: '+(e.message||e));stop();}return}
-  if(webOK()){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(it.t);u.lang='ko-KR';u.rate=S.rate;const vs=speechSynthesis.getVoices().filter(v=>/ko/i.test(v.lang));if(vs[0])u.voice=vs[0];u.onend=()=>onDone(id);u.onerror=()=>onDone(id);speechSynthesis.speak(u)}catch(e){toast('이 브라우저는 소리 내어 읽기를 지원하지 않습니다.');stop()}return}
+ /* v698: 읽을 덩이를 미리 줄 세워 절 사이를 줄임 · 말하는 이에 따라 높낮이 */
+ let QU=[],CU=null,ERR=0,EST=0;const VX=()=>window.gjVoice||{opt:{gap:'s'},segs:t=>[[t,1]]};
+ const GAP={j:0,s:0,m:300,l:800};
+ const cur0=k=>({k,s:0}),sgOf=k=>{const it=S.items[k];return it._sg||(VX().segs(S.items),it._sg||[[it.t,1]])};
+ /* 다음에 읽을 덩이 하나: 붙여 읽기면 같은 높낮이의 절을 이어 붙임 */
+ function build(){const c=CU;if(!c||c.k>=S.items.length)return null;const O=VX().opt,it=S.items[c.k],L=sgOf(c.k),g=c.k>S.k0&&c.s===0?(S.items[c.k-1].h?300:GAP[O.gap]??0):0;let[t,p]=L[c.s];const M=[[0,c.k]];const adv=()=>{c.s++;if(c.s>=sgOf(c.k).length){c.k++;c.s=0}};adv();
+  if(O.gap==='j'&&!it.h)while(c.k<S.items.length&&t.length<260){const n=S.items[c.k];if(n.h)break;const x=sgOf(c.k)[c.s];if(x[1]!==p)break;if(c.s===0)M.push([t.length+1,c.k]);t+=' '+x[0];adv()}
+  return{id:'t'+(++S.seq),t,p,g,M}}
+ async function send(u,add){QU.push(u);const tb=TB(),O=VX().opt;if(tb){try{await tb.speak({text:u.t,id:u.id,rate:S.rate,pitch:u.p,voice:O.voice||'',gap:u.g,add:!!add,duck:S.duck&&!mpPlaying()})}catch(e){if(QU.includes(u)){toast('음성으로 읽지 못했습니다: '+(e.message||e));stop()}}return}
+  if(webOK()){try{speechSynthesis.cancel();const w=new SpeechSynthesisUtterance(u.t);w.lang='ko-KR';w.rate=S.rate;w.pitch=u.p;const vs=speechSynthesis.getVoices().filter(v=>/ko/i.test(v.lang)),v=vs.find(v=>v.name===O.voice)||vs[0];if(v)w.voice=v;w.onstart=()=>onStart(u.id);w.onboundary=e=>onRange(u.id,e.charIndex);w.onend=()=>onDone(u.id);w.onerror=()=>onDone(u.id);speechSynthesis.speak(w)}catch(e){toast('이 브라우저는 소리 내어 읽기를 지원하지 않습니다.');stop()}return}
   toast('이 기기에서는 소리 내어 읽을 수 없습니다.');stop()}
- function onDone(id){if(!S.play||id!==S.cur)return;S.k++;sv({src:S.src,day:S.day,k:S.k});setTimeout(()=>{if(S.play&&S.cur===id)say()},it_gap())}
- const it_gap=()=>{const it=S.items[S.k];return it&&it.h?450:120};
+ const fill=()=>{if(!TB())return;while(S.play&&QU.length<3){const u=build();if(!u)return;send(u,true)}};
+ async function say(){QU=[];if(!S.items[S.k])return finish();if(S.sl&&Date.now()>=S.sl){S.sl=0;toast('⏲ 잠자기 타이머로 멈췄습니다.');return stop()}S.k0=S.k;CU=cur0(S.k);const u=build();u.g=0;S.cur=u.id;S.t0=Date.now();S.ut=u.t;paint();hi();mpDuck(true);await send(u,false);if(QU[0]===u)fill()}
+ const at=k=>{if(S.k===k)return;S.k=k;sv({src:S.src,day:S.day,k});paint();hi()};
+ function onStart(id){const u=QU.find(x=>x.id===id);if(!S.play||!u)return;while(QU[0]!==u)QU.shift();if(S.sl&&Date.now()>=S.sl){S.sl=0;toast('⏲ 잠자기 타이머로 멈췄습니다.');stop();return}S.cur=id;S.t0=Date.now();S.ut=u.t;u.on=S.t0;at(u.M[0][1]);fill();clearInterval(EST);if(u.M.length>1)EST=setInterval(()=>{if(QU[0]!==u||!S.play||u.rg){clearInterval(EST);return}mark(u,u.t.length*Math.min(.98,(Date.now()-u.on)/1000*SPS*S.rate/Math.max(1,syl(u.t))))},400)}
+ const mark=(u,o)=>{let k=u.M[0][1];u.M.forEach(m=>{if(m[0]<=o)k=m[1]});if(k>S.k)at(k)};
+ function onRange(id,o){const u=QU[0];if(!S.play||!u||u.id!==id)return;u.rg=1;mark(u,o)}
+ function onDone(id,err){const n=QU.findIndex(x=>x.id===id);if(!S.play||n<0)return;const u=QU[n];
+  if(err){if(++ERR>=2){ERR=0;const V=VX();if(V.opt.voice){V.reset();toast('고른 목소리를 쓸 수 없어 기본 목소리로 읽습니다.');pause().then(()=>{S.play=true;say()})}else{toast('음성으로 읽지 못해 멈췄습니다.');pause()}return}}else ERR=0;
+  QU.splice(0,n+1);if(QU.length){if(TB())fill();return}const v=build();if(v){send(v,false);return}S.k=S.items.length;finish()}
  async function finish(){const d=S.day;try{posSet(S.src,d,0)}catch(e){}S.vis=shown();S.auto=Date.now();S.play=false;mpDuck(false);try{const tb=TB();if(tb)await tb.stop()}catch(e){}
   if(S.src==='qt'){sv({src:'qt',day:d,k:0});keep(false);S.on=false;paint();hi();toast('✓ 오늘 큐티 본문을 다 들었습니다.');return}
   if(S.src==='ch'){const[b,c]=chOf(d),nx=chNext(d);if(S.mark){const B=bbS();if(!B.read[b+'-'+c])B.read[b+'-'+c]=today();saveSet().catch(()=>{});toast(`✓ ${BBN[b]} ${c}장 다 들어 읽음으로 표시했습니다.`)}
@@ -22441,22 +22455,22 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
   if(S.on&&S.play)await pause();S.src=src||'eo';
   S.day=i;S.items=itemsFor(i);if(!S.items.length){toast('본문을 찾지 못했습니다.');return}
   const st=ld();{const q=pl()[S.src+':'+i],o=q?q[0]:(st.src||'eo')===S.src&&st.day===i?st.k:0;S.k=k!=null?k:o<S.items.length?o:0}S.on=true;S.play=true;S.wake=false;keep(true);sv({src:S.src,day:i,k:S.k,open:1});if(!document.hidden&&curSection==='bible'&&(Date.now()-(S.auto||0)>3000||S.vis))showTx();say()}
- async function pause(){S.play=false;S.cur='';mpDuck(false);try{const tb=TB();if(tb)await tb.stop();else if(webOK())speechSynthesis.cancel()}catch(e){}paint()}
+ async function pause(){S.play=false;S.cur='';QU=[];clearInterval(EST);mpDuck(false);try{const tb=TB();if(tb)await tb.stop();else if(webOK())speechSynthesis.cancel()}catch(e){}paint()}
  function resume(){if(!S.on)return;S.play=true;keep(true);say()}
  async function stop(){await pause();S.on=false;keep(false);paint();hi()}
  function jump(n){let k=S.k+n;while(k>0&&k<S.items.length&&S.items[k].h&&n<0)k--;S.k=Math.max(0,Math.min(S.items.length-1,k));sv({src:S.src,day:S.day,k:S.k});if(S.play){pause().then(()=>{S.play=true;say()})}else{paint();hi()}}
- window.gjTts={start,pause,resume,stop,S,jump};
+ window.gjTts={start,pause,resume,stop,S,jump,again:()=>{if(S.on&&S.play)pause().then(()=>{S.play=true;say()})},tb:TB,save:sv,load:ld};
  S.pos=(src,day)=>S.on&&S.src===src&&S.day===day?null:pl()[src+':'+day]||null;
  S.last=()=>{const t=ld();if(t.day==null||!t.src)return null;const q=pl()[t.src+':'+t.day];if(!q&&t.src!=='ch')return null;if(q&&Date.now()-q[1]>14*864e5)return null;return{src:t.src,day:t.day,l:q&&q[2]||(t.src==='ch'?`${BBA[chOf(t.day)[0]]} ${chOf(t.day)[1]}${chOf(t.day)[0]===18?'편':'장'}`:'')}};
  /* 앱이 닫혔다 열려도 듣던 막대를 멈춘 채로 다시 보임 */
  async function back(){const t=ld();if(S.on||!t.open||t.day==null)return;const q=pl()[t.src+':'+t.day];if(q&&Date.now()-q[1]>3*864e5){sv({open:0});return}try{await bbLoad()}catch(e){return}if(S.on)return;S.src=t.src||'eo';S.day=t.day;S.items=itemsFor(t.day);if(!S.items.length){S.src='eo';return}S.k=Math.min(t.k||0,S.items.length-1);S.on=true;S.play=false;S.wake=false;paint();hi();if(window.gjHl)gjHl.paint()}
  (function w(n){if(document.documentElement.classList.contains('gjset')||n>40)setTimeout(back,1200);else setTimeout(()=>w(n+1),500)})(0);
  /* 전화 등으로 소리가 끊긴 채 돌아오면 멈춤으로 바꿔 ▶로 그 절부터 이어 듣게 */
- document.addEventListener('visibilitychange',()=>{if(document.hidden||!S.on||!S.play)return;const it=S.items[S.k];if(it&&Date.now()-(S.t0||0)>(syl(it.t)/(SPS*S.rate)*2.5+15)*1000)pause()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden||!S.on||!S.play)return;const it=S.items[S.k];if(it&&Date.now()-(S.t0||0)>(syl(S.ut||it.t)/(SPS*S.rate)*2.5+15)*1000)pause()});
  /* 큐티 본문에 듣기 버튼 */
  try{const _q=qtDayHTML;qtDayHTML=async function(i){const h=await _q.apply(this,arguments);return String(h).replace('<span class="hint">Day',`<button class="del" data-qtlisten="${i}" style="margin-left:auto">🔊 듣기</button><span class="hint">Day`)}}catch(e){}
  /* 네이티브 끝 알림 */
- (function bind(){const tb=TB();if(tb&&tb.addListener){try{tb.addListener('done',e=>onDone(e&&e.id))}catch(e){}
+ (function bind(){const tb=TB();if(tb&&tb.addListener){try{tb.addListener('done',e=>onDone(e&&e.id,e&&e.error));tb.addListener('start',e=>onStart(e&&e.id));tb.addListener('range',e=>onRange(e&&e.id,+e.s||0))}catch(e){}
   try{tb.addListener('ctl',e=>{const a=e&&e.a;if(!S.on)return;if(a==='pp')S.play?pause():resume();else if(a==='next')jump(1);else if(a==='stop')stop()})}catch(e){}}})();
  /* 지금 읽는 절 표시 */
  /* v678: 손으로 넘기면 6초 쉬었다가 다시 따라감 · 듣기를 누르면 본문을 엶 */
@@ -22474,10 +22488,10 @@ window.GrowthJournalV600={refresh:()=>V6.render()};
  function menu(){const S2=$('#sheet');S2.hidden=false;const row=(k,l,on)=>`<label style="display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)"><input type="checkbox" data-ttm="${k}" ${on?'checked':''} style="width:20px;height:20px"><span style="flex:1">${l}</span></label>`;
   S2.innerHTML=`<div class="sheetbox" role="dialog" aria-label="듣기 설정"><div class="shead"><b>🔊 성경 듣기</b><button class="del" id="ttmx">닫기</button></div>
    <div style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px">${SP.map(r=>`<button class="chip ${S.rate===r?'on':''}" data-ttr="${r}">${r}×</button>`).join('')}</div>
-   <small style="opacity:.6">⏲ 잠자기 타이머</small><div style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px">${[0,15,30,60].map(m=>{const on=m?S.sl&&S.slm===m:!S.sl;return`<button class="chip ${on?'on':''}" data-tts="${m}">${m?m+'분':'끄기'}</button>`}).join('')}</div>
+   <small style="opacity:.6">⏲ 잠자기 타이머</small><div style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px">${[0,15,30,60].map(m=>{const on=m?S.sl&&S.slm===m:!S.sl;return`<button class="chip ${on?'on':''}" data-tts="${m}">${m?m+'분':'끄기'}</button>`}).join('')}</div><div id="v698v"></div>
    ${row('mark','다 들으면 읽음으로 표시',S.mark)}${row('cont','끝나면 다음 것 이어서 듣기',S.cont)}${row('duck','읽는 동안 다른 음악 앱 소리 줄이기',S.duck)}${row('tl','읽은 시간을 시간표에 기록',ld().tl!==false)}
    <div class="row" style="margin-top:12px;gap:8px"><button class="btn ghost small" id="ttm0">처음부터</button><button class="btn ghost small" id="ttmmp">🎵 앱 음악 열기</button></div></div>`;
-  const close=()=>{S2.hidden=true;S2.innerHTML=''};S2.querySelector('#ttmx').onclick=close;
+  const close=()=>{S2.hidden=true;S2.innerHTML=''};S2.querySelector('#ttmx').onclick=close;if(window.gjVoice)gjVoice.menu(S2.querySelector('#v698v'));
   S2.querySelectorAll('[data-ttr]').forEach(b=>b.onclick=()=>{S.rate=+b.dataset.ttr;sv({rate:S.rate});S2.querySelectorAll('[data-ttr]').forEach(x=>x.classList.toggle('on',x===b));paint()});
   S2.querySelectorAll('[data-tts]').forEach(b=>b.onclick=()=>{const m=+b.dataset.tts;S.slm=m;S.sl=m?Date.now()+m*60000:0;clearTimeout(S.slT);if(m)S.slT=setTimeout(()=>{if(S.sl&&Date.now()>=S.sl-500&&S.on){S.sl=0;toast('⏲ 잠자기 타이머로 멈췄습니다.');stop()}},m*60000);S2.querySelectorAll('[data-tts]').forEach(x=>x.classList.toggle('on',x===b));paint()});
   S2.querySelectorAll('[data-ttm]').forEach(c=>c.onchange=()=>{S[c.dataset.ttm]=c.checked;sv({[c.dataset.ttm]:c.checked})});
@@ -25288,5 +25302,32 @@ let S1=null;
  /* 듣기 설정: 다른 앱에서도 띄우기 */
  document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('[data-tt="menu"]')))return;setTimeout(()=>{const X=document.getElementById('sheet'),a=X&&X.querySelector('[data-ttm="tl"]');if(!a||!FLB()||X.querySelector('#v697f'))return;const l=a.closest('label').cloneNode(true),c=l.querySelector('input');c.removeAttribute('data-ttm');c.id='v697f';c.checked=!!SET.float;l.querySelector('span').textContent='다른 앱에서도 💭 둥둥 메모 띄우기';a.closest('label').after(l);
    c.onchange=async()=>{const F=FLB();SET.float=c.checked;await saveSet().catch(()=>{});if(!c.checked){await F.stop().catch(()=>{});return}const g=await F.status().catch(()=>({granted:false}));if(!g.granted){await uiAlert('다음 화면에서 이 앱을 찾아 ‘다른 앱 위에 표시’를 켜 주십시오.');await F.ask().catch(()=>{});return}await floatStart();fnSoon()}},0)},true);
+})();
+</script>
+<script id="v698-voice">
+/* v698: 낭독 — 절 사이 · 목소리 고르기 · 말하는 이에 따라 높낮이 */
+(function(){'use strict';
+ const T=gjTts,l0=T.load(),opt={gap:l0.gap||'s',act:l0.act!==false,voice:l0.voice||'',eng:l0.eng||''},keep=()=>T.save({gap:opt.gap,act:opt.act,voice:opt.voice,eng:opt.eng});
+ /* 개역개정에는 따옴표가 없어 '이르시되 … 하시니라' 꼴로 말을 찾음 */
+ const MK=/(이르시되|말씀하시되|대답하시되|물으시되|명령하시되|이르시기를|말씀하시기를|이르되|말하되|대답하되|이르기를|말하기를)\s+(?=\S)/,CL=/\s(하시니라|하니라|하시더라|하더라|하였더라|하시니|하시고|하시매|하시거늘|하니|하고|하매|하거늘|하는지라|하였느니라)(?=\s|$|[.,])/,
+  WM=/(여자|여인|딸|아내|어머니|과부|왕후|여왕|여종|사라|사래|하갈|리브가|라헬|레아|미리암|라합|드보라|들릴라|룻|나오미|한나|미갈|아비가일|밧세바|이세벨|에스더|엘리사벳|마리아|마르다)(이|가|은|는|도)\s[^]{0,40}$/;
+ const who=(b,m)=>/시(되|기를)$/.test(m)?.88:WM.test(b)?1.16:1.05;
+ function segs(L){let p=0,n=0;L.forEach(it=>{it._sg=null;if(!opt.act||it.h){p=0;it._sg=[[it.t,1]];return}if(it.r&&(BIBM.h||{})[it.r]||++n>15)p=0;{const m=MK.exec(it.t);if(p&&m&&m.index<26)p=0}const out=[];let t=it.t,i=0;const put=(x,q)=>{x=x.trim();if(!x)return;const z=out[out.length-1];if(z&&(z[1]===q||x.length<3))z[0]+=' '+x;else out.push([x,q])};
+  while(t&&i++<8){if(!p){const m=MK.exec(t);if(!m){put(t,1);t='';break}const e=m.index+m[0].length;put(t.slice(0,e),1);p=who(t.slice(0,m.index),m[1]);n=0;t=t.slice(e)}else{const m=CL.exec(t),k=MK.exec(t);if(k&&(!m||k.index<m.index)&&/(시되|시기를)$/.test(k[1])&&p!==.88){put(t.slice(0,k.index+k[0].length),1);p=.88;t=t.slice(k.index+k[0].length);continue}if(!m){put(t,p);t='';break}const e=m.index+m[0].length;put(t.slice(0,e),p);p=0;t=t.slice(e)}}
+  it._sg=out.length?out:[[it.t,1]]})}
+ const clear=()=>T.S.items.forEach(x=>{delete x._sg}),apply=()=>{keep();clear();T.again()};
+ const SMP='여호와는 나의 목자시니 내게 부족함이 없으리로다';let CH=null,N=0;
+ async function sample(){const tb=T.tb();if(T.S.play)await T.pause();if(tb)tb.speak({text:SMP,id:'smp'+(++N),rate:T.S.rate,pitch:1,voice:opt.voice,gap:0,add:false,duck:false}).catch(()=>{});else{const u=new SpeechSynthesisUtterance(SMP);u.lang='ko-KR';u.rate=T.S.rate;const v=speechSynthesis.getVoices().find(v=>v.name===opt.voice);if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}}
+ async function list(){const tb=T.tb();if(tb){try{return await tb.voices()}catch(e){return{voices:[],engines:[]}}}return{voices:typeof speechSynthesis==='undefined'?[]:speechSynthesis.getVoices().filter(v=>/ko/i.test(v.lang)).map(v=>({n:v.name,q:300,net:!v.localService})),engines:[]}}
+ const chips=(k,L,c)=>`<div style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px">${L.map(([v,l])=>`<button type="button" class="chip ${v===c?'on':''}" aria-pressed="${v===c}" data-v698="${k}" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div>`,cap=t=>`<small style="opacity:.6">${t}</small>`;
+ function draw(E){const R=CH||{voices:[],engines:[]},V=R.voices.slice().sort((a,b)=>(a.net?1:0)-(b.net?1:0)||(b.q||0)-(a.q||0)||a.n.localeCompare(b.n));let a=0,b=0;
+  E.innerHTML=cap('절 사이')+chips('gap',[['j','붙여서'],['s','짧게'],['m','보통'],['l','길게']],opt.gap)+(R.engines.length>1?cap('음성 엔진')+chips('eng',R.engines.map(e=>[e.n,String(e.l||e.n).slice(0,18)]),opt.eng||R.engine||''):'')+(V.length?cap('목소리 · 누르면 들려줌')+chips('voice',[['','기본'],...V.map(v=>[v.n,v.net?`🌐 ${++b}`:`${++a}`])],opt.voice):'')+`<label style="display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)"><input type="checkbox" data-v698a="1" ${opt.act?'checked':''} style="width:20px;height:20px"><span style="flex:1">🎭 대화는 목소리 높낮이 바꾸기</span></label>`;
+  E.onclick=async e=>{const b=e.target.closest('[data-v698]');if(!b)return;const k=b.dataset.v698,v=b.dataset.v;
+   if(k==='gap'){opt.gap=v;draw(E);apply()}
+   else if(k==='voice'){opt.voice=v;keep();draw(E);sample()}
+   else{if(T.S.play)await T.pause();const o=opt.eng;try{await T.tb().engine({name:v});opt.eng=v;opt.voice='';keep()}catch(x){toast('이 음성 엔진을 쓸 수 없습니다.');try{await T.tb().engine({name:o})}catch(y){}}CH=await list();if(E.isConnected){draw(E);sample()}}};
+  E.querySelector('[data-v698a]').onchange=e=>{opt.act=e.target.checked;apply()}}
+ window.gjVoice={opt,segs,reset:()=>{opt.voice='';keep()},menu:E=>{if(!E)return;draw(E);list().then(r=>{CH=r;if(E.isConnected)draw(E)})}};
+ if(opt.eng&&T.tb())T.tb().engine({name:opt.eng}).catch(()=>{opt.eng='';keep();T.tb().engine({name:''}).catch(()=>{})});
 })();
 </script>
