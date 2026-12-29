@@ -16427,7 +16427,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/699})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/700})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -25354,5 +25354,38 @@ let S1=null;
  {const _p=crqPaint;crqPaint=function(){const r=_p.apply(this,arguments);soon();return r}}
  {const _s=schedule;schedule=function(){M.delete(D?perKey('w',D.date):'');const r=_s.apply(this,arguments);soon();return r}}
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-v699]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(b.dataset.v699==='g'){gjReview('w',perKey('w',D.date));return}OP=!OP;put()},true);
+})();
+</script>
+<script id="v700-swipe">
+/* v700: 시작·챙길 것·기록과 돌아보기에서 옆으로 쓸어 어제·내일(앞뒤 기간)로 */
+(function(){'use strict';
+ const st=document.createElement('style');st.textContent=`.v700{display:flex;align-items:center;gap:2px;margin:6px 0 4px}.v700 button{flex:none;border:0;background:none;color:var(--ink);font:inherit;min-width:44px;min-height:40px;padding:0;font-size:1.25rem}.v700 b{flex:1;text-align:center;white-space:nowrap;font-size:1rem}.v700 b small{font-weight:400;color:var(--muted);margin-left:6px;font-size:.86rem}.v700 .t{font-size:.84rem;border:1px solid var(--line);border-radius:16px;min-height:34px;padding:0 10px}.v700s{transition:transform .18s ease-out,opacity .18s}@keyframes v700l{from{transform:translateX(46px);opacity:.25}}@keyframes v700r{from{transform:translateX(-46px);opacity:.25}}.v700l{animation:v700l .2s ease-out}.v700r{animation:v700r .2s ease-out}@media(prefers-reduced-motion:reduce){.v700l,.v700r{animation:none}}`;document.head.appendChild(st);
+ const gap=d=>Math.round((parseD(d)-parseD(today()))/864e5),nm=d=>{const n=gap(d);return{'0':'오늘','-1':'어제','-2':'그제','1':'내일','2':'모레'}[n]||(n<0?`${-n}일 전`:`${n}일 뒤`)};
+ /* 앞날에는 돌아볼 것이 없으므로 시작·챙길 것만 */
+ {const _n=crTabNow;crTabNow=function(){const t=_n.apply(this,arguments);return t==='r'&&D&&D.date>today()?'s':t}}
+ {const _t=crqTodoHTML;crqTodoHTML=function(){const h=_t.apply(this,arguments);try{if(!D||CRQPICK)return h;const t=document.createElement('template');t.innerHTML=h;const F=t.content,T=F.querySelector('.crtab');if(!T)return h;const d=D.date,n=gap(d);
+   const e=document.createElement('div');e.className='v700';e.innerHTML=`<button type="button" data-v700="-1" aria-label="전날">‹</button><b>${nm(d)}<small>${md(d)} (${WD[parseD(d).getDay()]})</small></b>${n?'<button type="button" class="t" data-v700="0">오늘로</button>':''}<button type="button" data-v700="1" aria-label="다음 날">›</button>`;T.before(e);
+   if(n>0){const r=F.querySelector('[data-crtab="r"]');if(r)r.remove();F.querySelectorAll('.crsc.v694:not(.on)').forEach(x=>x.textContent='');const s=F.querySelector('summary small');if(s)s.childNodes.forEach(x=>{if(x.nodeType===3)x.textContent=x.textContent.replace(/\s*\d+\/\d+\s*(?=▾|$)/,' ')})}
+   if(n&&F.querySelector('[data-crtab="s"].on')&&!F.querySelector('[data-v688]')){const S=F.querySelector('.crtbody .crsb');if(S){const x=document.createElement('div'),L=D.fk||[];x.className='v685s';x.style.marginTop='12px';x.innerHTML=`<div class="h" style="margin-top:0">📌 이날의 중점 기둥</div><div class="v685c">${SCORE.map(([a])=>`<button type="button" data-v688="${a}" class="${L.includes(a)?'on':''}" aria-pressed="${L.includes(a)}">${AREA_E[a]||''} ${esc(areaName(a))}</button>`).join('')}</div>`;S.append(x)}}
+   if(n){const W=document.createTreeWalker(F,NodeFilter.SHOW_TEXT);let x;while(x=W.nextNode())if(/^\s*\S{0,3}\s*오늘(의 다짐| 가장 중요한 일| 챙길 것)/.test(x.textContent))x.textContent=x.textContent.replace('오늘의 ','이날의 ').replace('오늘 챙길 것','챙길 것').replace('오늘 ','이날 ');F.querySelectorAll('[placeholder*="오늘"],[placeholder^="어제:"]').forEach(i=>i.setAttribute('placeholder',i.getAttribute('placeholder').replace(/오늘/g,'이날').replace(/^어제:/,'전날:')))}
+   return t.innerHTML}catch(e){return h}}}
+ let busy=false;const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const done=()=>{const a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur()};
+ async function move(d,dir){if(busy)return;busy=true;try{done();await wait(30);const y=scrollY,open=(document.querySelector('.crq.crqt')||{}).open;CRQOPEN=open!==false;await openDay(d);scrollTo(0,y);const c=document.querySelector('#v-day .crq.crqt');if(c){c.classList.remove('v700l','v700r');void c.offsetWidth;c.classList.add(dir>0?'v700l':'v700r')}}catch(e){console.warn('v700',e)}finally{busy=false}}
+ window.gjDayMove=move;
+ /* 오늘 기록 창: 날짜를 바꿔 다시 엶 */
+ async function sheet(dir){const d=addD(D.date,dir);if(d>today()){toast('내일 기록은 내일 쓸 수 있습니다.');return}if(busy)return;busy=true;try{done();await wait(40);const x=document.getElementById('v678x');if(x)x.click();await openDay(d);gjDaily();const c=document.querySelector('#sheet .sheetbox');if(c)c.classList.add(dir>0?'v700l':'v700r')}finally{busy=false}}
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-v700]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=+b.dataset.v700;k?move(addD(D.date,k),k):move(today(),D.date<today()?1:-1)},true);
+ /* ---------- 쓸기 ---------- */
+ const zone=t=>{if(!t||!t.closest)return null;const o=document.getElementById('v654');if(o&&!o.hidden&&o.contains(t)){return t.closest('#v654 .b')?{k:'rv',el:o.querySelector('.b')}:null}const S=t.closest('#sheet');if(S){const l=((S.querySelector('.sheetbox')||{}).getAttribute&&S.querySelector('.sheetbox').getAttribute('aria-label'))||'';return DL.test(l)?{k:'sh',el:S.querySelector('.sheetbox')}:null}if(curSection!=='day')return null;const c=t.closest('#v-day .crq.crqt');return c?{k:'day',el:c}:null},DL=/^오늘 기록$/;
+ /* 가로로 밀리는 줄은 더 밀릴 곳이 없을 때만 날짜를 넘김 */
+ const stuck=(t,el,dir)=>{for(let x=t;x&&x!==el.parentElement;x=x.parentElement){if(x.scrollWidth>x.clientWidth+4&&/auto|scroll/.test(getComputedStyle(x).overflowX)){if(dir>0?x.scrollLeft+x.clientWidth<x.scrollWidth-3:x.scrollLeft>3)return false}}return true};
+ let G=null,HIT=0;const reset=(a)=>{if(!G||!G.el)return;const el=G.el;if(a){el.classList.add('v700s');setTimeout(()=>el.classList.remove('v700s'),200)}el.style.transform='';el.style.opacity=''};
+ window.addEventListener('touchstart',e=>{if(G)reset();G=null;if(e.touches.length!==1||busy)return;const p=e.touches[0],t=e.target;if(p.clientX<=26)return;if(t.closest&&(t.closest('input[type=range],select,canvas')||t===document.activeElement&&/INPUT|TEXTAREA/.test(t.tagName)))return;const z=zone(t);if(!z)return;G={...z,t,x:p.clientX,y:p.clientY,t0:Date.now(),on:0,R:stuck(t,z.el,1),L:stuck(t,z.el,-1)};/* 닿은 사이 화면이 다시 그려지면 신호가 떼어진 요소로만 옴 */const off=f=>e=>{if(!t.isConnected)f(e)};const m2=off(mv),e2=off(end);t.addEventListener('touchmove',m2,{passive:true});['touchend','touchcancel'].forEach(k=>t.addEventListener(k,e=>{t.removeEventListener('touchmove',m2);e2(e)},{once:true,passive:true}))},{capture:true,passive:true});
+ const mv=e=>{if(!G)return;if(e.touches.length>1){reset();G=null;return}const p=e.touches[0],dx=p.clientX-G.x,dy=p.clientY-G.y;if(!G.on){if(Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx)){G=null;return}if(Math.abs(dx)<14||Math.abs(dx)<Math.abs(dy)*1.5)return;if(!(dx<0?G.R:G.L)){G=null;return}G.on=1}G.el.style.transform=`translateX(${Math.max(-60,Math.min(60,dx*.35))}px)`;G.el.style.opacity=String(1-Math.min(.45,Math.abs(dx)/500))};window.addEventListener('touchmove',mv,{capture:true,passive:true});
+ const end=e=>{if(!G)return;const g=G,p=e.changedTouches&&e.changedTouches[0];const ok=e.type==='touchend'&&g.on&&p;const dx=ok?p.clientX-g.x:0,fast=Date.now()-g.t0<350,go=ok&&Math.abs(dx)>=(fast?45:75)&&Math.abs(dx)>Math.abs(p.clientY-g.y)*1.5;reset(!go);G=null;if(g.on){HIT=Date.now();try{SW=null;GW=null}catch(x){}}if(!go)return;const dir=dx<0?1:-1;
+  if(g.k==='day')move(addD(D.date,dir),dir);else if(g.k==='sh')sheet(dir);else{const b=document.querySelector(`#v654 .h [data-rv="${dir}"]`);if(!b||b.disabled||b.getAttribute('aria-disabled')==='true'){toast(dir>0?'여기가 마지막입니다.':'더 앞이 없습니다.');return}done();setTimeout(()=>{b.click();g.el.classList.remove('v700l','v700r');void g.el.offsetWidth;g.el.classList.add(dir>0?'v700l':'v700r')},30)}};
+ window.addEventListener('touchend',end,{capture:true,passive:true});window.addEventListener('touchcancel',end,{capture:true,passive:true});
+ window.addEventListener('click',e=>{if(Date.now()-HIT<400&&e.isTrusted&&zone(e.target)){e.preventDefault();e.stopImmediatePropagation()}},true);
 })();
 </script>
