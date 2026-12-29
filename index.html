@@ -16427,7 +16427,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/700})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/701})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -25387,5 +25387,37 @@ let S1=null;
   if(g.k==='day')move(addD(D.date,dir),dir);else if(g.k==='sh')sheet(dir);else{const b=document.querySelector(`#v654 .h [data-rv="${dir}"]`);if(!b||b.disabled||b.getAttribute('aria-disabled')==='true'){toast(dir>0?'여기가 마지막입니다.':'더 앞이 없습니다.');return}done();setTimeout(()=>{b.click();g.el.classList.remove('v700l','v700r');void g.el.offsetWidth;g.el.classList.add(dir>0?'v700l':'v700r')},30)}};
  window.addEventListener('touchend',end,{capture:true,passive:true});window.addEventListener('touchcancel',end,{capture:true,passive:true});
  window.addEventListener('click',e=>{if(Date.now()-HIT<400&&e.isTrusted&&zone(e.target)){e.preventDefault();e.stopImmediatePropagation()}},true);
+})();
+</script>
+<script id="v701-link">
+/* v701: 엉뚱한 체크 막기 · 업무 시간·큐티·할 일을 챙길 것에 이음 */
+(function(){'use strict';
+ const nm=it=>String(it&&it.n||''),FIN=/재정|경제|투자|금융|재테크|주식|부동산/;
+ const NEG=/(?:^|\s)(?:안\s?|않)(\S+?)기(?:\s|$)|(\S+)\s?(?:않기|말기|금지|끊기)/; /* 아내와 안싸우기 · 간식 안먹기 */
+ const isNeg=it=>/^kw:/.test(it.src||'')&&NEG.test(nm(it)),isFin=it=>FIN.test(nm(it))&&/공부|독서|책/.test(nm(it)),isWork=it=>/업무\s?시간|근무\s?시간/.test(nm(it)),isStep=it=>it.src==='steps'||/걸음\s*\(|걸음 ?수|^걸음$/.test(nm(it));
+ const bt=b=>String(b&&(b.act||b.cat)||''),min=b=>{const m=x=>{const[h,n]=String(x).split(':').map(Number);return h*60+(n||0)};let v=m(b.e)-m(b.s);return v<0?v+1440:v};
+ const area=b=>{try{return b.area||catArea(b.cat)}catch(e){return''}};
+ /* '책'은 읽는 책일 때만: 산책·정책·대책·책임·책상은 뺌 */
+ const noBook=t=>t.replace(/산책|정책|대책|질책|자책|문책|방책|책임|책상|책정|책갈피/g,'  ');
+ {const _h=crBlkHit;crBlkHit=function(it,L){try{L=L||[];
+   if(isStep(it))return null;                       /* 걸음은 삼성 헬스 숫자로만 */
+   if(isNeg(it)){if(crRev(it)){/* 어기면 표시되는 항목: '간식'은 어김, '간식 안 먹음'은 지킴 */const w=nm(it).split(/\s?안|\s?않/)[0].trim();return w.length>1&&L.find(b=>bt(b).includes(w)&&!/안\s?먹|안\s?함|않|못\s?먹|참[음기았]|끊/.test(bt(b)))||null}const n=nm(it).replace(/\s/g,'');return L.find(b=>bt(b).replace(/\s/g,'').includes(n))||null}
+   if(isFin(it))return L.find(b=>FIN.test(bt(b))&&/공부|독서|책|강의|읽|영상/.test(noBook(bt(b))))||null;
+   if(isWork(it))return _h(it,L)||L.find(b=>b&&b.s&&b.e&&area(b)==='work'&&min(b)>=30&&!/샤워|출근|퇴근|이동|점심|식사|휴식/.test(bt(b)))||null;
+   const M=new Map(),X=L.map(b=>{const t=bt(b),u=noBook(t);if(u===t)return b;const c={...b,act:u};M.set(c,b);return c}),r=_h(it,X);return M.get(r)||r}catch(e){return _h.apply(this,arguments)}}}
+ /* '정책 토론회'가 '책' 때문에 독서로 나뉘던 것 */
+ {const _g=guessBlock;guessBlock=function(t){const g=_g.apply(this,arguments);try{const s=String(t||''),u=noBook(s);if(g&&u!==s&&!g.rule&&!(SET.catLearn||{})[s.trim()]&&catArea(g.cat)==='grow'){const z=_g.call(this,u)||{};g.cat=z.cat||'업무'}}catch(e){}return g}}
+ /* 재정 공부는 일반 독서 시간으로 채우지 않음 */
+ {const _a=crAutoEval;crAutoEval=function(it,o,S){if(it&&(it.src==='read'&&isFin(it)||isNeg(it)&&crRev(it)))return{v:0,t:''};return _a.apply(this,arguments)}}
+ /* 신앙 기록(말씀·이해·적용)을 쓰면 큐티 */
+ {const S=crSrc('qt');if(S&&S[0]==='qt'){const _q=S[4];S[4]=function(o){const r=_q.apply(this,arguments);if(r&&r.v>0)return r;try{for(const n of NOTES.values())if(n&&n.jt==='pl_spirit'&&!n.del&&n.date===o.date&&n.jf&&['a','b','c'].some(k=>String(n.jf[k]||'').trim()))return{v:1,t:'신앙 기록'}}catch(e){}return r}}}
+ /* ---------- 그날 할 일을 챙길 것 맨 위 한 줄로 ---------- */
+ const st=document.createElement('style');st.textContent=`.v701{display:flex;align-items:center;gap:6px;margin:8px 0 2px}.v701>button.h{flex:none;border:0;background:none;color:var(--ink);font:inherit;font-size:.92rem;padding:0 4px 0 0;min-height:38px;white-space:nowrap}.v701>div{display:flex;gap:6px;overflow-x:auto;min-width:0;scrollbar-width:none}.v701>div::-webkit-scrollbar{display:none}.v701 .crqc{flex:none;white-space:nowrap}.v701 .crqc small{margin-left:2px}`;document.head.appendChild(st);
+ const list=()=>{const d=D.date,T=d===today();return(TASKS.items||[]).filter(t=>t&&t.title&&(t.due===d&&(!t.done||!t.doneAt||t.doneAt===d)||t.done&&t.doneAt===d||T&&!t.done&&t.due&&t.due<d)).sort((a,b)=>(a.done?1:0)-(b.done?1:0)||((b.due===d)-(a.due===d))||tSort(a,b))};
+ {const _t=crqTodoHTML;crqTodoHTML=function(){const h=_t.apply(this,arguments);try{if(!D||CRQPICK)return h;const L=list();if(!L.length)return h;const t=document.createElement('template');t.innerHTML=h;const B=t.content.querySelector('.crtbody');if(!B||!t.content.querySelector('[data-crtab="c"].on'))return h;
+   const e=document.createElement('div');e.className='v701';e.innerHTML=`<button type="button" class="h" data-v701="1">📋 할 일 ›</button><div>${L.slice(0,20).map(x=>`<button type="button" class="crqc ${x.done?'ok':''}" data-tkq="${esc(x.id)}" aria-pressed="${!!x.done}"><i class="crsy">${x.done?'✓':'○'}</i> ${esc(x.title)}${!x.done&&x.due<D.date?`<small>${md(x.due)}</small>`:x.time&&!x.done?`<small>${esc(x.time)}</small>`:''}</button>`).join('')}</div>`;
+   const a=B.querySelector(':scope>.v657g')||B.querySelector(':scope>.crqg');a?a.before(e):B.prepend(e);return t.innerHTML}catch(e){return h}}}
+ {const _s=saveTasks;saveTasks=function(){const r=_s.apply(this,arguments);if(curSection==='day')setTimeout(()=>{try{crqPaint()}catch(e){}},60);return r}}
+ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-v701]')){e.preventDefault();e.stopImmediatePropagation();openSection('task')}},true);
 })();
 </script>
