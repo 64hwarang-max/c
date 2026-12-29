@@ -27,7 +27,12 @@ public class WearStore {
         p(c).edit().putLong("confSeen", System.currentTimeMillis()).putInt("confLen", s.length()).apply();
         if (s.equals(p(c).getString("conf", ""))) return;
         p(c).edit().putString("conf", s).putLong("confAt", System.currentTimeMillis()).apply();
-        try { JSONObject l = loc(c); if (l.has("pla")) { l.remove("pla"); saveLoc(c, l); } } catch (Exception e) { /* 무시 */ }
+        try {
+            /* 휴대폰이 워치 기록을 모두 받아 넣었으면 폰 자료가 맞는 것(폰에서 다시 바꾼 것도 보임) */
+            JSONObject l = loc(c), n = new JSONObject(s);
+            if (n.optLong("ack", 0L) > 0 && n.optLong("ack", 0L) >= p(c).getLong("lastSent", 0L)) for (String k : new String[]{"pla", "pla2", "chk", "hab", "pri", "task", "pd", "mood", "tag", "rf", "fin", "fin0", "cd", "goal"}) l.remove(k);
+            saveLoc(c, l);
+        } catch (Exception e) { /* 무시 */ }
         WearTile.refresh(c);
         WearBridge.toBible(c, null);
     }

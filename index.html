@@ -16427,7 +16427,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/702})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/703})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -25490,5 +25490,40 @@ let S1=null;
  wrap('read',o=>note(o,'pl_grow',['d','a'])&&{v:1,t:'개발 기록'});
  wrap('strength',o=>(o.wk||[]).some(x=>x.t==='weight')&&{v:1,t:'웨이트 '+o.wk.filter(x=>x.t==='weight').length+'종목'});
  wrap('cardio',(o,g)=>{const L=(o.wk||[]).filter(x=>x.t==='cardio');if(!L.length)return null;const m=L.reduce((a,x)=>a+(+x.min||0),0);return m?crRatio(m,g,'분'):{v:1,t:'했음'}});
+})();
+</script>
+<script id="v703-wear">
+/* v703: 워치 — 하루는 체크만·점수는 이번 주, 가계부·유산소·내일 일정·배운 것·실수, 폰이 받은 것까지 알려 주기 */
+(function(){'use strict';
+ if(typeof wearConf!=='function'||typeof wearApply!=='function')return;
+ const DW=['일','월','화','수','목','금','토'],day=d=>D&&D.date===d?D:cacheAll&&cacheAll.get(d)||null,ACK='gjWearAck';let ack=0;try{ack=+localStorage.getItem(ACK)||0}catch(e){}
+ {const _c=wearConf;wearConf=function(){const c=_c.apply(this,arguments);const T=today(),o=day(T),tr=f=>{try{f()}catch(e){console.warn('v703',e)}};c.v=4;c.ack=ack;
+  /* 하루 점수는 없음 */delete c.score;
+  tr(()=>{const p=perKey('w',T),[a]=perRange('w',p),X=gjWk(p),q=gjWk(perKey('w',addD(a,-1)));c.week={t:X&&X.tot!=null?X.tot:-1,p:q&&q.tot!=null?q.tot:-1,d:DW[parseD(T).getDay()]};c.wp=SCORE.map(([k])=>[areaName(k),X&&X.S&&X.S[k]?Math.round(X.S[k].v*10):-1])});
+  if(o){tr(()=>{const F=o.fk||[];c.crit=SCORE.map(([k])=>{let E=null;try{E=crEval(o,k)}catch(e){}return{k,n:areaName(k),e:AREA_E[k]||'',f:F.includes(k)?1:0,r:(E?E.rows:[]).filter(r=>r.man===-1||!r.na||(r.it.ap||{}).m==='wk').map(r=>{const x={id:r.it.id,n:r.it.n,l:r.man===-1?-1:crLv(r.v)};if(r.rev)x.rv=1;if((r.it.ap||{}).m==='wk'){try{const W=crWkInfo(r.it,o);x.x=W.cnt+'/'+W.n}catch(e){}}else if(!(r.v>0)&&r.pb&&r.pb.s)x.x=r.pb.s;return x})}}).filter(p=>p.r.length)});
+   tr(()=>{const ar=k=>(Array.isArray(o[k])?o[k]:String(o[k]||'').split('\n')).map(s=>String(s||'').trim()).filter(Boolean).slice(-6);c.rf={grat:ar('grat'),learned:ar('learned'),better:ar('better')}});
+   tr(()=>{const F=o.fin||[];let b=0;try{const m=plan().accounts.reduce((a,x)=>a+accMon(x),0),[y,mm]=T.split('-').map(Number);b=Math.round(m/new Date(y,mm,0).getDate())}catch(e){}c.fin={s:F.filter(f=>f.type==='지출').reduce((a,f)=>a+(+f.amt||0),0),b,z:o.fin0&&!F.length?1:0,L:F.slice(-8).map(f=>[String(f.item||f.cat||f.type||''),(f.type==='수입'?-1:1)*(+f.amt||0)])}})}
+  tr(()=>{const ld={};wkCardio().forEach(n=>{const l=wkCardioLast(n);if(l)ld[n]=[+l.km||0,+l.min||0,l.d]});const L=wkCardio().slice().sort((a,b)=>((ld[b]||[])[2]||'').localeCompare((ld[a]||[])[2]||'')).slice(0,10);c.cd={L,last:ld,td:o?(o.wk||[]).filter(x=>x.t==='cardio').map(x=>[x.name,+x.km||0,+x.min||0]):[]}});
+  tr(()=>{c.tasks=TASKS.items.filter(t=>t&&!t.done&&t.due&&t.due<=T&&t.title).sort((a,b)=>(b.due===T)-(a.due===T)||tSort(a,b)).slice(0,15).map(t=>({id:t.id,t:t.title,d:t.due<T?md(t.due):t.time||''}))});
+  tr(()=>{const N=addD(T,1);let n=day(N);n=norm(n?JSON.parse(JSON.stringify(n)):{date:N});try{repApply(n)}catch(e){}c.plan2=(n.plan||[]).filter(b=>b.s).map(b=>({s:b.s,e:b.e||'',act:b.act||b.cat||'계획'})).sort((a,b)=>a.s<b.s?-1:1).slice(0,30)});
+  return c}}
+ {const _a=wearApply;wearApply=async function(o){let r=false;try{r=await one.call(this,_a,o)}catch(e){console.warn('v703',e)}const n=+String(o&&(o.wid||o.id)||'').replace(/^w/,'');if(n>ack){ack=n;try{localStorage.setItem(ACK,String(n))}catch(e){}}return r}}
+ async function one(_a,o){if(!o||!o.k)return false;const K=o.k,d=o.d||ymd(new Date(+o.st||Date.now())),W=o.wid||o.id||('w'+o.st);let ok=false;
+  if(K==='task'){const t=TASKS.items.find(x=>x.id===o.id);if(!t||!!t.done===!!o.done)return false;/* 반복 할 일은 다음 날짜로 넘어감 */if(t.rep&&o.done&&t.due>d)return false;toggleTask(t);if(t.done&&d!==today()){t.doneAt=d;saveTasks()}return true}
+  if(K==='pladd'){let t=String(o.t||''),nx=!!o.nx;if(/내일/.test(t)){nx=true;t=t.replace(/내일(은|에)?/g,' ')}if(!nx)return _a.call(this,{...o,t});
+   if(!/오전|오후|아침|저녁|새벽|밤/.test(t)){const m=/(열한|열두|다섯|여섯|일곱|여덟|아홉|한|두|세|네|열|\d{1,2})\s*(?:시(?!간)|:)/.exec(t),h=m?({한:1,두:2,세:3,네:4,다섯:5,여섯:6,일곱:7,여덟:8,아홉:9,열:10,열한:11,열두:12}[m[1]]||+m[1]):0;if(h&&h<13)t=(h>=6&&h<12?'오전 ':'오후 ')+t}
+   return _a.call(this,{...o,t,d:addD(d,1)})}
+  if(!['chk','fin0','wkc'].includes(K)&&!(K==='rf'&&o.f==='learned'))return _a.call(this,o);
+  await wcEdit(d,x=>{
+   if(K==='chk'){x.crit=x.crit||{};const M=x.crit[o.a]=x.crit[o.a]||{};if(o.on)M[o.id]=1;else{delete M[o.id];let v=0;try{const r=crEval(x,o.a).rows.find(r=>r.it.id===o.id);v=r?r.v:0}catch(e){}if(v>0)M[o.id]=0}if(!Object.keys(M).length)delete x.crit[o.a];if(x.scUser)delete x.scUser[o.a];try{applyDraft(x)}catch(e){}ok=true}
+   else if(K==='fin0'){if(o.on&&!(x.fin||[]).length)x.fin0=1;else delete x.fin0;ok=true}
+   else if(K==='rf'){const t=String(o.t||'').trim();x.learned=Array.isArray(x.learned)?x.learned:[];if(!t||x.learned.includes(t))return;const i=x.learned.findIndex(s=>!String(s||'').trim());if(i>=0)x.learned[i]=t;else x.learned.push(t);ok=true}
+   else if(K==='wkc'){x.wk=Array.isArray(x.wk)?x.wk:[];if(x.wk.some(y=>y.wid===W))return;const km=+o.km||0,min=+o.min||0;if(!(km>0||min>0))return;x.wk.push({id:uid(),t:'cardio',name:String(o.name||'달리기'),km,min,src:'watch',wid:W});ok=true}});
+  if(K==='fin'||K==='wkc')try{XPC.k=''}catch(e){}return ok}
+ /* 말로 한 지출이 들어오면 '안 씀'은 풀림 */
+ {const _q=quickAdd;quickAdd=function(){const r=_q.apply(this,arguments);if(r&&D&&D.fin0&&(D.fin||[]).length)delete D.fin0;return r}}
+ {const _t=saveTasks;saveTasks=function(){const r=_t.apply(this,arguments);try{wearSoon()}catch(e){}return r}}
+ {const _g=saveGoals;saveGoals=function(){const r=_g.apply(this,arguments);try{wearSoon()}catch(e){}return r}}
+ {const _d=wearDrain;wearDrain=async function(){const a=ack,r=await _d.apply(this,arguments);if(ack!==a)setTimeout(()=>{wearPush(false)},600);return r}}
 })();
 </script>
