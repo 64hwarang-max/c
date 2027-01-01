@@ -3086,7 +3086,7 @@ const FOB=()=>plugOK('FocusBridge')?NP('FocusBridge'):null;let LOCKON=false;
 function fcLockHTML(){const ok=!!FOB();return`<div class="fclock"><b>🔒 몰입 잠금</b><label class="chk"><input type="checkbox" id="fldnd" ${SET.fcDnd?'checked':''}>🔕 알림 끄기 (방해 금지 모드)</label><label class="chk"><input type="checkbox" id="flpin" ${SET.fcPin?'checked':''}>📌 앱 고정 (끝날 때까지 다른 앱으로 못 나감)</label>${ok?'<p class="hint" style="margin:2px 0 0">앱 고정은 몰입 중에만 켜지고(루틴 때는 안 함), 끝나면 원래대로 돌아옵니다. 앱 고정 중 급할 때는 뒤로+최근 앱 버튼을 함께 길게 누르면 풀립니다.</p>':`<p class="hint" style="margin:2px 0 0">${IS_NATIVE?(NA_MSG?NA_MSG:'이 설치 파일에는 잠금 부품이 없습니다. 새 build-apk.yml로 APK를 다시 만드십시오. 지금은 '):''}앱 고정은 전체 화면으로 대신합니다. 알림은 휴대폰의 방해 금지를 직접 켜 주십시오.</p>`}</div>${blkLockHTML()}`}
 function bindFcLock(B){bindBlkLock(B,()=>{try{renderFocus()}catch(e){}});const dn=B.querySelector('#fldnd'),pn=B.querySelector('#flpin');if(dn)dn.onchange=async()=>{SET.fcDnd=dn.checked;saveSet().catch(()=>{});const F=FOB();if(dn.checked&&F){const st=await F.status().catch(()=>({dnd:false}));if(!st.dnd){toast('🔕 설정 화면에서 이 앱의 ‘방해 금지 권한’을 허용한 뒤 돌아오십시오.');F.askDnd().catch(()=>{})}}};if(pn)pn.onchange=()=>{SET.fcPin=pn.checked;saveSet().catch(()=>{})}}
 let PINON=false;
-async function lockSync(){const want=!!((typeof FC!=='undefined'&&FC)||(typeof RT!=='undefined'&&RT));const pin=!!(typeof FC!=='undefined'&&FC&&FC.ph!=='rate');const F=FOB();
+async function lockSync(){const want=!!((typeof FC!=='undefined'&&FC)||(typeof RT!=='undefined'&&RT)||window.gjBF);const pin=!!((typeof FC!=='undefined'&&FC&&FC.ph!=='rate')||window.gjBF);const F=FOB();
   if(SET.fcPin&&pin!==PINON){PINON=pin;if(F){try{await F.pin({on:pin})}catch(e){}}else{try{if(pin&&!document.fullscreenElement)await document.documentElement.requestFullscreen();else if(!pin&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}}}
   if(want===LOCKON)return;LOCKON=want;
   if(SET.fcDnd&&F){try{await F.setDnd({on:want})}catch(e){}}
@@ -7221,8 +7221,8 @@ function blkPkgs(ids){const G=blkGroups();const sel=ids||SET.blkSel;const out=ne
 const blkRemain=()=>Math.max(0,Math.ceil(((+SET.blkQuick||0)-Date.now())/60000));
 async function blkSync(){const B=BKB();if(!B)return;const quick=(+SET.blkQuick||0)>Date.now();
   const f=(typeof FC!=='undefined'&&FC&&FC.ph==='run'&&!FC.paused)?FC:null;const r=(typeof RT!=='undefined'&&RT&&!RT.paused)?RT:null;
-  const want=!!(SET.blkOn&&(f||r));
-  if(want){const pk=blkPkgs();if(!pk.length)return;let sec=120;if(f)sec+=Math.max(0,fcLen()-fcEl());else if(r){sec+=Math.max(0,r.items.slice(r.i).reduce((a,x)=>a+(+x.plan||0),0)-elapsed())}
+  const bf=window.gjBF;const want=!!(SET.blkOn&&(f||r||bf));
+  if(want){const pk=blkPkgs();if(!pk.length)return;let sec=120;if(bf&&!f&&!r)sec+=bf.m?bf.m*60:7200;if(f)sec+=Math.max(0,fcLen()-fcEl());else if(r){sec+=Math.max(0,r.items.slice(r.i).reduce((a,x)=>a+(+x.plan||0),0)-elapsed())}
     try{await B.start({pkgs:pk,until:Date.now()+sec*1000});BLKON=true}catch(e){}return}
   if(BLKON&&!quick){try{await B.stop()}catch(e){}BLKON=false}}
 function blkChipsHTML(){const G=blkGroups();return G.length?`<div class="blkchips">${G.map(g=>`<button data-blkg="${g.id}" class="${SET.blkSel.includes(g.id)?'on':''}">${esc(g.name)} · ${g.pkgs.length}</button>`).join('')}</div>`:'<p class="hint" style="margin:2px 0">차단할 그룹이 없습니다. 아래 ‘그룹·앱 관리’에서 만드십시오.</p>'}
@@ -16428,7 +16428,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/706})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/707})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -24567,7 +24567,7 @@ const FB={'운동':'운동','식사':'식사','수면':'수면','예배':'예배
  const SK='gj-bibsess',ON=()=>{try{return JSON.parse(localStorage.getItem('gj-tts')||'{}').tl!==false}catch(e){return true}};
  let B=null;try{B=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){}let IT=0,TK=0;const keepS=()=>{try{B?localStorage.setItem(SK,JSON.stringify(B)):localStorage.removeItem(SK)}catch(e){}};
  const M=s=>{const[h,m]=s.split(':').map(Number);return h*60+m};
- const seen=()=>{const S=TT();if(S&&S.on&&S.play){const r=nowR();return r?r.split('-').slice(0,2).join('-'):''}if(document.hidden||curSection!=='bible'||Date.now()-IT>4*6e4)return'';
+ const seen=()=>{const S=TT();if(S&&S.on&&S.play){const r=nowR();return r?r.split('-').slice(0,2).join('-'):''}if(document.hidden||curSection!=='bible'||Date.now()-IT>(window.gjBF?15:4)*6e4)return'';
   if(bbTab==='read'&&bbView==='read')return bbB+'-'+bbC;const vis=bbTab==='eo'&&eoView==='day'||bbTab==='qt'&&qtView==='day';if(!vis)return'';for(const p of document.querySelectorAll('#bbbody [data-eov]')){const r=p.getBoundingClientRect();if(r.height&&r.bottom>innerHeight*.3)return p.dataset.eov.split('-').slice(0,2).join('-')}return''};
  const name=L=>{const by=new Map();L.forEach(x=>{const[b,c]=x.split('-').map(Number);(by.get(b)||by.set(b,[]).get(b)).push(c)});return[...by].map(([b,c])=>`${BBA[b]} ${bbRng([...new Set(c)])}${b===18?'편':'장'}`).join(', ')};
  const catOf=()=>{const L=(SET.cats||[]).filter(c=>catArea(c.name)==='spirit');return L.find(c=>/말씀|성경/.test(c.name))||L.find(c=>/기도|묵상/.test(c.name))||L[0]};
@@ -25734,5 +25734,45 @@ let S1=null;
  const mu=()=>{const R=document.getElementById('bbbody');if(R&&!document.getElementById('v706mu')){const k=document.getElementById('bbmk');if(k){const b=document.createElement('button');b.type='button';b.className='iconbtn';b.id='v706mu';b.dataset.v706m='1';b.setAttribute('aria-label','음악 듣기');b.textContent='🎵';k.before(b)}}};
  DECO.add('성경 음악',{root:'#bbbody',deep:true,wait:60,run:mu,now:true});
  {const ob=new MutationObserver(()=>{const P=document.getElementById('v637-tts');if(!P)return;const n=P.querySelector('[data-tt="note"]');if(n&&!P.querySelector('[data-v706m]')){const b=document.createElement('button');b.type='button';b.className='ch';b.dataset.v706m='1';b.setAttribute('aria-label','음악 듣기');b.textContent='🎵';n.before(b)}});ob.observe(document.body,{childList:true,subtree:true})}
+})();
+</script>
+<script id="v707-focus">
+/* v707: 🎯 성경 몰입 — 읽거나 들을 때 말씀만 남기고 나머지를 치움. 알림 끄기·앱 고정·앱 차단은 몰입 잠금에서 정한 대로 */
+(function(){'use strict';
+ const st=document.createElement('style');st.textContent=`#v707{position:fixed;left:0;right:0;top:0;z-index:59;display:flex;align-items:center;gap:4px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;background:var(--paper);color:var(--ink);border-bottom:1px solid var(--line)}#v707 b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1rem}#v707 button{flex:none;min-width:42px;height:42px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;font-size:1.02rem;padding:0 6px;white-space:nowrap}#v707 .t{border:1px solid var(--line);height:36px;padding:0 10px;font-size:.92rem;font-variant-numeric:tabular-nums}#v707 i{position:absolute;left:0;bottom:-1px;height:2px;background:#4c9a6a}
+ body.v707on nav.main,body.v707on #fab,body.v707on #navbk,body.v707on #v697b,body.v707on .subnav,body.v707on #daymini,body.v707on #bbbody>.plline,body.v707on #bbbody>#bbtab,body.v707on #bbbody>.bbhd,body.v707on #bbbody>.bbvnbar,body.v707on #bbbody>.eoref,body.v707on #bbbody>.bbfsbar,body.v707on #bbbody>.v707h,body.v707on #bbbody .bbtxt [data-v707x]{display:none!important}
+ body.v707on .wrap{padding-top:calc(62px + env(safe-area-inset-top))!important}body.v707on #bbbody .bbtxt{line-height:2.05}body.v707on #v637-tts{bottom:calc(10px + env(safe-area-inset-bottom))}
+ body.v707on.v707p #bbbody [data-eov],body.v707on.v707p #bbbody [data-bbv]{opacity:.32;transition:opacity .35s}body.v707on.v707p #bbbody .ttsnow{opacity:1}
+ #v637-tts .tt1 .v707t{flex:none;border:0;background:none;color:inherit;font:inherit;font-size:1rem;min-width:36px;height:30px;margin:-6px -6px -6px 0;padding:0}body.v707on #v637-tts .v707t{display:none}.v707g{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.v707g button{flex:1 0 28%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font:inherit}.v707g button.on{background:var(--ink);color:var(--paper)}`;document.head.appendChild(st);
+ const FK='gj-bf',TT=()=>window.gjTts&&gjTts.S||null,$q=s=>document.querySelector(s);let F=null;
+ const lock=()=>{try{lockSync()}catch(e){}try{blkSync()}catch(e){}};
+ const on=()=>{const S=TT();return S&&S.on?S:null};
+ const txt=()=>curSection==='bible'&&!!$q('#bbbody .bbtxt')&&(bbTab!=='read'||bbView==='read');
+ const title=()=>{const S=on(),it=S&&S.items[S.k];if(S){const r=(it&&it.r?it:S.items.slice(0,S.k+1).reverse().find(x=>x.r)||S.items.find(x=>x.r)||{}).r;if(r){const[b,c]=r.split('-').map(Number);return`${BBN[b]} ${c}${b===18?'편':'장'}`}}if(bbTab==='read')return`${BBN[bbB]} ${bbC}${bbB===18?'편':'장'}`;const h=$q('#bbbody>.bbhd h3'),e=$q('#bbbody>.eoref');return((h?h.textContent:'')+' '+(e?e.textContent.replace(/[()]/g,''):'')).trim()};
+ const el=()=>Math.floor((Date.now()-F.t0)/1000),fm=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+ function bar(){let B=document.getElementById('v707');if(!F){if(B)B.remove();return}if(!B){B=document.createElement('div');B.id='v707';B.innerHTML='<button type="button" data-v707="end" aria-label="몰입 마치기">✕</button><b></b><button type="button" data-v707="play" aria-label="듣기">🔊</button><button type="button" data-v707="note" aria-label="느낀 점 쓰기">✍️</button><button type="button" data-v707="mu" aria-label="음악 듣기">🎵</button><button type="button" class="t" data-v707="time" aria-label="몰입 시간 정하기"></button><i></i>';document.body.appendChild(B)}
+  const s=el(),S=on(),t=title(),q=x=>B.querySelector(x);if(q('b').textContent!==t)q('b').textContent=t;q('.t').textContent=F.m?(s<F.m*60?fm(F.m*60-s):'✓ '+fm(s)):fm(s);q('i').style.width=F.m?Math.min(100,s/F.m/.6)+'%':'0';q('[data-v707="play"]').hidden=!!S;q('[data-v707="note"]').hidden=!!S;q('[data-v707="mu"]').hidden=!!S;document.body.classList.toggle('v707p',!!(S&&S.play))}
+ /* 듣기 버튼만 있는 줄은 치움 */
+ const tidy=()=>{if(!F)return;const T=$q('#bbbody .bbtxt');if(!T)return;for(let e=T.previousElementSibling;e;e=e.previousElementSibling)if(!e.classList.contains('v707h')&&!e.contains($q('#bbbody .ttsnow')))e.classList.add('v707h')};
+ async function begin(){if(F)return;if(!txt()){const S=on();if(S&&S.show)await S.show();else return toast('먼저 읽을 말씀을 여십시오.')}let m=0;try{m=+localStorage.getItem('gj-bfm')||0}catch(e){}F=window.gjBF={t0:Date.now(),m,rang:false};try{localStorage.setItem(FK,'1')}catch(e){}document.body.classList.add('v707on');tidy();bar();keepAwake(true);lock();try{gjBibTime.tick(true)}catch(e){}if(!on())scrollTo(0,0);else if(TT().hi)setTimeout(()=>TT().hi(),150);clearInterval(begin.iv);begin.iv=setInterval(loop,1000)}
+ function loop(){if(!F)return;if(curSection!=='bible'){end();return}if(!txt()&&!on()){end();return}tidy();bar();if(F.m&&!F.rang&&el()>=F.m*60){F.rang=true;try{navigator.vibrate&&navigator.vibrate([200,120,200])}catch(e){}toast(`🎯 ${F.m}분 몰입했습니다.`)}}
+ function end(){if(!F)return;const t0=F.t0,min=Math.round((Date.now()-t0)/6e4);clearInterval(begin.iv);try{gjBibTime.tick(true)}catch(e){}
+  /* 오늘 집중에도 들어가게 표시 */try{const b=gjBibTime.B,x=b&&D&&(D.time||[]).find(y=>y.id===b.id);if(x&&!x.fz&&min>=3){x.fz=1;schedule()}}catch(e){}
+  F=window.gjBF=null;try{localStorage.removeItem(FK)}catch(e){}document.body.classList.remove('v707on','v707p');document.querySelectorAll('.v707h').forEach(e=>e.classList.remove('v707h'));bar();keepAwake(false);lock();if(min>=1)toast(`🎯 말씀 몰입 ${min}분`);[60,400].forEach(t=>setTimeout(()=>dispatchEvent(new Event('resize')),t));if(on()&&TT().hi)setTimeout(()=>TT().hi(),150)}
+ function times(){const S=document.getElementById('sheet');S.hidden=false;const c=()=>{S.hidden=true;S.innerHTML=''};S.onclick=e=>{if(e.target===S)c()};S.innerHTML=`<div class="sheetbox" role="dialog" aria-label="몰입 시간"><div class="shead"><b>🎯 몰입 시간</b><button class="del" data-x="1">닫기</button></div><div class="v707g">${[0,15,30,45,60,90].map(m=>`<button type="button" data-m="${m}" class="${F.m===m?'on':''}">${m?m+'분':'정하지 않음'}</button>`).join('')}</div><label class="chk"><input type="checkbox" data-k="fcDnd" ${SET.fcDnd?'checked':''}> 🔕 알림 끄기</label><label class="chk"><input type="checkbox" data-k="fcPin" ${SET.fcPin?'checked':''}> 📌 앱 고정</label></div>`;S.querySelector('[data-x]').onclick=c;
+  S.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(F){F.m=+b.dataset.m;F.rang=F.m>0&&el()>=F.m*60;try{localStorage.setItem('gj-bfm',F.m)}catch(e){}bar()}c()});
+  S.querySelectorAll('[data-k]').forEach(i=>i.onchange=async()=>{const k=i.dataset.k,B=FOB();if(k==='fcDnd'&&i.checked&&B){const r=await B.status().catch(()=>({dnd:false}));if(!r.dnd){toast('🔕 이 앱의 방해 금지 권한을 허용해 주십시오.');B.askDnd().catch(()=>{})}}
+   if(!i.checked){/* 끄기 전에 걸린 잠금부터 풂 */const g=window.gjBF;window.gjBF=null;await lockSync();window.gjBF=g}SET[k]=i.checked;saveSet().catch(()=>{});if(i.checked){const g=window.gjBF;window.gjBF=null;await lockSync();window.gjBF=g}lock()})}
+ window.gjBibFocus={begin,end,get on(){return!!F}};
+ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-v707]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.dataset.v707;if(k==='go')begin();else if(k==='end')end();else if(k==='time')times();else if(k==='mu')mpOpen();else if(k==='note')gjTtsNote.write();else if(k==='play'){const p=$q('#bbbody [data-chlisten],#bbbody [data-eolisten],#bbbody [data-qtlisten]');if(p)p.click()}},true);
+ /* 들어가는 단추: 성경 머리줄, 듣기 막대 */
+ const mk=c=>{const b=document.createElement('button');b.type='button';b.className=c;b.dataset.v707='go';b.setAttribute('aria-label','성경 몰입');b.textContent='🎯';return b};
+ const put=()=>{tidy();if($q('#bbbody [data-v707="go"]')||!txt())return;const a=$q('#bbbody [data-chlisten],#bbbody [data-eolisten]');if(a){const b=mk(a.className.replace(/\bon\b/,'')+' ghost');b.textContent='🎯 몰입';a.after(b);return}const q=$q('#bbbody>.bbhd [data-qtlisten]');if(q){const b=mk('iconbtn');b.style.marginLeft='auto';q.style.marginLeft='0';q.before(b)}};
+ DECO.add('성경 몰입',{root:'#bbbody',deep:true,wait:90,run:put,now:true});
+ {const P=window.gjTtsNote,_p=P&&P.painted;if(P)P.painted=function(o){const r=_p.apply(this,arguments);try{const t=$q('#v637-tts .tt1');if(o&&t&&!t.querySelector('.v707t'))t.appendChild(mk('v707t'));if(F)bar()}catch(e){}return r}}
+ {const _b=navBack;navBack=function(){if(F){const s=document.getElementById('sheet'),m=document.getElementById('mpsheet');if((!s||s.hidden)&&(!m||m.hidden)&&!document.getElementById('v681w')){end();return true}}return _b.apply(this,arguments)}}
+ document.addEventListener('visibilitychange',()=>{if(F&&!document.hidden)keepAwake(true)});
+ /* 몰입 중에 앱이 꺼졌으면 걸어 둔 잠금을 풂 */
+ try{if(localStorage.getItem(FK)){localStorage.removeItem(FK);setTimeout(()=>{try{const B=FOB();if(B&&!FC){B.setDnd({on:false}).catch(()=>{});B.pin({on:false}).catch(()=>{})}}catch(e){}},3000)}}catch(e){}
 })();
 </script>
