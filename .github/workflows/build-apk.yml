@@ -2571,6 +2571,23 @@ jobs:
               }
 
               @PluginMethod
+              public void timer(PluginCall call) {
+                  JSObject r = new JSObject();
+                  try {
+                      Intent i = new Intent(android.provider.AlarmClock.ACTION_SET_TIMER);
+                      i.putExtra(android.provider.AlarmClock.EXTRA_LENGTH, call.getInt("sec", 1200));
+                      i.putExtra(android.provider.AlarmClock.EXTRA_MESSAGE, call.getString("label", ""));
+                      i.putExtra(android.provider.AlarmClock.EXTRA_SKIP_UI, true);
+                      i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                      getContext().startActivity(i);
+                      r.put("ok", true);
+                  } catch (Exception e) {
+                      r.put("ok", false);
+                  }
+                  call.resolve(r);
+              }
+
+              @PluginMethod
               public void askDnd(PluginCall call) {
                   if (Build.VERSION.SDK_INT >= 23) {
                       Intent i = new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
@@ -2669,7 +2686,7 @@ jobs:
           const ma=path.join(javaDir,'MainActivity.java');let m=fs.readFileSync(ma,'utf8');
           if(!m.includes('FocusBridge')){m=m.replace('registerPlugin(WidgetBridge.class);','registerPlugin(WidgetBridge.class);\n        registerPlugin(FocusBridge.class);');fs.writeFileSync(ma,m)}
           const mp='android/app/src/main/AndroidManifest.xml';let x=fs.readFileSync(mp,'utf8');
-          const f='android.permission.ACCESS_NOTIFICATION_POLICY';if(!x.includes('"'+f+'"'))x=x.replace('</manifest>',`    <uses-permission android:name="${f}" />\n</manifest>`);
+          const f='android.permission.ACCESS_NOTIFICATION_POLICY';if(!x.includes('"'+f+'"'))x=x.replace('</manifest>',`    <uses-permission android:name="${f}" />\n</manifest>`);if(!x.includes('SET_ALARM"'))x=x.replace('</manifest>',`    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />\n</manifest>`);
           fs.writeFileSync(mp,x);
           // 공유용 캐시 폴더를 FileProvider 경로에 추가 (카카오톡 등으로 파일 보내기)
           const xp='android/app/src/main/res/xml/cal_widget_paths.xml';
