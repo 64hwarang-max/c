@@ -16428,7 +16428,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/709})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/710})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -25652,12 +25652,14 @@ let S1=null;
  /* ---------- 목표 모으기(숫자가 있으면 저절로) ---------- */
  const isL=g=>g&&g.ld&&g.ld.s&&!g.done&&range(g);
  let AT=0;function auto(){if(Date.now()-AT<1500||!GOALS||!Array.isArray(GOALS.list))return;AT=Date.now();let ch=0;const y=T().slice(0,4);GOALS.list.forEach(g=>{if(!g||g.ld||g.ldx||g.done||!['y','h','q','m'].includes(g.lv)||String(g.per).slice(0,4)<y||String(g.title||'').length>60)return;const p=parse(g.title,g.lv);if(p&&(p.n>0||p.s.startsWith('flow:'))){g.ld=p;ch=1}});if(ch){saveGoals();AT=Date.now()}}
- const all=d=>{d=d||T();return GOALS.list.filter(g=>{if(!isL(g))return false;const r=range(g);return d>=r[0]&&d<=r[1]}).sort((a,b)=>SCORE.findIndex(x=>x[0]===a.area)-SCORE.findIndex(x=>x[0]===b.area))};
+ /* 같은 것을 재는 해·반기·달 목표가 함께 있으면 가장 긴 것 하나로 (12독·6독·1독 → 12독) */
+ const one=L=>{const K=g=>g.ld.s==='kw'?'kw|'+(String(g.ld.kw||'')||g.id):g.ld.s,B={};L.forEach(g=>{const k=K(g),q=B[k];if(!q||OR.indexOf(g.lv)>OR.indexOf(q.lv)||g.lv===q.lv&&target(g)>target(q))B[k]=g});return L.filter(g=>B[K(g)]===g)};
+ const all=d=>{d=d||T();return one(GOALS.list.filter(g=>{if(!isL(g))return false;const r=range(g);return d>=r[0]&&d<=r[1]})).sort((a,b)=>SCORE.findIndex(x=>x[0]===a.area)-SCORE.findIndex(x=>x[0]===b.area))};
  function rowH(g,a,b,lv){const s=share(g,a,b),t=T(),past=b<t,fut=a>t,F=fb(g),L=g.ld;let v,pc;if(s===0&&lv==='w'&&!past&&!fut&&L.per==='t'&&!L.s.startsWith('flow:')){const q=perOfDay('m',t),ms=share(g,q[0],q[1]);if(ms>0){const c=val(g,q[0],q[1]);return rowT(g,`월 ${N0(c)}/${un(g,ms)}`,c/ms,F)}}if(s===0&&lv!=='y'&&!L.s.startsWith('flow:')&&(fut||!val(g,a,b)))return'';if(s==null){const q=perOfDay(L.per,clampD(t,a,b)),c=val(g,q[0],q[1]);v=`${({m:'월',q:'분기',h:'반기',y:'연'})[L.per]||''} ${N0(c)}/${un(g,+L.n)}`;pc=c/(+L.n||1)}else{const c=fut?0:val(g,a<range(g)[0]?range(g)[0]:a,b);v=fut?un(g,s):s?`${N0(c)}/${un(g,s)}`:c?un(g,c):'–';pc=s?c/s:c?1:0}
   return rowT(g,v,pc,past?null:F)}
  function rowT(g,v,pc,F){return`<button type="button" class="g" data-v706g="${esc(g.id)}"><span class="l"><b>${AREA_E[g.area]||'🎯'} ${esc(ttl(g))}</b><span>${v}</span></span><i class="b"><u style="width:${Math.min(100,Math.round(pc*100))}%"></u></i>${!F?'':`<small class="f ${F.k}">${esc(F.t)}</small>`}</button>`}
  const long=()=>{const y=T().slice(0,4);return GOALS.list.filter(g=>!g.done&&!g.spl&&String(g.per||'').slice(0,4)>=y&&String(g.title||'').length>60&&items(g.title).length>=3)};
- function card(lv,d){auto();const r=perRange(lv,perKey(lv,d));if(!r)return'';const[a,b]=r,L=GOALS.list.filter(g=>{if(!isL(g))return false;const q=range(g);return q[0]<=b&&q[1]>=a&&OR.indexOf(g.lv)>=OR.indexOf(lv)}).sort((x,y)=>SCORE.findIndex(z=>z[0]===x.area)-SCORE.findIndex(z=>z[0]===y.area)),G=long();if(!L.length&&!G.length)return'';const nw=T()>=a&&T()<=b;
+ function card(lv,d){auto();const r=perRange(lv,perKey(lv,d));if(!r)return'';const[a,b]=r,L=one(GOALS.list.filter(g=>{if(!isL(g))return false;const q=range(g);return q[0]<=b&&q[1]>=a&&OR.indexOf(g.lv)>=OR.indexOf(lv)})).sort((x,y)=>SCORE.findIndex(z=>z[0]===x.area)-SCORE.findIndex(z=>z[0]===y.area)),G=long();if(!L.length&&!G.length)return'';const nw=T()>=a&&T()<=b;
   return`<div class="v706" data-v706c="${lv}|${d}"><div class="h">🪜 ${nw?({y:'올해',h:'이번 반기',q:'이번 분기',m:'이번 달',w:'이번 주'})[lv]:esc(perLabel(lv,perKey(lv,d)))} 몫</div>${L.length?`<div class="ls${L.length>4?' s':''}" data-v706l="${lv}">${L.map(g=>rowH(g,a,b,lv)).join('')}</div>`:''}${G.map(g=>`<button type="button" class="v706c" data-v706k="${esc(g.id)}" style="margin-top:8px;width:100%">✂️ 한데 적힌 목표 ${items(g.title).length}개로 나누기</button>`).join('')}</div>`}
  window.gjLd={parse,val,share,fb,target,all,card,range};
  /* 계획: 기간마다 그 기간 몫 */
@@ -25709,7 +25711,7 @@ let S1=null;
   /* 원래 글은 노트에 그대로 남김 */const nid='note-'+uid(),N={kind:'note',id:nid,date:T(),topic:(noteTopicFor('grow')||SET.topics[0]).id,title:`🎯 ${perLabel(g.lv,g.per)} 목표 원문`,body:items(g.title).map((x,i)=>`${i+1}. ${x.h}${x.b?': '+x.b:''}`).join('\n'),photos:[],tags:['목표'],created:Date.now(),updated:Date.now()};if(!items(g.title).length)N.body=g.title;N.body=N.body+'';N.raw=g.title;NOTES.set(nid,N);saveNote(N,true);/* 딸린 할 일·프로젝트·아래 목표·메모가 있으면 원래 목표도 남김 */if((g.tasks||[]).length||GOALS.list.some(x=>x.parent===g.id)||(typeof PROJ!=='undefined'&&PROJ.list.some(x=>x.goal===g.id))||String(g.memo||g.desc||g.note||'').trim())g.spl=1;else GOALS.list=GOALS.list.filter(x=>x!==g);AT=0;auto();MC=null;saveGoals();shut();toast(`✂️ 목표 ${n}개로 나눴습니다. 원래 글은 노트에 있습니다.`);try{plPaint()}catch(e){}planPut()}
  /* ---------- 진행률 · 돌아보기 ---------- */
  {const _p=prog;prog=function(g,seen){try{if(isL(g)){const R=range(g),n=target(g);if(n>0)return Math.max(0,Math.min(1,val(g,R[0],R[1])/n))}}catch(e){}return _p.apply(this,arguments)}}
- window.gjLdSec=(lv,a,b)=>{try{auto();MC=null;const L=GOALS.list.filter(g=>{if(!isL(g))return false;const q=range(g);return q[0]<=b&&q[1]>=a&&OR.indexOf(g.lv)>=OR.indexOf(lv)});return L.length?`<section><h3>🪜 목표 속도</h3><div class="v706" style="border:0;padding:0;margin:0;background:none">${L.map(g=>rowH(g,a,b,lv)).join('')}</div></section>`:''}catch(e){return''}};
+ window.gjLdSec=(lv,a,b)=>{try{auto();MC=null;const L=one(GOALS.list.filter(g=>{if(!isL(g))return false;const q=range(g);return q[0]<=b&&q[1]>=a&&OR.indexOf(g.lv)>=OR.indexOf(lv)}));return L.length?`<section><h3>🪜 목표 속도</h3><div class="v706" style="border:0;padding:0;margin:0;background:none">${L.map(g=>rowH(g,a,b,lv)).join('')}</div></section>`:''}catch(e){return''}};
  {const _w=window.gjWkSec;window.gjWkSec=function(l,per,a,b){return gjLdSec(l,a,b)+(_w?_w.apply(this,arguments):'')}}
  /* ---------- 성경: 다시 읽은 장도 셈 ---------- */
  window.gjAgainCh=(k,tg)=>{const S=bbS(),t=T();if(!S.read[k]||S.read[k]===t)return 0;S.ag=S.ag&&S.ag[t]?{[t]:S.ag[t]}:{[t]:{}};S.again=S.again||{};if(S.ag[t][k]){if(tg){delete S.ag[t][k];S.again[t]=Math.max(0,(S.again[t]||0)-1);return-1}return 0}S.ag[t][k]=1;S.again[t]=(S.again[t]||0)+1;return 1};
