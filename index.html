@@ -16428,7 +16428,7 @@ async function syPutSafe(B,k,v){if(!k.startsWith('day:')||!v||typeof v!=='object
 {const _o=openDay;openDay=async function(d){try{staleGuardInstall()}catch(e){}return _o.apply(this,arguments)}}
 {const _f=flush0;flush0=async function(){try{staleGuardInstall()}catch(e){}return _f.apply(this,arguments)}}
 /* v390 ① 앱 버전 표시 · 새 버전 알림 (GitHub에서 마지막으로 성공한 빌드 번호와 비교) */
-var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/708})();
+var APPV=(()=>{try{const m=String(BUILD).match(/^v(\d+)/);if(m)return +m[1]}catch(e){}return /*APPV*/709})();
 const VRK='gj-verchk',VRURL='https://github.com/64hwarang-max/c/actions/workflows/build-apk.yml';
 const vrGet=()=>{try{return JSON.parse(localStorage.getItem(VRK)||'{}')}catch(e){return{}}};
 async function vrCheck(force){const c=vrGet();if(!force&&c.t&&Date.now()-c.t<6*36e5)return c;
@@ -25847,5 +25847,38 @@ let S1=null;
  /* 가벼운 모드에서는 남은 것 알림을 아침·낮·밤 셋으로 */
  window.gjLite={on:isOn,paint,list,cands,done,notes(A){if(!isOn())return A;const mid=A.filter(x=>x.id>=2300&&x.id<2309).sort((a,b)=>Math.abs(a.schedule.at.getHours()-13)-Math.abs(b.schedule.at.getHours()-13))[0],o=A.filter(x=>!(x.id>=2300&&x.id<2309)||x===mid),U=show().filter(x=>!done(x));if(mid){if(U.length){mid.title='🪶 '+nm(U[0]);mid.body='5분만 시작하셔도 됩니다'}else o.splice(o.indexOf(mid),1)}const n=o.find(x=>x.id===2310);if(n){n.title='🌙 하루 마무리';n.body='일기 한 줄 쓰고 쉬십시오'}return o}};
  paint();
+})();
+</script>
+<script id="v709-lanes">
+/* v709: 시간표 — 내가 한 활동은 넓은 칸, 앱에서 저절로 잡힌 것(앱 사용·성경 읽기)은 오른쪽 좁은 줄. 짧은 블록은 한 줄, 진짜 겹칠 때만 나눔 */
+(function(){'use strict';
+ const st=document.createElement('style');st.textContent=`.tl .v709l{position:absolute;right:0;top:0;bottom:0;border-left:1px dashed var(--line);background:color-mix(in srgb,var(--muted) 5%,transparent);border-radius:0 6px 6px 0;pointer-events:none;z-index:0}
+ .tl .v709c{position:absolute;z-index:2;box-sizing:border-box;border:0;border-radius:6px;background:color-mix(in srgb,var(--c) 13%,var(--paper));color:var(--ink);font:inherit;font-size:.7rem;line-height:1.2;padding:0 4px;display:flex;align-items:center;gap:3px;overflow:hidden;white-space:nowrap;text-align:left;cursor:pointer}.tl .v709c b{flex:none;font-weight:600}.tl .v709c span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}.v709n .tl .v709c{font-size:.64rem;padding:0 2px;gap:1px;justify-content:center}.v709n .tl .v709c span{display:none}
+ .tl .sblk>.nm{min-width:0;overflow:hidden;text-overflow:ellipsis}.tl .sblk.v709s{flex-wrap:nowrap!important;align-items:center;align-content:center;padding-top:0!important;padding-bottom:0!important;white-space:nowrap}.tl .sblk.v709s>.nm{flex:0 1 auto;white-space:nowrap}.tl .sblk.v709s>b{flex:none}.tl .sblk.v709s .rsz::after{opacity:0!important}.tl .sblk.v709s .rsz{height:8px!important}.tl .sblk.v709s>.bx{display:none!important}.tl .sblk.v709s:not(.ro){padding-right:4px}.tl .sblk.v709s>.bcp{top:0!important;height:100%!important;width:26px!important;font-size:.8rem!important}.tl .sblk.lane>.bcp{display:none!important}.tl .sblk.lane{padding-left:4px!important}`;document.head.appendChild(st);
+ const M=x=>mins('00:00',x),isA=b=>!!(b&&(b.alk||b.src==='bible')),hm3=m=>m>=60?Math.floor(m/60)+'시간'+(m%60?m%60:''):m+'분';
+ const ic=b=>{if(b.src==='bible')return'📖';const k=String(b.alk||'')+' '+(b.act||'');return/youtube|유튜브/i.test(k)?'▶️':/instagram|인스타/i.test(k)?'📸':/kakao\.talk|카카오톡|카톡/i.test(k)?'💬':/chrome|internet|sbrowser|인터넷|browser/i.test(k)?'🌐':/netflix|tving|coupang.*play|넷플/i.test(k)?'🎬':'📱'};
+ const end=b=>{const s=M(b.s);if(!b.e)return s+60;const e=M(b.e);return e<=s?1440:e};
+ /* 같은 앱끼리 묶고, 겹치면 아래로 조금 밈. 너무 많이 밀리면 더 크게 묶음 */
+ function chips(A,st0,en,H){const px=m=>(m-st0*60)*H/60,mx=(en-st0)*H;let out=[];for(const gap of[45,90,180,1440]){const G=[],last={};A.slice().sort((a,b)=>a.b.s<b.b.s?-1:1).forEach(x=>{const b=x.b,k=b.src==='bible'?'bible':String(b.alk).split('|')[0]+'|'+b.cat+'|'+(b.vk||''),s=M(b.s),e=end(b),q=last[k];if(q&&s-q.e<=gap){q.m+=Math.max(1,e-s);q.e=Math.max(q.e,e);q.L.push(x)}else{const g={k,s,e,m:Math.max(1,e-s),L:[x]};G.push(g);last[k]=g}});
+   G.sort((a,b)=>a.s-b.s);let y=-9,mv=0;G.forEach(g=>{g.h=Math.max(20,g.m*H/60-2);const t=Math.max(0,px(g.s));g.y=Math.max(t,y+2);y=g.y+g.h});let lim=mx;for(let i=G.length;i--;){const g=G[i];if(g.y+g.h>lim)g.y=Math.max(0,lim-g.h);lim=g.y-2}G.forEach(g=>mv=Math.max(mv,Math.abs(g.y-Math.max(0,px(g.s)))));out=G;if(mv<=H*1.2)break}return out}
+ const lanes=(L,min)=>{L.sort((a,b)=>a.s-b.s||b.e-a.e);const z=[];L.forEach(x=>{x.f=Math.max(x.e,x.s+min);let k=z.findIndex(v=>v<=x.s);if(k<0){k=z.length;z.push(0)}z[k]=x.f;x.lane=k});L.forEach(x=>x.n=Math.max(1,...L.filter(y=>y.s<x.f&&y.f>x.s).map(y=>y.lane+1)));return L};
+ const _tl=tlHTML;
+ tlHTML=function(kind,editable){try{return build(kind,editable)}catch(e){console.warn('v709',e);return _tl.apply(this,arguments)}};
+ function build(kind,ed){HPX=Math.max(16,Math.min(110,+SET.hpx||31));const H=HPX,arr=D[kind]||[],[s0,en]=tlRange(D),hrs=[];for(let h=s0;h<en;h++)hrs.push(h);const nar=innerWidth<700;
+  const inR=b=>b&&b.s&&end(b)>s0*60&&M(b.s)<en*60,X=arr.map((b,i)=>({b,i})).filter(x=>inR(x.b)),A=kind==='time'?X.filter(x=>isA(x.b)):[],N=X.filter(x=>!A.includes(x)),W=A.length?(nar?27:30):0;
+  const pos=(l,n)=>`left:calc(18px + (${100-W}% - 20px) * ${l} / ${n});right:auto;width:calc((${100-W}% - 20px) / ${n} - ${n>1||W?2:0}px);`;
+  let g=`<div class="tl" ${ed?`data-kind="${kind}" data-st="${s0}"`:''} style="height:${hrs.length*H}px">${hrs.map((h,i)=>`<div class="hr" style="top:${i*H}px" ${ed?`data-hh="${kind}|${h}"`:''}><span>${pad(h)}</span></div>`).join('')}`;
+  if(W)g+=`<div class="v709l" style="width:${W}%"></div>`;
+  /* 전날에서 이어진 것: 저희끼리 옆으로 나눔 */
+  {const pd=prevDay&&D&&prevDay.date===addD(D.date,-1)?prevDay:null,G=(pd&&pd[kind]||[]).filter(b=>b.s&&b.e&&M(b.e)<M(b.s)&&M(b.e)>s0*60&&!isA(b));G.forEach((b,i)=>{g+=`<div class="sblk ro gho" role="button" tabindex="0" data-v654g="${kind}|${esc(b.id||'')}" style="top:0;height:${Math.max(18,(M(b.e)-s0*60)*H/60-2)}px;${pos(i,G.length)}--c:${catColor(b.cat)}"><span class="nm">${esc(b.act||b.cat)}</span><b>↪ 전날 ${b.s}~${b.e}</b></div>`})}
+  const min=16*60/H;lanes(N.map(x=>({x,s:M(x.b.s),e:end(x.b)})),min).forEach(q=>{const{b,i}=q.x,cs=Math.max(q.s,s0*60),ce=Math.min(q.e,en*60),top=(cs-s0*60)*H/60,hh=Math.max(15,(ce-cs)*H/60-2),sh=hh<36,n=b.noteId&&NOTES.get(b.noteId),tm=b.s+(b.e&&!(sh&&(nar||q.n>1))?'~'+b.e:'');
+   g+=`<button class="sblk ${ed?'':'ro'}${q.n>1?' lane':''}${sh?' v709s':''}" data-bk="${kind}|${i}" data-bid="${esc(b.id||'')}" style="top:${top}px;height:${hh}px;${W||q.n>1?pos(q.lane,q.n):''}--c:${catColor(b.cat)}"><b>${b.apx?'≈':''}${tm}</b><span class="nm">${b.rid?'🔁':''}${b.goal?'🎯':''}${AREA_E[b.area||catArea(b.cat)]||''}${esc(b.act||b.cat)}${n?' '+(n.jt?JT[n.jt].e:'📝'):''}${b.who?` 👤${esc(b.who)}`:''}${kind==='time'&&+b.focus?` · ${b.focus}%`:''}${+b.rt?` ⭐${b.rt}`:''}${b.memo?` 💬${esc(b.memo)}`:''}${(b.ph||[]).length?` 📷${b.ph.length}`:''}</span>${ed?`<i class="rsz" aria-hidden="true"></i><i class="bx" data-bdel="${kind}|${i}" role="button" aria-label="블록 삭제">✕</i>`:''}</button>`});
+  if(W)chips(A,s0,en,H).forEach(c=>{const b=c.L[0].b,bi=b.src==='bible',nm=bi?[...new Set(c.L.map(x=>String(x.b.act||'').replace(/^성경 (읽기|듣기)\s*·?\s*/,'')).filter(Boolean))].join(', '):(b.act||b.cat),ids=c.L.map(x=>esc(x.b.id||'')).join(',');g+=`<button type="button" class="v709c" ${bi?`data-v709c="${ids}"`:`data-v659g="${ids}"`} aria-label="${esc((bi?'성경 읽기 ':'')+nm)} ${c.m}분" style="top:${c.y}px;height:${c.h}px;right:1px;width:calc(${W}% - 4px);--c:${catColor(b.cat)}">${ic(b)}<b>${nar?(c.m>=60?Math.floor(c.m/60)+':'+String(c.m%60).padStart(2,'0'):c.m+'분'):hm3(c.m)}</b><span>${esc(nm)}</span></button>`});
+  if(cur===today()){const d=new Date(),m=d.getHours()*60+d.getMinutes();if(m>=s0*60&&m<en*60)g+=`<div class="now" style="top:${(m-s0*60)*H/60}px"></div>`}
+  return g+'</div>'}
+ const nr=()=>document.body.classList.toggle('v709n',innerWidth<700);nr();addEventListener('resize',nr);
+ /* 성경 읽기 묶음: 누르면 하나씩 보고 고침 */
+ const edit=id=>{const i=(D.time||[]).findIndex(b=>b.id===id);if(i>=0)openBlockEditor('time',i)};
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-v709c],[data-v709e]');if(!b)return;e.preventDefault();e.stopPropagation();if(b.dataset.v709e){const S=document.getElementById('sheet');S.hidden=true;S.innerHTML='';return edit(b.dataset.v709e)}const I=b.dataset.v709c.split(',');if(I.length===1)return edit(I[0]);const L=D.time.filter(x=>I.includes(x.id)).sort((a,c)=>a.s<c.s?-1:1),S=document.getElementById('sheet'),c=()=>{S.hidden=true;S.innerHTML=''};S.hidden=false;S.onclick=x=>{if(x.target===S)c()};S.innerHTML=`<div class="sheetbox" role="dialog" aria-label="성경 읽기"><div class="shead"><b>📖 성경 읽기 ${hm3(L.reduce((a,x)=>a+end(x)-M(x.s),0))}</b><button class="del" id="v709x">닫기</button></div>${L.map(x=>`<button type="button" class="v659s" data-v709e="${esc(x.id)}" style="width:100%;border-width:1px 0 0;background:none;color:var(--ink);font:inherit;text-align:left"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(String(x.act||'').replace(/^성경 (읽기|듣기)\s*·?\s*/,'')||'성경 읽기')}</span><small style="color:var(--muted)">${x.s}~${x.e} ›</small></button>`).join('')}</div>`;document.getElementById('v709x').onclick=c},true);
 })();
 </script>
